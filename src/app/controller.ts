@@ -229,6 +229,7 @@ export class DisplayController {
         departureError: demo ? null : this.departures.error,
         weather: demo ? demoWeather(this.demoAnchor) : this.weather.feed,
         solar: this.solar.day,
+        place: this.route.from,
         settings: this.settings,
         board: this.board,
         destinationName: shortName(this.route.to),

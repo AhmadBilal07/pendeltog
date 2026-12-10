@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { monthFraction } from '../src/core/season.ts';
-import { solarDay } from '../src/core/solar.ts';
+import { dayLight, solarDay, sunPath } from '../src/core/solar.ts';
 import { Countdown, Oslo, seconds } from '../src/core/time.ts';
 import { oslo } from './support.ts';
 
@@ -105,5 +105,44 @@ describe('time, season and sun', () => {
   it('the MET Sunrise offset follows daylight saving', () => {
     expect(Oslo.offsetId('2026-12-08')).toBe('+01:00');
     expect(Oslo.offsetId('2026-06-21')).toBe('+02:00');
+  });
+});
+
+describe('light through the day and night', () => {
+  const drammen = { lat: 59.74, lon: 10.2045 };
+  const day = (date: string, lat: number, lon: number) => dayLight(solarDay(date, lat, lon), sunPath(date, lat, lon));
+
+  it('a Drammen midsummer night stays at twilight, a winter night is fully dark', () => {
+    const june = sunPath('2027-06-21', drammen.lat, drammen.lon);
+    expect(june.lowest).toBeCloseTo(-6.8, 0); // the sun barely dips below civil twilight
+    expect(day('2027-06-21', drammen.lat, drammen.lon).nightDepth).toBeLessThan(0.1);
+    expect(day('2026-12-11', drammen.lat, drammen.lon).nightDepth).toBe(1);
+    // Spring nights get darker step by step.
+    const may = day('2027-05-15', drammen.lat, drammen.lon).nightDepth;
+    expect(may).toBeGreaterThan(0.2);
+    expect(may).toBeLessThan(0.8);
+  });
+
+  it('a normal day has all six phases in order, at the sunrise and sunset times', () => {
+    const l = day('2026-12-11', drammen.lat, drammen.lon);
+    const sun = solarDay('2026-12-11', drammen.lat, drammen.lon)!;
+    expect(l.anchors.map(([p]) => p)).toEqual(['dawn', 'sunrise', 'day', 'sunset', 'dusk', 'night']);
+    expect(l.anchors[1]![1]).toBe(Math.round(sun.sunriseMinute + 7));
+    expect(l.anchors[3]![1]).toBe(Math.round(sun.sunsetMinute - 8));
+  });
+
+  it('midnight sun swings between day and a low evening sun; polar night between night and twilight', () => {
+    // Tromsø.
+    const summer = day('2027-06-21', 69.65, 18.96);
+    expect(summer.anchors.map(([p]) => p)).toEqual(['day', 'sunset']);
+    expect(summer.nightDepth).toBe(0);
+    const noon = sunPath('2027-06-21', 69.65, 18.96).noonMinute;
+    expect(Math.abs(noon - (12 * 60 + 46))).toBeLessThan(3); // solar noon in Tromsø is about 12:46 summer time
+    const winter = day('2026-12-21', 69.65, 18.96);
+    expect(winter.anchors.map(([p]) => p)).toEqual(['dawn', 'night']); // the sun comes within 6° at noon
+    // Bodø, 21 December: the sun just clears the horizon, so midday looks like sunrise, not daylight.
+    expect(day('2026-12-21', 67.2815, 14.3955).anchors.map(([p]) => p)).toEqual(['dawn', 'sunrise', 'dusk', 'night']);
+    // Svalbard: dark even at noon.
+    expect(day('2026-12-21', 78.22, 15.65).anchors.map(([p]) => p)).toEqual(['night', 'night']);
   });
 });

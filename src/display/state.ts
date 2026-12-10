@@ -1,3 +1,4 @@
+import type { DayLight } from '../core/solar.ts';
 import type { TravelDirection } from '../core/route.ts';
 /**
  * Everything the scene renders, already formatted. Built once a second by buildDisplayState and handed
@@ -79,7 +80,8 @@ export interface DisplayState {
   lightMinute: number;
   monthFraction: number;
   /** Sunrise and sunset as local minutes of the day. Present only when known. */
-  solar?: { rise: number; set: number };
+  /** The day's light phases and how dark the night gets (see dayLight). */
+  light: DayLight;
   date: string;
   clock: { time: string; period: string };
   weather: WeatherView;

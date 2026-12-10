@@ -6,7 +6,7 @@
  * value shown on screen comes from the app (window.TrainClock.apply)
  * instead of the prototype's sample fixtures:
  *   - clock/date/departures/board text     -> renderNative()
- *   - lighting minute, season, sunrise/set -> localMinute / calendarMonth / seasonalAnchors
+ *   - lighting minute, season, the day's light phases -> localMinute / calendarMonth / seasonalAnchors
  *   - weather text and visual kind         -> paintAtmosphere wrapper + hidden #weather select
  *   - frame-rate cap and particle density  -> draw / resetParticles wrappers
  *   - lighting update rate                 -> updateLighting / renderLight wrappers (scene repaint every 10 s)
@@ -46,11 +46,42 @@
     return ((m % 1440) + 1440) % 1440;
   };
   calendarMonth = function () { return display() && S ? S.monthFraction : P.calendarMonth(); };
+  /*
+   * The day's light comes from the app (dayLight in src/core/solar.ts): the phases at the From station's sunrise and
+   * sunset, or the midnight-sun / polar-night cycle. When the night does not get fully dark (nightDepth < 1, e.g.
+   * southern Norway in June), its darkest point is a 'lightnight' phase mixed between dusk and night, added to the
+   * prototype's phase tables at run time.
+   */
+  var LIGHT_NIGHT = 'lightnight', lightNightDepth = null;
+  function mixPhase(a, b, t) {
+    var p = {};
+    Object.keys(a).forEach(function (k) {
+      var x = a[k], y = b[k];
+      p[k] = Array.isArray(x) ? x.map(function (v, i) { return typeof v === 'string' ? blend(v, y[i], t) : v + (y[i] - v) * t; })
+        : typeof x === 'string' ? blend(x, y, t) : x + (y - x) * t;
+    });
+    return p;
+  }
+  function prepareLightNight(depth) {
+    if (depth === lightNightDepth) return;
+    lightNightDepth = depth;
+    phases[LIGHT_NIGHT] = mixPhase(phases.dusk, phases.night, depth);
+    lightingDark[LIGHT_NIGHT] = lightingDark.dusk + (lightingDark.night - lightingDark.dusk) * depth;
+    lightingLit[LIGHT_NIGHT] = lightingLit.dusk + (lightingLit.night - lightingLit.dusk) * depth;
+    // Cloud pictures exist per phase: use the dusk or night ones, whichever this night is closer to.
+    var like = depth < 0.5 ? 'dusk' : 'night';
+    cloudTextures[LIGHT_NIGHT + ':fair'] = cloudTextures[like + ':fair'];
+    cloudTextures[LIGHT_NIGHT + ':overcast'] = cloudTextures[like + ':overcast'];
+  }
   seasonalAnchors = function () {
-    if (!display() || !S || !S.solar) return P.seasonalAnchors();
-    var r = S.solar.rise, z = S.solar.set;
-    return [['dawn', r - 30], ['sunrise', r + 7], ['day', (r + z) / 2], ['sunset', z - 8], ['dusk', z + 36], ['night', ((z + 1440 + r) / 2) % 1440]]
-      .map(function (a) { return [a[0], Object.assign({}, phases[a[0]], { time: (a[1] + 1440) % 1440 })]; })
+    if (!display() || !S || !S.light) return P.seasonalAnchors();
+    var depth = S.light.nightDepth, light = depth < 1;
+    if (light) prepareLightNight(Math.round(depth * 100) / 100);
+    return S.light.anchors
+      .map(function (a) {
+        var name = a[0] === 'night' && light ? LIGHT_NIGHT : a[0];
+        return [name, Object.assign({}, phases[name], { time: a[1] })];
+      })
       .sort(function (a, b) { return a[1].time - b[1].time; });
   };
 
@@ -117,7 +148,9 @@
     if (key === lastKey) return;
     lastKey = key;
     setText('date', S.date);
-    var clock = $('clock'); clock.replaceChildren(document.createTextNode(S.clock.time), el('span', 'period', S.clock.period));
+    var clock = $('clock'), t = S.clock.time;
+    clock.replaceChildren(el('span', 'clock-lead', t.charAt(0)), document.createTextNode(t.slice(1)), el('span', 'period', S.clock.period));
+    alignClock();
 
     var c = S.card;
     setText('nextLabel', c.label);
@@ -316,7 +349,28 @@
       starsExt.appendChild(svgEl('use', { href: '#stars', transform: 'translate(0 ' + (-k * STAR_SPAN) + ')' }));
     }
   }
-  new ResizeObserver(fitScene).observe(frameEl);
+  /*
+   * The big clock lines up with the date above it. Its digits are equal width so the time does not shift every
+   * minute, but an equal-width "1" stands in a wide slot with space on its left (10:00 sat 18 px right of the date).
+   * So the first character keeps its natural width (.clock-lead), and the clock is moved by the difference between
+   * where the ink of its first character and of the date's first letter starts, measured in the fonts in use.
+   */
+  var measureCtx = document.createElement('canvas').getContext('2d'), alignedKey = '';
+  function inkStart(elm, ch) {
+    var cs = getComputedStyle(elm);
+    measureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    return -measureCtx.measureText(ch).actualBoundingBoxLeft;
+  }
+  function alignClock() {
+    var clock = $('clock'), date = $('date');
+    var c = clock.textContent.charAt(0), d = date.textContent.charAt(0);
+    if (!c || !d || !measureCtx) return;
+    var key = c + d + getComputedStyle(clock).fontSize + getComputedStyle(date).fontSize;
+    if (key === alignedKey) return;
+    alignedKey = key;
+    clock.style.marginLeft = (inkStart(date, d) - inkStart(clock, c)).toFixed(2) + 'px';
+  }
+  new ResizeObserver(function () { fitScene(); alignedKey = ''; alignClock(); }).observe(frameEl);
   fitScene();
 
   /* Boot in display mode with no fixture text visible until native state arrives. */

@@ -22,6 +22,8 @@ export interface DisplayInputs {
   departureError: string | null;
   weather: WeatherFeed | null;
   solar: SolarDay | null;
+  /** Where the light is for (the From station): how dark the night gets, midnight sun. */
+  place: { lat: number; lon: number };
   settings: AppSettings;
   board: BoardState;
   /** Short name of the destination, as shown on the card ("Oslo S"). */

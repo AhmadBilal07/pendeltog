@@ -1,6 +1,7 @@
 import { plan as makePlan } from '../core/planner.ts';
 import { monthFraction } from '../core/season.ts';
 import { plannerFor } from '../core/settings.ts';
+import { dayLight, sunPath } from '../core/solar.ts';
 import { MINUTE, Oslo } from '../core/time.ts';
 import { currentForecast, degrees, WEATHER_KINDS, weatherDetail, weatherKind, type WeatherForecast, type WeatherKind } from '../core/weather.ts';
 import { buildBoard } from './board.ts';
@@ -29,7 +30,7 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
   return {
     lightMinute: minute,
     monthFraction: monthFraction(now),
-    ...(i.solar ? { solar: { rise: i.solar.sunriseMinute, set: i.solar.sunsetMinute } } : {}),
+    light: dayLight(i.solar, sunPath(Oslo.date(now), i.place.lat, i.place.lon)),
     date: Oslo.dateLine(now),
     clock: { time, period },
     weather: weatherView(forecast, kind),

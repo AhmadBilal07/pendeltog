@@ -53,7 +53,7 @@ describe('walk per track', () => {
     const deps = [train('a', now + minutes(10), { track: '6' }), train('b', now + minutes(30), { track: '6' })];
     const st = buildDisplayState({
       now, departures: { departures: deps, fetchedAt: now, demo: false }, departureError: null,
-      weather: demoWeather(now), solar: null, settings: appSettings(), board: BOARD_CLOSED,
+      weather: demoWeather(now), solar: null, place: { lat: 59.74, lon: 10.2045 }, settings: appSettings(), board: BOARD_CLOSED,
       destinationName: 'Oslo S', travelDirection: 'ltr', systemReducedMotion: false,
     });
     expect(st.card.leave).toBe('Leave in 3 min');

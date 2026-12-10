@@ -24,7 +24,7 @@ function state(deps: Departure[] | null, o: InputOptions = {}) {
     departures: deps ? { departures: deps, fetchedAt: o.fetched ?? now, demo: o.demo ?? false } : null,
     departureError: o.error ?? null,
     weather: demoWeather(now),
-    solar: null,
+    solar: null, place: { lat: 59.74, lon: 10.2045 },
     settings: o.settings ?? appSettings(),
     board: o.board ?? BOARD_CLOSED,
     destinationName: 'Oslo S',
@@ -197,14 +197,15 @@ describe('display state', () => {
     expect(JSON.stringify(state(demoDepartures(now)))).not.toContain('Short train');
   });
 
-  it('no solar without inputs', () => {
-    expect(state([]).solar).toBeUndefined();
+  it('the light follows the sun even without sunrise times', () => {
+    expect(state([]).light.anchors.map(([p]) => p)).toEqual(['day', 'night']);
+    expect(state([]).light.nightDepth).toBe(1);
   });
 
   it('the destination name comes from the route', () => {
     const s = buildDisplayState({
       now, departures: { departures: [train('a', now + minutes(20))], fetchedAt: now, demo: false }, departureError: null,
-      weather: null, solar: null, settings: appSettings(), board: BOARD_CLOSED, destinationName: 'Lillestrøm', travelDirection: 'ltr', systemReducedMotion: false,
+      weather: null, solar: null, place: { lat: 59.74, lon: 10.2045 }, settings: appSettings(), board: BOARD_CLOSED, destinationName: 'Lillestrøm', travelDirection: 'ltr', systemReducedMotion: false,
     });
     expect(s.card.label).toBe('Next to Lillestrøm');
   });
@@ -214,14 +215,15 @@ describe('display state', () => {
 describe('display state contract with the scene', () => {
   const full = () => buildDisplayState({
     now, departures: { departures: demoDepartures(now), fetchedAt: now, demo: false }, departureError: null,
-    weather: demoWeather(now), solar: solarDay('2026-12-08', 59.74, 10.2045), settings: appSettings(),
+    weather: demoWeather(now), solar: solarDay('2026-12-08', 59.74, 10.2045), place: { lat: 59.74, lon: 10.2045 }, settings: appSettings(),
     board: { open: true, closesAt: now + seconds(12) }, destinationName: 'Oslo S', travelDirection: 'rtl', systemReducedMotion: false,
   });
 
   it('top-level and nested keys match the bridge', () => {
     const s = full();
-    expect(new Set(Object.keys(s))).toEqual(new Set(['lightMinute', 'monthFraction', 'solar', 'date', 'clock', 'weather', 'card', 'following', 'followingEmpty', 'board', 'env']));
-    expect(Object.keys(s.solar!).sort()).toEqual(['rise', 'set']);
+    expect(new Set(Object.keys(s))).toEqual(new Set(['lightMinute', 'monthFraction', 'light', 'date', 'clock', 'weather', 'card', 'following', 'followingEmpty', 'board', 'env']));
+    expect(Object.keys(s.light).sort()).toEqual(['anchors', 'nightDepth']);
+    expect(s.light.anchors.map(([p]) => p)).toEqual(['dawn', 'sunrise', 'day', 'sunset', 'dusk', 'night']);
     expect(Object.keys(s.clock).sort()).toEqual(['period', 'time']);
     expect(Object.keys(s.weather).sort()).toEqual(['condition', 'detail', 'kind', 'temp']);
     expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'minutes', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
