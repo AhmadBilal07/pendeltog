@@ -17,8 +17,10 @@ body{transition:opacity .5s ease}
 body:not(.ready){opacity:0}
 body.display .shell{max-width:none;margin:0;padding:0}
 body.display .stage{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:size;background:#000}
-/* Keep the 1610×720 proportions; letterbox instead of stretching the scene. */
-body.display .stage .frame{inset:auto;width:min(100vw,calc(100vh * 1610 / 720));height:min(calc(100vw * 720 / 1610),100vh);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;overflow:hidden}
+/* Full height on every screen. On screens taller than the 1610×720 scene (laptops, tablets, TVs) bridge.js
+   extends the sky upwards and the water downwards to fill it, so nothing is stretched, cropped or letterboxed.
+   Screens wider than the scene keep narrow side bars. */
+body.display .stage .frame{inset:auto;width:min(100vw,calc(100vh * 1610 / 720));height:100%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;overflow:hidden}
 /* OLED burn-in mitigation: tiny periodic shift of the overlay text, driven natively. */
 body.display .clockbox,body.display .weatherbox,body.display .bottom{translate:var(--shift-x,0) var(--shift-y,0);transition:translate 2s ease}
 /* Progress bars get a new width once a second from the native state; ease between the steps. */
@@ -457,6 +459,50 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
     if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
   $('devClose').onclick = function () { call('exitPreview'); };
+
+  /*
+   * Taller screens: the 1610×720 scene keeps its drawing, and the drawing area grows above and below it. The
+   * sky's top colour (--sky1) and the water's bottom colour (--water) are plain, so the extensions continue them
+   * seamlessly; the stars repeat higher up, and the fog veil and film grain are stretched to cover. The extra
+   * height is split 60/40 between sky and water. The prototype's markup is not changed; this adds to it at run time.
+   */
+  var SVGNS = 'http://www.w3.org/2000/svg', SCENE_W = 1610, SCENE_H = 720, STAR_SPAN = 318;
+  var landscape = document.querySelector('.landscape'), frameEl = document.querySelector('.frame');
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  var skyRect = landscape.querySelector('rect[fill="url(#sky)"]');
+  var riverRect = landscape.querySelector('rect[fill="url(#river)"]');
+  var veilRect = $('veil');
+  var grainRect = landscape.querySelector('rect[filter="url(#grain)"]');
+  var skyExt = svgEl('rect', { id: 'skyExt', x: 0, width: SCENE_W, y: 0, height: 0, style: 'fill:var(--sky1)' });
+  var starsExt = svgEl('g', { id: 'starsExt' });
+  var waterExt = svgEl('rect', { id: 'waterExt', x: 0, width: SCENE_W, y: SCENE_H - 1, height: 0, style: 'fill:var(--water)' });
+  skyRect.after(skyExt);
+  $('stars').after(starsExt);
+  riverRect.after(waterExt);
+  var fitted = '';
+  function fitScene() {
+    var w = frameEl.clientWidth, h = frameEl.clientHeight;
+    if (!w || !h) return;
+    var extra = Math.max(0, Math.round(SCENE_W * h / w) - SCENE_H);
+    var top = Math.round(extra * 0.6), bottom = extra - top, key = top + '/' + bottom;
+    if (key === fitted) return;
+    fitted = key;
+    landscape.setAttribute('viewBox', '0 ' + (-top) + ' ' + SCENE_W + ' ' + (SCENE_H + extra));
+    skyExt.setAttribute('y', -top - 1); skyExt.setAttribute('height', top ? top + 2 : 0);
+    waterExt.setAttribute('height', bottom ? bottom + 1 : 0);
+    veilRect.setAttribute('y', -top); veilRect.setAttribute('height', 570 + top);
+    if (grainRect) { grainRect.setAttribute('y', -top); grainRect.setAttribute('height', SCENE_H + extra); }
+    starsExt.replaceChildren();
+    for (var k = 1; k * STAR_SPAN < top + STAR_SPAN; k++) {
+      starsExt.appendChild(svgEl('use', { href: '#stars', transform: 'translate(0 ' + (-k * STAR_SPAN) + ')' }));
+    }
+  }
+  new ResizeObserver(fitScene).observe(frameEl);
+  fitScene();
 
   /* Boot in display mode with no fixture text visible until native state arrives. */
   document.body.classList.add('display');

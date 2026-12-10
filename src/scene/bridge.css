@@ -6,8 +6,10 @@ body{transition:opacity .5s ease}
 body:not(.ready){opacity:0}
 body.display .shell{max-width:none;margin:0;padding:0}
 body.display .stage{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:size;background:#000}
-/* Keep the 1610×720 proportions; letterbox instead of stretching the scene. */
-body.display .stage .frame{inset:auto;width:min(100vw,calc(100vh * 1610 / 720));height:min(calc(100vw * 720 / 1610),100vh);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;overflow:hidden}
+/* Full height on every screen. On screens taller than the 1610×720 scene (laptops, tablets, TVs) bridge.js
+   extends the sky upwards and the water downwards to fill it, so nothing is stretched, cropped or letterboxed.
+   Screens wider than the scene keep narrow side bars. */
+body.display .stage .frame{inset:auto;width:min(100vw,calc(100vh * 1610 / 720));height:100%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;overflow:hidden}
 /* OLED burn-in mitigation: tiny periodic shift of the overlay text, driven natively. */
 body.display .clockbox,body.display .weatherbox,body.display .bottom{translate:var(--shift-x,0) var(--shift-y,0);transition:translate 2s ease}
 /* Progress bars get a new width once a second from the native state; ease between the steps. */
