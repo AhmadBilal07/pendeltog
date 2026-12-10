@@ -12,8 +12,8 @@ Pendeltog is a web app (PWA). It runs entirely in the browser and gets departure
 |---|---|
 | 1. Web project: Vite + React + TypeScript, scene page, PWA install and offline cache | Done |
 | 2. Port the Android unit tests and the train logic (planner, time, season, sun, weather, parsers, cache) | Done: 111 tests. The screen runs on labelled demo data until step 3. |
-| 3. Live data from Entur and MET, cache and error states | Next |
-| 4. Station picker (search From/To, nearest station) and the settings page | Open |
+| 3. Live data from Entur and MET, cache and error states | Done: live trains and weather, offline cache, honest error states. `?demo` shows labelled sample data. |
+| 4. Station picker (search From/To, nearest station) and the settings page | Next |
 | 5. Keep the screen awake, night dimming, burn-in shift; replace the VY branding | Open |
 | 6. Free static hosting; test on iPhone, Android, laptop and TV | Open |
 
@@ -31,7 +31,9 @@ npm run preview      # serve the production build locally
 
 `index.html` is generated. After changing `design/prototype-v5.6.html`, `src/scene/bridge.js` or `src/scene/bridge.css`, run `npm run build:scene`. The build and a unit test fail if it is out of date.
 
-Add `?preview` to the address to open the original prototype controls (simulated data) for checking weather, seasons and light by hand.
+Entur asks every app to name itself: set `VITE_ENTUR_CLIENT_NAME=<yourname>-pendeltog` in `.env.local` (default `private-pendeltog`).
+
+Add `?demo` for clearly labelled sample departures. Add `?preview` to the address to open the original prototype controls (simulated data) for checking weather, seasons and light by hand.
 
 ## How it fits together
 
@@ -40,8 +42,8 @@ index.html            Generated: the approved prototype scene + bridge (do not e
 design/               The approved prototype (never restructured)
 src/core/             Pure logic: time (Oslo, DST), departures, the planner, season, sun (NOAA), weather, settings, demo data
 src/display/          Builds the display state the scene shows (card, board, scene settings): one pure function
-src/data/             Entur and MET parsers, provider errors and Retry-After, backoff, the offline snapshot cache
-src/app/              The once-a-second display loop and the board timer
+src/data/             Entur and MET clients and parsers, refresh rules (retry, backoff, MET's 10-minute floor), the offline cache
+src/app/              Refresh scheduling, the once-a-second display loop and the board timer (pauses while hidden)
 src/scene/            bridge.js and bridge.css (drive the prototype from app state) and the app <-> scene link
 src/ui/               React UI drawn above the scene (settings, station picker)
 src/main.tsx          App entry

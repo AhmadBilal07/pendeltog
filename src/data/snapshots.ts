@@ -20,37 +20,41 @@ const PREFIX = 'pendeltog.snapshot.';
 export class SnapshotStore {
   constructor(private readonly storage: KeyValueStorage) {}
 
-  saveDepartures(feed: DepartureFeed): void {
-    if (!feed.demo) this.write('departures', encodeDepartures(feed));
+  /*
+   * `scope` keeps data apart per route or station: departures are stored per route, weather and sunrise
+   * per From station, so switching stations never shows another place's data.
+   */
+  saveDepartures(feed: DepartureFeed, scope = ''): void {
+    if (!feed.demo) this.write('departures', scope, encodeDepartures(feed));
   }
-  loadDepartures(): DepartureFeed | null {
-    return this.read('departures', decodeDepartures);
+  loadDepartures(scope = ''): DepartureFeed | null {
+    return this.read('departures', scope, decodeDepartures);
   }
-  saveWeather(feed: WeatherFeed): void {
-    this.write('weather', { v: VERSION, ...feed });
+  saveWeather(feed: WeatherFeed, scope = ''): void {
+    this.write('weather', scope, { v: VERSION, ...feed });
   }
-  loadWeather(): WeatherFeed | null {
-    return this.read('weather', decodeWeather);
+  loadWeather(scope = ''): WeatherFeed | null {
+    return this.read('weather', scope, decodeWeather);
   }
-  saveSolar(day: SolarDay): void {
-    this.write('solar', { v: VERSION, ...day });
+  saveSolar(day: SolarDay, scope = ''): void {
+    this.write('solar', scope, { v: VERSION, ...day });
   }
-  loadSolar(): SolarDay | null {
-    return this.read('solar', decodeSolar);
+  loadSolar(scope = ''): SolarDay | null {
+    return this.read('solar', scope, decodeSolar);
   }
 
   /** Best effort: the cache is an optimisation, so a full or blocked storage must not break a refresh. */
-  private write(name: string, value: object): void {
+  private write(name: string, scope: string, value: object): void {
     try {
-      this.storage.setItem(PREFIX + name, JSON.stringify(value));
+      this.storage.setItem(key(name, scope), JSON.stringify(value));
     } catch {
       // Quota exceeded or storage disabled (private browsing): carry on without a cache.
     }
   }
 
-  private read<T>(name: string, decode: (o: JsonObject) => T): T | null {
+  private read<T>(name: string, scope: string, decode: (o: JsonObject) => T): T | null {
     try {
-      const text = this.storage.getItem(PREFIX + name);
+      const text = this.storage.getItem(key(name, scope));
       if (text === null) return null;
       const o: unknown = JSON.parse(text);
       return isObject(o) && num(o, 'v') === VERSION ? decode(o) : null;
@@ -59,6 +63,8 @@ export class SnapshotStore {
     }
   }
 }
+
+const key = (name: string, scope: string) => PREFIX + name + (scope ? `.${scope}` : '');
 
 function encodeDepartures(feed: DepartureFeed): object {
   return { v: VERSION, fetchedAt: feed.fetchedAt, items: feed.departures };
