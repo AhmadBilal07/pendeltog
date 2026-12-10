@@ -1,20 +1,30 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App.tsx';
-import { DisplayController } from './app/controller.ts';
-import { appSettings } from './core/settings.ts';
+import { DisplayController, safeLocalStorage } from './app/controller.ts';
+import { Preferences } from './app/persist.ts';
+import { config } from './config.ts';
+import { DEFAULT_ROUTE } from './core/route.ts';
+import { StationSearch } from './data/stations.ts';
 import { connectScene, onSceneMessage, pushState, setSceneMode } from './scene/scene.ts';
 import './ui/app.css';
 
 connectScene();
 
 const params = new URLSearchParams(location.search);
+const storage = safeLocalStorage();
+const prefs = new Preferences(storage);
+const savedRoute = prefs.loadRoute();
+// ?demo runs the real logic on sample departures, clearly labelled "Demo data", for this visit only.
+const demoVisit = params.has('demo');
+const saved = prefs.loadSettings();
 
-// ?demo runs the real logic on sample departures, clearly labelled "Demo data" (until Settings has the switch).
 const display = new DisplayController(
-  { render: pushState, reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches },
-  appSettings({ dataMode: params.has('demo') ? 'DEMO' : 'LIVE' }),
+  { render: pushState, storage, reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches },
+  demoVisit ? { ...saved, dataMode: 'DEMO' } : saved,
+  savedRoute ?? DEFAULT_ROUTE,
 );
+const search = new StationSearch((input, init) => fetch(input, init), config.geocoderUrl, config.enturClientName);
 
 onSceneMessage((m) => {
   switch (m) {
@@ -50,6 +60,6 @@ const root = document.getElementById('app-root');
 if (!root) throw new Error('index.html has no #app-root; run npm run build:scene');
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App display={display} prefs={prefs} search={search} firstRun={savedRoute === null && !params.has('preview')} demoVisit={demoVisit} />
   </StrictMode>,
 );

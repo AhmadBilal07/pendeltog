@@ -1,34 +1,136 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { DisplayController } from '../app/controller.ts';
+import type { Preferences } from '../app/persist.ts';
+import type { Route } from '../core/route.ts';
+import type { AppSettings } from '../core/settings.ts';
+import type { StationSearch } from '../data/stations.ts';
 import { onSceneMessage } from '../scene/scene.ts';
+import { Settings } from './Settings.tsx';
+
+interface Props {
+  display: DisplayController;
+  prefs: Preferences;
+  search: StationSearch;
+  /** No route saved yet: open on the welcome screen. */
+  firstRun: boolean;
+  /** ?demo: sample data for this visit only, never saved. */
+  demoVisit: boolean;
+}
+
+const GEAR_VISIBLE_MS = 4000;
 
 /**
- * The app's own UI, drawn above the scene. For now it only answers the long-press with the
- * settings panel shell; departures, stations and settings arrive in the next steps.
+ * The app's own UI above the scene. Settings open with a 2-second press anywhere, the S key, or the gear
+ * button that appears briefly when a mouse moves or a remote/keyboard key is pressed (laptops and TVs).
  */
-export function App() {
-  const [settingsOpen, setSettingsOpen] = useState(false);
+export function App({ display, prefs, search, firstRun: initialFirstRun, demoVisit }: Props) {
+  const [firstRun, setFirstRun] = useState(initialFirstRun);
+  const [open, setOpen] = useState(initialFirstRun);
+  /** Saved settings; the display may run them with demo data for this visit. */
+  const [settings, setSettings] = useState<AppSettings>(() => prefs.loadSettings());
+  const [demoOnlyNow, setDemoOnlyNow] = useState(demoVisit);
+  const shown: AppSettings = demoOnlyNow ? { ...settings, dataMode: 'DEMO' } : settings;
+  const [route, setRoute] = useState<Route>(display.currentRoute);
+  const [gear, setGear] = useState(false);
+  const gearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const gearButton = useRef<HTMLButtonElement>(null);
+  const opener = useRef<Element | null>(null);
+
+  const openSettings = useCallback(() => {
+    opener.current = document.activeElement;
+    setGear(false);
+    setOpen(true);
+  }, []);
+
+  const close = useCallback(() => {
+    if (firstRun) {
+      prefs.saveRoute(display.currentRoute); // keeps the default route if it was not changed
+      setFirstRun(false);
+    }
+    setOpen(false);
+    if (opener.current instanceof HTMLElement) opener.current.focus();
+  }, [firstRun, prefs, display]);
 
   useEffect(() => onSceneMessage((m) => {
-    if (m === 'openSettings') setSettingsOpen(true);
-  }), []);
+    if (m === 'openSettings') openSettings();
+  }), [openSettings]);
+
+  const showGear = useCallback((focus: boolean) => {
+    setGear(true);
+    if (focus) requestAnimationFrame(() => gearButton.current?.focus());
+    if (gearTimer.current) clearTimeout(gearTimer.current);
+    gearTimer.current = setTimeout(() => setGear(false), GEAR_VISIBLE_MS);
+  }, []);
 
   useEffect(() => {
-    if (!settingsOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSettingsOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (open) {
+        if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack') {
+          e.preventDefault();
+          close();
+        }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 's' || e.key === 'S' || e.key === 'ContextMenu') {
+        e.preventDefault();
+        openSettings();
+      } else if (document.activeElement !== gearButton.current) {
+        showGear(true); // a remote's arrow or OK key: show the gear and put focus on it
+      }
+    };
+    const onMove = (e: PointerEvent) => { if (!open && e.pointerType === 'mouse') showGear(false); };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [settingsOpen]);
+    window.addEventListener('pointermove', onMove);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [open, close, openSettings, showGear]);
 
-  if (!settingsOpen) return null;
+  const changeSettings = (next: AppSettings) => {
+    // Switching demo mode in Settings is a real choice: it ends the visit-only demo and is saved.
+    const toggledDemo = next.dataMode !== shown.dataMode;
+    const saved = toggledDemo ? next : { ...next, dataMode: settings.dataMode };
+    if (toggledDemo) setDemoOnlyNow(false);
+    prefs.saveSettings(saved);
+    setSettings(saved);
+    display.setSettings(toggledDemo || !demoOnlyNow ? saved : { ...saved, dataMode: 'DEMO' });
+  };
+
+  const changeRoute = (r: Route) => {
+    prefs.saveRoute(r);
+    setRoute(r);
+    display.setRoute(r);
+  };
+
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <div className="panel">
-        <header className="panel-head">
-          <h1 id="settings-title">Pendeltog · Settings</h1>
-          <button type="button" onClick={() => setSettingsOpen(false)} autoFocus>Back to clock</button>
-        </header>
-        <p className="muted">Route, walking times and display settings arrive in the next step.</p>
-      </div>
-    </div>
+    <>
+      {!open && (
+        <button
+          ref={gearButton}
+          type="button"
+          className={`pt-gear${gear ? ' pt-shown' : ''}`}
+          aria-label="Settings"
+          tabIndex={gear ? 0 : -1}
+          onClick={openSettings}
+          onFocus={() => showGear(false)}
+        >
+          ⚙
+        </button>
+      )}
+      {open && (
+        <Settings
+          settings={shown}
+          route={route}
+          knownTracks={display.knownTracks()}
+          search={search}
+          firstRun={firstRun}
+          onSettings={changeSettings}
+          onRoute={changeRoute}
+          onClose={close}
+        />
+      )}
+    </>
   );
 }

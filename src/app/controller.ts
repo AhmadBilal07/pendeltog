@@ -114,9 +114,31 @@ export class DisplayController {
     void this.solar.ensureToday().then(() => this.render());
   }
 
+  get currentSettings(): AppSettings {
+    return this.settings;
+  }
+
+  get currentRoute(): Route {
+    return this.route;
+  }
+
   setSettings(settings: AppSettings): void {
+    const modeChanged = settings.dataMode !== this.settings.dataMode;
     this.settings = settings;
     this.render();
+    if (modeChanged && this.running) {
+      this.wakeDepartures?.abort(); // switch between demo and live at once, not after the current wait
+      if (settings.dataMode === 'LIVE' && this.weather.isDue(this.clock())) void this.weather.refresh().then(() => this.render());
+    }
+  }
+
+  /** Tracks seen in the current departures, for suggestions in Settings ("1", "2", … in natural order). */
+  knownTracks(): string[] {
+    const tracks = new Set<string>();
+    for (const d of this.departures.feed?.departures ?? []) {
+      if (d.track && !d.replacementBus) tracks.add(d.track.trim());
+    }
+    return [...tracks].sort((a, b) => a.localeCompare(b, 'no', { numeric: true }));
   }
 
   setRoute(route: Route): void {
@@ -231,7 +253,7 @@ export class DisplayController {
 const floorToMinute = (t: Instant) => Math.floor(t / MINUTE) * MINUTE;
 
 /** localStorage, or a throwaway in-memory store where it is blocked (some private-browsing modes). */
-function safeLocalStorage(): KeyValueStorage {
+export function safeLocalStorage(): KeyValueStorage {
   try {
     const probe = '__pendeltog_probe__';
     localStorage.setItem(probe, '1');

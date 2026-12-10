@@ -13,8 +13,8 @@ Pendeltog is a web app (PWA). It runs entirely in the browser and gets departure
 | 1. Web project: Vite + React + TypeScript, scene page, PWA install and offline cache | Done |
 | 2. Port the Android unit tests and the train logic (planner, time, season, sun, weather, parsers, cache) | Done: 111 tests. The screen runs on labelled demo data until step 3. |
 | 3. Live data from Entur and MET, cache and error states | Done: live trains and weather, offline cache, honest error states. `?demo` shows labelled sample data. |
-| 4. Station picker (search From/To, nearest station) and the settings page | Next |
-| 5. Keep the screen awake, night dimming, burn-in shift; replace the VY branding | Open |
+| 4. Station picker (search From/To, nearest station) and the settings page | Done: welcome screen on first visit; settings saved on each device. Open with a 2-second press, the S key, or the ⚙ that appears on mouse move or a remote key. |
+| 5. Keep the screen awake, night dimming, burn-in shift; replace the VY branding | Next |
 | 6. Free static hosting; test on iPhone, Android, laptop and TV | Open |
 
 ## Develop
@@ -45,7 +45,7 @@ src/display/          Builds the display state the scene shows (card, board, sce
 src/data/             Entur and MET clients and parsers, refresh rules (retry, backoff, MET's 10-minute floor), the offline cache
 src/app/              Refresh scheduling, the once-a-second display loop and the board timer (pauses while hidden)
 src/scene/            bridge.js and bridge.css (drive the prototype from app state) and the app <-> scene link
-src/ui/               React UI drawn above the scene (settings, station picker)
+src/ui/               React UI drawn above the scene: settings and the station picker (classes prefixed pt- so the prototype's CSS cannot reach them)
 src/main.tsx          App entry
 public/               Icons and favicon
 tools/build-scene.mjs Builds index.html from the prototype and bridge

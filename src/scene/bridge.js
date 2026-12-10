@@ -260,6 +260,7 @@
   document.addEventListener('pointerdown', function (e) {
     swallowClick = false;
     if (!display() || !e.isPrimary) return;
+    if (e.target && e.target.closest && e.target.closest('#app-root')) return; // the app's own screens (settings) are not the clock
     cancelPress();
     pressStart = { x: e.clientX, y: e.clientY };
     pressTimer = setTimeout(function () { pressTimer = null; swallowClick = true; call('openSettings'); }, LONG_PRESS_MS);
