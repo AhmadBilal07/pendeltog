@@ -30,7 +30,17 @@ body.display .feature-progress i,body.display .timerline i{transition:width 1s l
    it starts fully off-screen at the left (t<=0) and ends fully off-screen at the right (t>=1610+W). */
 @keyframes cross{0%{transform:translateX(-130px) scaleX(-1)}100%{transform:translateX(2250px) scaleX(-1)}}
 /* ...and undo the mirroring for lettering on the train (VY branding, delay flag, rail-replacement label). */
-#trainWrap text,#car text{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}
+/* A variable, not a selector, switches this off for westbound trains: the extra carriages are <use> copies of #car,
+   and copies inherit variables but are not matched by selectors that depend on their surroundings. */
+#trainWrap text,#car text{transform-box:fill-box;transform-origin:center;transform:var(--train-text-flip,scaleX(-1))}
+/* Westbound routes (destination west of the origin, e.g. Oslo S → Drammen): the train runs right to left, as the
+   prototype drew it, with its lettering unmirrored. A parked (cancelled) train stands at the mirrored spot, and the
+   conductor's mirrored flag text is turned back to read normally. */
+@keyframes crossRtl{0%{transform:translateX(1700px)}100%{transform:translateX(-680px)}}
+body.display .train-rtl .train-wrap{animation-name:crossRtl}
+body.display .train-rtl{--train-text-flip:none}
+body.display .train-rtl.scene-cancelled #trainWrap{transform:translateX(430px)}
+body.display .train-rtl.scene-cancelled #flagtext{transform:scaleX(-1)}
 /* No train soon (after the last train of the day until 30 minutes before the first): the train fades out and rests. */
 body.display #trainWrap{transition:opacity 2s ease}
 body.display .scene-idle #trainWrap{opacity:0;animation-play-state:paused}
@@ -360,6 +370,7 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
       if (label.length > 7) { flag.setAttribute('textLength', '96'); flag.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
       else { flag.removeAttribute('textLength'); flag.removeAttribute('lengthAdjust'); }
     }
+    stage.classList.toggle('train-rtl', e.direction === 'rtl');
     stage.style.setProperty('--shift-x', (e.shift ? e.shift[0] : 0) + 'cqw');
     stage.style.setProperty('--shift-y', (e.shift ? e.shift[1] : 0) + 'cqw');
   }

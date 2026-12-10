@@ -1,3 +1,4 @@
+import type { TravelDirection } from '../core/route.ts';
 /**
  * Everything the scene renders, already formatted. Built once a second by buildDisplayState and handed
  * to bridge.js as is (window.TrainClock.apply). The scene holds no business logic, so this object is the
@@ -68,6 +69,8 @@ export interface EnvView {
   vehicle: Vehicle;
   scene: TrainScene;
   delayFlag: number;
+  /** 'ltr': the train runs left to right (eastbound); 'rtl': right to left (westbound). */
+  direction: TravelDirection;
   /** Burn-in shift of the overlay text, in canvas-width percent: [x, y]. */
   shift: [number, number];
 }

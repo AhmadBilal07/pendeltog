@@ -174,6 +174,7 @@
       if (label.length > 7) { flag.setAttribute('textLength', '96'); flag.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
       else { flag.removeAttribute('textLength'); flag.removeAttribute('lengthAdjust'); }
     }
+    stage.classList.toggle('train-rtl', e.direction === 'rtl');
     stage.style.setProperty('--shift-x', (e.shift ? e.shift[0] : 0) + 'cqw');
     stage.style.setProperty('--shift-y', (e.shift ? e.shift[1] : 0) + 'cqw');
   }

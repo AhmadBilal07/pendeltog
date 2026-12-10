@@ -1,3 +1,4 @@
+import type { TravelDirection } from '../core/route.ts';
 import type { DepartureFeed } from '../core/departure.ts';
 import type { AppSettings } from '../core/settings.ts';
 import type { SolarDay } from '../core/solar.ts';
@@ -25,5 +26,7 @@ export interface DisplayInputs {
   board: BoardState;
   /** Short name of the destination, as shown on the card ("Oslo S"). */
   destinationName: string;
+  /** Which way the scene's train runs, from the route (see travelDirection). */
+  travelDirection: TravelDirection;
   systemReducedMotion: boolean;
 }

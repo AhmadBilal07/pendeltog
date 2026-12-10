@@ -28,6 +28,7 @@ function state(deps: Departure[] | null, o: InputOptions = {}) {
     settings: o.settings ?? appSettings(),
     board: o.board ?? BOARD_CLOSED,
     destinationName: 'Oslo S',
+    travelDirection: 'ltr',
     systemReducedMotion: false,
   });
 }
@@ -203,7 +204,7 @@ describe('display state', () => {
   it('the destination name comes from the route', () => {
     const s = buildDisplayState({
       now, departures: { departures: [train('a', now + minutes(20))], fetchedAt: now, demo: false }, departureError: null,
-      weather: null, solar: null, settings: appSettings(), board: BOARD_CLOSED, destinationName: 'Lillestrøm', systemReducedMotion: false,
+      weather: null, solar: null, settings: appSettings(), board: BOARD_CLOSED, destinationName: 'Lillestrøm', travelDirection: 'ltr', systemReducedMotion: false,
     });
     expect(s.card.label).toBe('Next to Lillestrøm');
   });
@@ -214,7 +215,7 @@ describe('display state contract with the scene', () => {
   const full = () => buildDisplayState({
     now, departures: { departures: demoDepartures(now), fetchedAt: now, demo: false }, departureError: null,
     weather: demoWeather(now), solar: solarDay('2026-12-08', 59.74, 10.2045), settings: appSettings(),
-    board: { open: true, closesAt: now + seconds(12) }, destinationName: 'Oslo S', systemReducedMotion: false,
+    board: { open: true, closesAt: now + seconds(12) }, destinationName: 'Oslo S', travelDirection: 'rtl', systemReducedMotion: false,
   });
 
   it('top-level and nested keys match the bridge', () => {
@@ -226,7 +227,7 @@ describe('display state contract with the scene', () => {
     expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'minutes', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
     expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails',
       'featureLeave', 'featureLeaveUrgent', 'featureBy', 'progress', 'footer', 'rowsEmpty', 'notices', 'rows']));
-    expect(new Set(Object.keys(s.env))).toEqual(new Set(['dim', 'motion', 'fps', 'density', 'trainLength', 'vehicle', 'scene', 'delayFlag', 'shift']));
+    expect(new Set(Object.keys(s.env))).toEqual(new Set(['dim', 'motion', 'fps', 'density', 'trainLength', 'vehicle', 'scene', 'delayFlag', 'direction', 'shift']));
   });
 
   it('rows, tags and following use the bridge field names', () => {
@@ -241,5 +242,6 @@ describe('display state contract with the scene', () => {
     expect(env.motion).toBe('full');
     expect(env.vehicle).toBe('train');
     expect(env.trainLength).toBe('short');
+    expect(env.direction).toBe('rtl');
   });
 });

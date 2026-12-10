@@ -37,7 +37,7 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
     following: (plan?.following ?? []).map((d) => ({ left: `${Oslo.time12(d.scheduled)} · ${lineName(d)}`, right: trackShort(d) })),
     followingEmpty: feed === null ? 'Waiting for departures' : 'No later departures',
     board: buildBoard(i, plan, feed, stale, planner),
-    env: buildEnv(s, minute, now, plan, i.systemReducedMotion),
+    env: buildEnv(s, minute, now, plan, i.systemReducedMotion, i.travelDirection),
   };
 }
 

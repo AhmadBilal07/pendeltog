@@ -1,7 +1,7 @@
 import { config } from '../config.ts';
 import { demoDepartures, demoWeather } from '../core/demo.ts';
 import { effective, type DepartureFeed } from '../core/departure.ts';
-import { DEFAULT_ROUTE, shortName, type Route } from '../core/route.ts';
+import { DEFAULT_ROUTE, shortName, travelDirection, type Route } from '../core/route.ts';
 import { DEFAULT_SETTINGS, type AppSettings } from '../core/settings.ts';
 import { MINUTE, SECOND, systemClock, type Clock, type Duration, type Instant } from '../core/time.ts';
 import { Backoff } from '../data/backoff.ts';
@@ -232,6 +232,7 @@ export class DisplayController {
         settings: this.settings,
         board: this.board,
         destinationName: shortName(this.route.to),
+        travelDirection: travelDirection(this.route),
         systemReducedMotion: this.deps.reducedMotion?.() ?? false,
       }));
     } catch (e) {

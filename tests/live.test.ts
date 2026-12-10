@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROUTE, sameStationName, shortName } from '../src/core/route.ts';
+import { DEFAULT_ROUTE, sameStationName, shortName, travelDirection } from '../src/core/route.ts';
 import { HOUR, MINUTE, SECOND, type Instant } from '../src/core/time.ts';
 import { EnturClient, MetClient } from '../src/data/clients.ts';
 import type { Fetch } from '../src/data/http.ts';
@@ -216,5 +216,19 @@ describe('station names', () => {
     expect(sameStationName('Drammen stasjon', 'Drammen stasjon')).toBe(true);
     expect(sameStationName('Drammen stasjon', 'Drammen')).toBe(true);
     expect(sameStationName('Asker stasjon', 'Drammen stasjon')).toBe(false);
+  });
+});
+
+describe('train direction', () => {
+  const drammen = DEFAULT_ROUTE.from;
+  const osloS = DEFAULT_ROUTE.to;
+  const lillehammer = { id: 'NSR:StopPlace:420', name: 'Lillehammer stasjon', lat: 61.1149, lon: 10.4615 };
+
+  it('runs left to right heading east and right to left heading west', () => {
+    expect(travelDirection({ from: drammen, to: osloS })).toBe('ltr');
+    expect(travelDirection({ from: osloS, to: drammen })).toBe('rtl');
+    // Mostly north, slightly west: follows the westward lean.
+    expect(travelDirection({ from: osloS, to: lillehammer })).toBe('rtl');
+    expect(travelDirection({ from: lillehammer, to: osloS })).toBe('ltr');
   });
 });

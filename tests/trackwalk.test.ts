@@ -54,7 +54,7 @@ describe('walk per track', () => {
     const st = buildDisplayState({
       now, departures: { departures: deps, fetchedAt: now, demo: false }, departureError: null,
       weather: demoWeather(now), solar: null, settings: appSettings(), board: BOARD_CLOSED,
-      destinationName: 'Oslo S', systemReducedMotion: false,
+      destinationName: 'Oslo S', travelDirection: 'ltr', systemReducedMotion: false,
     });
     expect(st.card.leave).toBe('Leave in 3 min');
     expect(st.board.featureBy).toBe('Leave by 9:15 AM');
