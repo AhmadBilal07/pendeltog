@@ -1,0 +1,21 @@
+/* The app's own UI layer, above the scene (the scene's styles live in index.html). */
+#app-root { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+#app-root > * { pointer-events: auto; }
+
+.overlay {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: rgba(4, 8, 16, .72); backdrop-filter: blur(6px);
+  color: #e9edf2; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-user-select: text; user-select: text;
+}
+.panel {
+  width: min(720px, 92vw); max-height: 88vh; overflow: auto;
+  background: #121a25; border: 1px solid #2b3746; border-radius: 16px; padding: 20px 24px;
+}
+.panel-head { display: flex; align-items: center; gap: 16px; }
+.panel-head h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 600; }
+.panel button {
+  font: inherit; color: #0b1220; background: #eec381; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer;
+}
+.panel button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.muted { color: #91a0b0; }

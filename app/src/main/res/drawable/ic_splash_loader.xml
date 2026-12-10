@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/ic_splash_loader_art">
-    <target android:name="train" android:animation="@animator/splash_train_run" />
-    <target android:name="bar1" android:animation="@animator/splash_skeleton_pulse" />
-    <target android:name="bar2" android:animation="@animator/splash_skeleton_pulse" />
-</animated-vector>

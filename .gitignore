@@ -1,16 +1,21 @@
-.gradle/
-build/
-local.properties
+# Web app
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.local
+.vite/
+
+# Editors and OS
 .idea/
+.vscode/
 *.iml
 .DS_Store
-captures/
-.cxx/
+
+# Left over from the Android build on the main branch
+.gradle/
 .kotlin/
-.externalNativeBuild/
-*.apk
-*.aab
-*.jks
-*.keystore
+build/
+local.properties
 __pycache__/
 *.pyc
