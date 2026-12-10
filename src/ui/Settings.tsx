@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { DEFAULT_ROUTE, type Route, type Station } from '../core/route.ts';
 import { DEFAULT_SETTINGS, SettingsLimits, sanitized, type AppSettings } from '../core/settings.ts';
 import type { StationSearch } from '../data/stations.ts';
+import { isAppleMobile, isInstalled, type WakeStatus } from '../app/wakelock.ts';
 import { StationPicker } from './StationPicker.tsx';
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
   route: Route;
   /** Tracks seen in today's departures, offered as suggestions. */
   knownTracks: string[];
+  wakeStatus: WakeStatus;
   search: StationSearch;
   firstRun: boolean;
   onSettings: (s: AppSettings) => void;
@@ -133,8 +135,27 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
   );
 }
 
+/** What keeping the screen on is doing right now, and what to do when the browser cannot. */
+function wakeHint(status: WakeStatus): string {
+  const apple = isAppleMobile();
+  switch (status) {
+    case 'active':
+      return apple && !isInstalled()
+        ? 'On while Pendeltog is open. For full screen, use Share › Add to Home Screen.'
+        : 'On: the screen stays awake while Pendeltog is open.';
+    case 'waiting':
+      return 'Tap the screen once to let the browser keep it awake.';
+    case 'unsupported':
+      return apple
+        ? 'This iPhone cannot keep the screen on from here. Update to iOS 18.4 or later and Add to Home Screen, or set Settings › Display & Brightness › Auto-Lock › Never.'
+        : 'This browser cannot keep the screen on. Turn off the screen timeout in the device settings instead.';
+    default:
+      return 'The screen sleeps as usual.';
+  }
+}
+
 /** The settings screen. Every change is saved on this device at once. */
-export function Settings({ settings: s, route, knownTracks, search, firstRun, onSettings, onRoute, onClose }: Props) {
+export function Settings({ settings: s, route, knownTracks, wakeStatus, search, firstRun, onSettings, onRoute, onClose }: Props) {
   const update = (p: Partial<AppSettings>) => onSettings(sanitized({ ...s, ...p }));
 
   function setRoute(from: Station, to: Station) {
@@ -181,6 +202,7 @@ export function Settings({ settings: s, route, knownTracks, search, firstRun, on
 
         <section aria-labelledby="sec-display">
           <h2 id="sec-display">Display</h2>
+          <Toggle label="Keep the screen on" hint={wakeHint(wakeStatus)} checked={s.keepScreenOn} onChange={(v) => update({ keepScreenOn: v })} />
           <Toggle label="Dim at night" checked={s.dimEnabled} onChange={(v) => update({ dimEnabled: v })} />
           {s.dimEnabled && (
             <div className="pt-pair">

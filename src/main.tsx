@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './ui/App.tsx';
 import { DisplayController, safeLocalStorage } from './app/controller.ts';
 import { Preferences } from './app/persist.ts';
+import { ScreenWake } from './app/wakelock.ts';
 import { config } from './config.ts';
 import { DEFAULT_ROUTE } from './core/route.ts';
 import { StationSearch } from './data/stations.ts';
@@ -24,6 +25,8 @@ const display = new DisplayController(
   demoVisit ? { ...saved, dataMode: 'DEMO' } : saved,
   savedRoute ?? DEFAULT_ROUTE,
 );
+const wake = new ScreenWake();
+wake.setEnabled(saved.keepScreenOn);
 const search = new StationSearch((input, init) => fetch(input, init), config.geocoderUrl, config.enturClientName);
 
 onSceneMessage((m) => {
@@ -60,6 +63,6 @@ const root = document.getElementById('app-root');
 if (!root) throw new Error('index.html has no #app-root; run npm run build:scene');
 createRoot(root).render(
   <StrictMode>
-    <App display={display} prefs={prefs} search={search} firstRun={savedRoute === null && !params.has('preview')} demoVisit={demoVisit} />
+    <App display={display} prefs={prefs} search={search} wake={wake} firstRun={savedRoute === null && !params.has('preview')} demoVisit={demoVisit} />
   </StrictMode>,
 );

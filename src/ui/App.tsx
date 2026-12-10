@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DisplayController } from '../app/controller.ts';
 import type { Preferences } from '../app/persist.ts';
+import type { ScreenWake, WakeStatus } from '../app/wakelock.ts';
 import type { Route } from '../core/route.ts';
 import type { AppSettings } from '../core/settings.ts';
 import type { StationSearch } from '../data/stations.ts';
@@ -11,6 +12,7 @@ interface Props {
   display: DisplayController;
   prefs: Preferences;
   search: StationSearch;
+  wake: ScreenWake;
   /** No route saved yet: open on the welcome screen. */
   firstRun: boolean;
   /** ?demo: sample data for this visit only, never saved. */
@@ -23,7 +25,7 @@ const GEAR_VISIBLE_MS = 4000;
  * The app's own UI above the scene. Settings open with a 2-second press anywhere, the S key, or the gear
  * button that appears briefly when a mouse moves or a remote/keyboard key is pressed (laptops and TVs).
  */
-export function App({ display, prefs, search, firstRun: initialFirstRun, demoVisit }: Props) {
+export function App({ display, prefs, search, wake, firstRun: initialFirstRun, demoVisit }: Props) {
   const [firstRun, setFirstRun] = useState(initialFirstRun);
   const [open, setOpen] = useState(initialFirstRun);
   /** Saved settings; the display may run them with demo data for this visit. */
@@ -32,6 +34,11 @@ export function App({ display, prefs, search, firstRun: initialFirstRun, demoVis
   const shown: AppSettings = demoOnlyNow ? { ...settings, dataMode: 'DEMO' } : settings;
   const [route, setRoute] = useState<Route>(display.currentRoute);
   const [gear, setGear] = useState(false);
+  const [wakeStatus, setWakeStatus] = useState<WakeStatus>(wake.status);
+  useEffect(() => {
+    setWakeStatus(wake.status);
+    return wake.onChange(setWakeStatus);
+  }, [wake]);
   const gearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const gearButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<Element | null>(null);
@@ -95,6 +102,7 @@ export function App({ display, prefs, search, firstRun: initialFirstRun, demoVis
     if (toggledDemo) setDemoOnlyNow(false);
     prefs.saveSettings(saved);
     setSettings(saved);
+    wake.setEnabled(saved.keepScreenOn);
     display.setSettings(toggledDemo || !demoOnlyNow ? saved : { ...saved, dataMode: 'DEMO' });
   };
 
@@ -124,6 +132,7 @@ export function App({ display, prefs, search, firstRun: initialFirstRun, demoVis
           settings={shown}
           route={route}
           knownTracks={display.knownTracks()}
+          wakeStatus={wakeStatus}
           search={search}
           firstRun={firstRun}
           onSettings={changeSettings}

@@ -14,8 +14,8 @@ Pendeltog is a web app (PWA). It runs entirely in the browser and gets departure
 | 2. Port the Android unit tests and the train logic (planner, time, season, sun, weather, parsers, cache) | Done: 111 tests. The screen runs on labelled demo data until step 3. |
 | 3. Live data from Entur and MET, cache and error states | Done: live trains and weather, offline cache, honest error states. `?demo` shows labelled sample data. |
 | 4. Station picker (search From/To, nearest station) and the settings page | Done: welcome screen on first visit; settings saved on each device. Open with a 2-second press, the S key, or the ⚙ that appears on mouse move or a remote key. |
-| 5. Keep the screen awake, night dimming, burn-in shift; replace the VY branding | Next |
-| 6. Free static hosting; test on iPhone, Android, laptop and TV | Open |
+| 5. Keep the screen awake, night dimming, burn-in shift | Done: Screen Wake Lock (asked again after the app returns or on the next tap), with an Auto-Lock tip where a browser cannot. |
+| 6. Free static hosting; test on iPhone, Android, laptop and TV | Next |
 
 ## Develop
 
@@ -59,6 +59,6 @@ The scene, the departure card and the departure board are the prototype's own ma
 ## Attribution and licensing
 
 - Departures: Entur (NLOD). Weather and sunrise: MET Norway (CC BY 4.0 / NLOD).
-- The scene's train is currently *Vy-inspired* and shows "VY". **Replace it, or get Vy's permission, before sharing the app.**
+- The scene's train is Vy-styled and shows "VY". Kept by the owner's choice: Pendeltog is a free, non-commercial app shared among commuters, not affiliated with Vy.
 
 `docs/DEVIATIONS.md` and `docs/screenshots/` describe the Android app on `main`; they will be updated as the web version catches up.
