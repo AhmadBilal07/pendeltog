@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { appSettings, DEFAULT_SETTINGS, defaultWalk, isDimmed, plannerFor, sanitized, SettingsLimits } from '../src/core/settings.ts';
+import { MINUTE } from '../src/core/time.ts';
+
+/** Ported from SettingsTest.kt. */
+describe('settings', () => {
+  it('the dim window wraps midnight', () => {
+    const s = appSettings();
+    expect(isDimmed(s, 23 * 60 + 30)).toBe(true);
+    expect(isDimmed(s, 2 * 60)).toBe(true);
+    expect(isDimmed(s, 12 * 60)).toBe(false);
+  });
+
+  it('equal dim start and end never dims', () => {
+    const s = appSettings({ dimStartMinute: 22 * 60, dimEndMinute: 22 * 60 });
+    expect(isDimmed(s, 22 * 60)).toBe(false);
+    expect(isDimmed(s, 3 * 60)).toBe(false);
+  });
+
+  it('the bad-weather walk is optional', () => {
+    expect(defaultWalk(appSettings({ badWeatherWalkEnabled: true }), 'HEAVY_SNOW') / MINUTE).toBe(12);
+    expect(defaultWalk(appSettings(), 'HEAVY_SNOW') / MINUTE).toBe(9);
+    expect(defaultWalk(appSettings({ badWeatherWalkEnabled: true }), 'CLEAR') / MINUTE).toBe(9);
+  });
+
+  it('bad weather can never shorten the walk', () => {
+    const s = appSettings({ walkMinutes: 9, badWeatherWalkEnabled: true, badWeatherWalkMinutes: 5 });
+    expect(defaultWalk(s, 'HEAVY_SNOW') / MINUTE).toBe(9);
+    // The track-6 override gets the same (zero) extra time, not a negative one.
+    expect(plannerFor(s, 'HEAVY_SNOW').trackWalk['6']! / MINUTE).toBe(7);
+  });
+
+  it('sanitized clamps every numeric setting', () => {
+    const wild = sanitized(appSettings({
+      walkMinutes: 0, bufferMinutes: 99, badWeatherWalkMinutes: 500, dimStartMinute: -5, dimEndMinute: 5000,
+      maxFps: 1000, particleDensity: 7, refreshSeconds: 1, staleAfterMinutes: 0,
+    }));
+    expect(wild.walkMinutes).toBe(SettingsLimits.WALK_MINUTES.min);
+    expect(wild.bufferMinutes).toBe(SettingsLimits.BUFFER_MINUTES.max);
+    expect(wild.badWeatherWalkMinutes).toBe(SettingsLimits.WALK_MINUTES.max);
+    expect(wild.dimStartMinute).toBe(0);
+    expect(wild.dimEndMinute).toBe(SettingsLimits.MINUTE_OF_DAY.max);
+    expect(wild.maxFps).toBe(SettingsLimits.FPS.max);
+    expect(wild.particleDensity).toBe(SettingsLimits.DENSITY.max);
+    expect(wild.refreshSeconds).toBe(SettingsLimits.REFRESH_SECONDS.min);
+    expect(wild.staleAfterMinutes).toBe(SettingsLimits.STALE_MINUTES.min);
+  });
+
+  it('sanitized leaves valid settings alone', () => {
+    expect(sanitized(DEFAULT_SETTINGS)).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('sanitized drops out-of-range track walks', () => {
+    expect(sanitized(appSettings({ trackWalkMinutes: { '6': 7, '3': 0, '4': 999 } })).trackWalkMinutes).toEqual({ '6': 7 });
+  });
+});

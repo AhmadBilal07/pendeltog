@@ -1,0 +1,52 @@
+import { plan as makePlan } from '../core/planner.ts';
+import { monthFraction } from '../core/season.ts';
+import { plannerFor } from '../core/settings.ts';
+import { MINUTE, Oslo } from '../core/time.ts';
+import { currentForecast, degrees, WEATHER_KINDS, weatherDetail, weatherKind, type WeatherForecast, type WeatherKind } from '../core/weather.ts';
+import { buildBoard } from './board.ts';
+import { buildCard } from './card.ts';
+import { buildEnv } from './env.ts';
+import { lineName, trackShort } from './format.ts';
+import type { DisplayInputs } from './inputs.ts';
+import type { DisplayState, WeatherView } from './state.ts';
+
+/**
+ * Turns the app's state at one instant into everything the screen shows: one pure function, so the
+ * whole display is unit-testable without a browser.
+ */
+export function buildDisplayState(i: DisplayInputs): DisplayState {
+  const now = i.now;
+  const s = i.settings;
+  const forecast = i.weather ? currentForecast(i.weather, now) : null;
+  const kind = forecast ? weatherKind(forecast.symbolCode, forecast.cloudAreaFraction, forecast.precipitationNextHourMm) : null;
+  const planner = plannerFor(s, kind);
+  const feed = i.departures;
+  const plan = feed ? makePlan(feed.departures, now, planner) : null;
+  const stale = feed !== null && !feed.demo && now - feed.fetchedAt > s.staleAfterMinutes * MINUTE;
+  const [time, period] = Oslo.clockParts(now);
+  const minute = Oslo.minuteOfDay(now);
+
+  return {
+    lightMinute: minute,
+    monthFraction: monthFraction(now),
+    ...(i.solar ? { solar: { rise: i.solar.sunriseMinute, set: i.solar.sunsetMinute } } : {}),
+    date: Oslo.dateLine(now),
+    clock: { time, period },
+    weather: weatherView(forecast, kind),
+    card: buildCard(plan, feed, i.departureError, stale, i.destinationName),
+    following: (plan?.following ?? []).map((d) => ({ left: `${Oslo.time12(d.scheduled)} · ${lineName(d)}`, right: trackShort(d) })),
+    followingEmpty: feed === null ? 'Waiting for departures' : 'No later departures',
+    board: buildBoard(i, plan, feed, stale, planner),
+    env: buildEnv(s, minute, now, plan, i.systemReducedMotion),
+  };
+}
+
+function weatherView(f: WeatherForecast | null, kind: WeatherKind | null): WeatherView {
+  if (f === null || kind === null) return { kind: WEATHER_KINDS.CLEAR.js, temp: '—', condition: 'Weather unavailable', detail: '' };
+  return {
+    kind: WEATHER_KINDS[kind].js,
+    temp: f.temperatureC !== null ? degrees(f.temperatureC) : '—',
+    condition: WEATHER_KINDS[kind].label,
+    detail: weatherDetail(f, kind),
+  };
+}

@@ -11,8 +11,8 @@ Pendeltog is a web app (PWA). It runs entirely in the browser and gets departure
 | Step | State |
 |---|---|
 | 1. Web project: Vite + React + TypeScript, scene page, PWA install and offline cache | Done |
-| 2. Port the 104 Android unit tests, then the train logic (planner, time, season, sun, weather) | Next |
-| 3. Live data from Entur and MET, cache and error states | Open |
+| 2. Port the Android unit tests and the train logic (planner, time, season, sun, weather, parsers, cache) | Done: 111 tests. The screen runs on labelled demo data until step 3. |
+| 3. Live data from Entur and MET, cache and error states | Next |
 | 4. Station picker (search From/To, nearest station) and the settings page | Open |
 | 5. Keep the screen awake, night dimming, burn-in shift; replace the VY branding | Open |
 | 6. Free static hosting; test on iPhone, Android, laptop and TV | Open |
@@ -38,6 +38,10 @@ Add `?preview` to the address to open the original prototype controls (simulated
 ```
 index.html            Generated: the approved prototype scene + bridge (do not edit by hand)
 design/               The approved prototype (never restructured)
+src/core/             Pure logic: time (Oslo, DST), departures, the planner, season, sun (NOAA), weather, settings, demo data
+src/display/          Builds the display state the scene shows (card, board, scene settings): one pure function
+src/data/             Entur and MET parsers, provider errors and Retry-After, backoff, the offline snapshot cache
+src/app/              The once-a-second display loop and the board timer
 src/scene/            bridge.js and bridge.css (drive the prototype from app state) and the app <-> scene link
 src/ui/               React UI drawn above the scene (settings, station picker)
 src/main.tsx          App entry
@@ -45,6 +49,8 @@ public/               Icons and favicon
 tools/build-scene.mjs Builds index.html from the prototype and bridge
 tests/                Vitest unit tests
 ```
+
+The train rules are unchanged from the Android app: the same tests, ported case by case. See the Android README on `main` for the full rules (walk per track, the 6:30 running floor, "Too late now" until 5:00). One change: the "track close to home" (track 6 by default) is now a setting, ready for the station picker.
 
 The scene, the departure card and the departure board are the prototype's own markup, written by `bridge.js` from one display state object the app sends once a second. All text is set with `textContent`. React draws only the app's own screens on top (settings, station picker), so the approved artwork and animation are never re-implemented.
 

@@ -1,0 +1,88 @@
+/**
+ * Everything the scene renders, already formatted. Built once a second by buildDisplayState and handed
+ * to bridge.js as is (window.TrainClock.apply). The scene holds no business logic, so this object is the
+ * unit-testable contract; its field names are the ones bridge.js reads.
+ */
+
+export type TagKind = '' | 'alert';
+export type RowTone = 'late' | 'muted';
+export type Motion = 'full' | 'reduced';
+/** What the decorative train is doing: crossing the scene, parked for a cancelled train, or away (no trains soon). */
+export type TrainScene = 'running' | 'cancelled' | 'idle';
+export type Vehicle = 'train' | 'bus';
+export type TrainLengthView = 'short' | 'normal' | 'unknown';
+
+export interface Tag { text: string; kind: TagKind }
+
+export interface WeatherView { kind: string; temp: string; condition: string; detail: string }
+
+export interface CardView {
+  label: string;
+  minutes: string;
+  info: string;
+  /** Present only when the train is delayed. */
+  delay?: string;
+  track: string;
+  leave: string;
+  leaveUrgent: boolean;
+  a11y: string;
+  tags: Tag[];
+}
+
+export interface FollowingLine { left: string; right: string }
+
+export interface BoardRow {
+  time: string;
+  line: string;
+  dest: string;
+  status: string;
+  statusClass: RowTone;
+  track: string;
+  inText: string;
+  cancelled: boolean;
+}
+
+export interface BoardView {
+  open: boolean;
+  timerLabel: string;
+  timerFraction: number;
+  featureLabel: string;
+  featureTime: string;
+  featureDetails: string;
+  featureLeave: string;
+  featureLeaveUrgent: boolean;
+  featureBy: string;
+  progress: number;
+  footer: string;
+  rowsEmpty: string;
+  notices: string[];
+  rows: BoardRow[];
+}
+
+export interface EnvView {
+  dim: boolean;
+  motion: Motion;
+  fps: number;
+  density: number;
+  trainLength: TrainLengthView;
+  vehicle: Vehicle;
+  scene: TrainScene;
+  delayFlag: number;
+  /** Burn-in shift of the overlay text, in canvas-width percent: [x, y]. */
+  shift: [number, number];
+}
+
+export interface DisplayState {
+  lightMinute: number;
+  monthFraction: number;
+  /** Sunrise and sunset as local minutes of the day. Present only when known. */
+  solar?: { rise: number; set: number };
+  date: string;
+  clock: { time: string; period: string };
+  weather: WeatherView;
+  card: CardView;
+  following: FollowingLine[];
+  followingEmpty: string;
+  board: BoardView;
+  env: EnvView;
+}

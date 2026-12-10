@@ -1,0 +1,245 @@
+import { describe, expect, it } from 'vitest';
+import { demoDepartures, demoWeather } from '../src/core/demo.ts';
+import type { Departure } from '../src/core/departure.ts';
+import { appSettings, type AppSettings } from '../src/core/settings.ts';
+import { solarDay } from '../src/core/solar.ts';
+import { minutes, seconds, type Instant } from '../src/core/time.ts';
+import { buildDisplayState } from '../src/display/build.ts';
+import { BOARD_CLOSED, type BoardState } from '../src/display/inputs.ts';
+import { oslo, train } from './support.ts';
+
+const now = oslo(2026, 12, 8, 9, 12);
+
+interface InputOptions {
+  fetched?: Instant;
+  error?: string | null;
+  settings?: AppSettings;
+  board?: BoardState;
+  demo?: boolean;
+}
+
+function state(deps: Departure[] | null, o: InputOptions = {}) {
+  return buildDisplayState({
+    now,
+    departures: deps ? { departures: deps, fetchedAt: o.fetched ?? now, demo: o.demo ?? false } : null,
+    departureError: o.error ?? null,
+    weather: demoWeather(now),
+    solar: null,
+    settings: o.settings ?? appSettings(),
+    board: o.board ?? BOARD_CLOSED,
+    destinationName: 'Oslo S',
+    systemReducedMotion: false,
+  });
+}
+
+/** Ported from DisplayStateBuilderTest.kt. */
+describe('display state', () => {
+  it('the brief example strings', () => {
+    const s = state([train('a', oslo(2026, 12, 8, 9, 22), { expected: oslo(2026, 12, 8, 9, 26) })]);
+    expect(s.clock).toEqual({ time: '9:12', period: 'AM' });
+    expect(s.date).toBe('Tuesday 8 December');
+    expect(s.card.label).toBe('Next to Oslo S');
+    expect(s.card.minutes).toBe('14');
+    expect(s.card.info).toBe('9:22 AM · R11');
+    expect(s.card.delay).toBe('Delayed 4min');
+    expect(s.card.track).toBe('Track 3');
+    expect(s.card.leave).toBe('Leave in 5 min');
+    expect(s.board.progress).toBeCloseTo(0.25, 9);
+    expect(s.card.leaveUrgent).toBe(false);
+    expect(s.env.delayFlag).toBe(4);
+    expect(s.board.featureBy).toBe('Leave by 9:17 AM');
+    expect(s.board.featureTime).toBe('9:26 AM');
+    // The walking-time label must never appear on the home display.
+    expect(JSON.stringify(s)).not.toContain('min walk');
+  });
+
+  it('run, then too late, then may miss as the train gets closer', () => {
+    // 9-minute walk on track 3: 8 minutes out can only be caught by running.
+    const run = state([train('a', now + minutes(8))]);
+    expect(run.card.leave).toBe('Run now');
+    expect(run.card.leaveUrgent).toBe(true);
+    expect(run.board.featureBy).toBe('');
+    // Plenty of time: the normal "Leave in" wording, never "Run".
+    expect(state([train('a', now + minutes(13))]).card.leave).toBe('Leave in 4 min');
+    // Under 6:30 the train stays on the card as "Too late now".
+    const late = state([train('a', now + minutes(6))]);
+    expect(late.card.leave).toBe('Too late now');
+    expect(late.card.leaveUrgent).toBe(true);
+    expect(late.board.featureLabel).toBe('Next departure · too late');
+    expect(late.board.notices.some((n) => n.includes('too close to catch'))).toBe(true);
+    // Under 5 minutes and nothing else to show: the usual "may miss".
+    expect(state([train('a', now + minutes(4))]).card.leave).toBe('May miss train');
+  });
+
+  it('the next train takes over below five minutes', () => {
+    const s = state([train('a', now + minutes(4)), train('b', now + minutes(25), { line: 'RE10' })]);
+    expect(s.card.label).toBe('Next catchable to Oslo S');
+    expect(s.card.info.endsWith('RE10')).toBe(true);
+  });
+
+  it('the train runs while a departure is due within thirty minutes', () => {
+    expect(state([train('a', now + minutes(29))]).env.scene).toBe('running');
+    expect(state(null).env.scene).toBe('running'); // no data yet: the scene stays alive
+  });
+
+  it('the train rests when no departure is due soon', () => {
+    // After the last train of the day, and until 30 minutes before the first one.
+    expect(state([]).env.scene).toBe('idle');
+    expect(state([train('a', now + minutes(31))]).env.scene).toBe('idle');
+  });
+
+  it('the train stands parked when the next departure is cancelled', () => {
+    const cancelledFirst = [train('a', now + minutes(10), { cancelled: true }), train('b', now + minutes(25))];
+    expect(state(cancelledFirst).env.scene).toBe('cancelled');
+    // A cancelled train that is not due within 30 minutes does not park anything.
+    expect(state([train('a', now + minutes(45), { cancelled: true })]).env.scene).toBe('idle');
+  });
+
+  it('weather text from the forecast', () => {
+    const s = state([]);
+    expect(s.weather.temp).toBe('−5°');
+    expect(s.weather.condition).toBe('Clear');
+    expect(s.weather.kind).toBe('clear');
+    expect(s.weather.detail.startsWith('Feels −')).toBe(true);
+  });
+
+  it('"leave now" is urgent', () => {
+    const s = state([train('a', now + minutes(7), { track: '6' })]);
+    expect(s.card.leave).toBe('Leave now');
+    expect(s.card.leaveUrgent).toBe(true);
+  });
+
+  it('a missing track is never guessed', () => {
+    expect(state([train('a', now + minutes(20), { track: null })]).card.track).toBe('Track —');
+  });
+
+  it('two-digit track and delay', () => {
+    const sched = now + minutes(10);
+    const s = state([train('a', sched, { expected: sched + minutes(27), track: '12' })]);
+    expect(s.card.track).toBe('Track 12');
+    expect(s.card.delay).toBe('Delayed 27min');
+    expect(s.env.delayFlag).toBe(27);
+  });
+
+  it('a cancelled first train labels the next catchable one', () => {
+    const s = state(demoDepartures(now, 'CANCELLED_FIRST'));
+    expect(s.card.label).toBe('Next catchable to Oslo S');
+    expect(s.card.tags.some((t) => t.text === 'Earlier train cancelled')).toBe(true);
+    expect(s.board.rows.some((r) => r.cancelled && r.status === 'Cancelled')).toBe(true);
+    expect(s.board.notices.some((n) => n.includes('cancelled'))).toBe(true);
+  });
+
+  it('no feed shows "unavailable", never fixtures', () => {
+    const s = state(null, { error: 'timeout' });
+    expect(s.card.minutes).toBe('—');
+    expect(s.card.info).toBe('Departures unavailable');
+    expect(s.following).toEqual([]);
+    expect(s.board.rows).toEqual([]);
+  });
+
+  it('stale data is labelled', () => {
+    const s = state([train('a', now + minutes(20))], { fetched: now - minutes(10) });
+    expect(s.card.tags.some((t) => t.text.startsWith('Offline · updated'))).toBe(true);
+    expect(s.board.notices.some((n) => n.startsWith('Live updates unavailable'))).toBe(true);
+  });
+
+  it('demo data is labelled', () => {
+    const s = state(demoDepartures(now), { demo: true });
+    expect(s.card.tags[0]!.text).toBe('Demo data');
+    expect(s.board.footer).toBe('Demo data · not live');
+  });
+
+  it('may miss, and none', () => {
+    const miss = state([train('a', now + minutes(3))]);
+    expect(miss.card.leave).toBe('May miss train');
+    expect(miss.card.leaveUrgent).toBe(true);
+    const none = state([]);
+    expect(none.card.info).toBe('No upcoming trains');
+    expect(none.card.minutes).toBe('—');
+  });
+
+  it('a bus uses the bus art and no track', () => {
+    const s = state(demoDepartures(now, 'BUS'));
+    expect(s.card.track).toBe('Bus replacement');
+    expect(s.env.vehicle).toBe('bus');
+    expect(s.env.delayFlag).toBe(0);
+    expect(s.card.leave).toContain(' in ~');
+  });
+
+  it('an uncertain departure shows an approximate leave time', () => {
+    const s = state(demoDepartures(now, 'UNCERTAIN'));
+    expect(s.card.leave).toContain('~');
+    expect(s.card.tags.some((t) => t.text === 'Estimate uncertain')).toBe(true);
+  });
+
+  it('a track change shows the new track and is only named in the board status', () => {
+    // The card shows the new track but no tag; the detailed schedule has no notice either.
+    const s = state(demoDepartures(now, 'TRACK_CHANGED'));
+    expect(s.card.track).toBe('Track 4');
+    expect(s.card.tags.some((t) => t.text.startsWith('Track changed'))).toBe(false);
+    expect(s.board.notices.some((n) => n.includes('departs from track'))).toBe(false);
+    // Another departure whose track changed says so in its board status, and only there.
+    const deps = [train('a', now + minutes(20)), train('b', now + minutes(30), { track: '4', scheduledTrack: '3' })];
+    expect(state(deps).board.rows[0]!.status).toBe('Track changed');
+  });
+
+  it('board timer', () => {
+    const s = state([], { board: { open: true, closesAt: now + 12_400 } });
+    expect(s.board.open).toBe(true);
+    expect(s.board.timerLabel).toBe('Closes in 13 s');
+  });
+
+  it('length is unknown by default and short only from data', () => {
+    expect(state([train('a', now + minutes(20))]).env.trainLength).toBe('unknown');
+    expect(state([{ ...train('a', now + minutes(20)), length: 'SHORT' }]).env.trainLength).toBe('short');
+    // No "Short train" text anywhere.
+    expect(JSON.stringify(state(demoDepartures(now)))).not.toContain('Short train');
+  });
+
+  it('no solar without inputs', () => {
+    expect(state([]).solar).toBeUndefined();
+  });
+
+  it('the destination name comes from the route', () => {
+    const s = buildDisplayState({
+      now, departures: { departures: [train('a', now + minutes(20))], fetchedAt: now, demo: false }, departureError: null,
+      weather: null, solar: null, settings: appSettings(), board: BOARD_CLOSED, destinationName: 'Lillestrøm', systemReducedMotion: false,
+    });
+    expect(s.card.label).toBe('Next to Lillestrøm');
+  });
+});
+
+/** Ported from DisplayStateJsonTest.kt: the state is the contract with src/scene/bridge.js, so these names must not drift. */
+describe('display state contract with the scene', () => {
+  const full = () => buildDisplayState({
+    now, departures: { departures: demoDepartures(now), fetchedAt: now, demo: false }, departureError: null,
+    weather: demoWeather(now), solar: solarDay('2026-12-08', 59.74, 10.2045), settings: appSettings(),
+    board: { open: true, closesAt: now + seconds(12) }, destinationName: 'Oslo S', systemReducedMotion: false,
+  });
+
+  it('top-level and nested keys match the bridge', () => {
+    const s = full();
+    expect(new Set(Object.keys(s))).toEqual(new Set(['lightMinute', 'monthFraction', 'solar', 'date', 'clock', 'weather', 'card', 'following', 'followingEmpty', 'board', 'env']));
+    expect(Object.keys(s.solar!).sort()).toEqual(['rise', 'set']);
+    expect(Object.keys(s.clock).sort()).toEqual(['period', 'time']);
+    expect(Object.keys(s.weather).sort()).toEqual(['condition', 'detail', 'kind', 'temp']);
+    expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'minutes', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
+    expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails',
+      'featureLeave', 'featureLeaveUrgent', 'featureBy', 'progress', 'footer', 'rowsEmpty', 'notices', 'rows']));
+    expect(new Set(Object.keys(s.env))).toEqual(new Set(['dim', 'motion', 'fps', 'density', 'trainLength', 'vehicle', 'scene', 'delayFlag', 'shift']));
+  });
+
+  it('rows, tags and following use the bridge field names', () => {
+    const s = full();
+    expect(Object.keys(s.following[0]!).sort()).toEqual(['left', 'right']);
+    expect(new Set(Object.keys(s.board.rows[0]!))).toEqual(new Set(['time', 'line', 'dest', 'status', 'statusClass', 'track', 'inText', 'cancelled']));
+    expect(s.env.shift).toHaveLength(2);
+  });
+
+  it('enums are sent as their page values', () => {
+    const env = full().env;
+    expect(env.motion).toBe('full');
+    expect(env.vehicle).toBe('train');
+    expect(env.trainLength).toBe('short');
+  });
+});

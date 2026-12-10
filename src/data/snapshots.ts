@@ -1,0 +1,132 @@
+import type { Departure, DepartureFeed, ServiceStatus, TrainLength } from '../core/departure.ts';
+import { parseSolarSource, type SolarDay } from '../core/solar.ts';
+import type { WeatherFeed } from '../core/weather.ts';
+import { arr, bool, isObject, num, str, type JsonObject } from './json.ts';
+
+/** The part of the Web Storage API the cache needs (localStorage, or a fake in tests). */
+export interface KeyValueStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+const VERSION = 1;
+const PREFIX = 'pendeltog.snapshot.';
+
+/**
+ * Last successful provider data, kept so a cold start or an outage can show what was last known,
+ * always with its timestamp (the UI labels it as stale). Demo data is never stored. Only departure,
+ * forecast and sunrise data is cached; nothing personal.
+ */
+export class SnapshotStore {
+  constructor(private readonly storage: KeyValueStorage) {}
+
+  saveDepartures(feed: DepartureFeed): void {
+    if (!feed.demo) this.write('departures', encodeDepartures(feed));
+  }
+  loadDepartures(): DepartureFeed | null {
+    return this.read('departures', decodeDepartures);
+  }
+  saveWeather(feed: WeatherFeed): void {
+    this.write('weather', { v: VERSION, ...feed });
+  }
+  loadWeather(): WeatherFeed | null {
+    return this.read('weather', decodeWeather);
+  }
+  saveSolar(day: SolarDay): void {
+    this.write('solar', { v: VERSION, ...day });
+  }
+  loadSolar(): SolarDay | null {
+    return this.read('solar', decodeSolar);
+  }
+
+  /** Best effort: the cache is an optimisation, so a full or blocked storage must not break a refresh. */
+  private write(name: string, value: object): void {
+    try {
+      this.storage.setItem(PREFIX + name, JSON.stringify(value));
+    } catch {
+      // Quota exceeded or storage disabled (private browsing): carry on without a cache.
+    }
+  }
+
+  private read<T>(name: string, decode: (o: JsonObject) => T): T | null {
+    try {
+      const text = this.storage.getItem(PREFIX + name);
+      if (text === null) return null;
+      const o: unknown = JSON.parse(text);
+      return isObject(o) && num(o, 'v') === VERSION ? decode(o) : null;
+    } catch {
+      return null; // corrupt, truncated or from an incompatible version
+    }
+  }
+}
+
+function encodeDepartures(feed: DepartureFeed): object {
+  return { v: VERSION, fetchedAt: feed.fetchedAt, items: feed.departures };
+}
+
+const STATUSES: readonly ServiceStatus[] = ['ON_TIME', 'DELAYED', 'CANCELLED', 'REPLACEMENT_BUS', 'UNCERTAIN', 'SCHEDULED_ONLY'];
+const LENGTHS: readonly TrainLength[] = ['SHORT', 'NORMAL'];
+
+/** Throws on anything malformed, so a damaged snapshot is dropped rather than half-used. */
+function required<T>(value: T | null): T {
+  if (value === null) throw new TypeError('snapshot field missing');
+  return value;
+}
+
+function decodeDepartures(o: JsonObject): DepartureFeed {
+  const departures = required(arr(o, 'items')).map((e): Departure => {
+    if (!isObject(e)) throw new TypeError('snapshot item is not an object');
+    const status = required(str(e, 'status')) as ServiceStatus;
+    if (!STATUSES.includes(status)) throw new TypeError('unknown status');
+    const length = str(e, 'length') as TrainLength | null;
+    if (length !== null && !LENGTHS.includes(length)) throw new TypeError('unknown length');
+    return {
+      id: required(str(e, 'id')),
+      line: str(e, 'line') ?? '',
+      destination: str(e, 'destination') ?? '',
+      scheduled: required(num(e, 'scheduled')),
+      expected: num(e, 'expected'),
+      track: str(e, 'track'),
+      scheduledTrack: str(e, 'scheduledTrack'),
+      cancelled: bool(e, 'cancelled') === true,
+      replacementBus: bool(e, 'replacementBus') === true,
+      status,
+      length,
+      notices: (arr(e, 'notices') ?? []).filter((n): n is string => typeof n === 'string'),
+      airportExpress: bool(e, 'airportExpress') === true,
+      boardingLocation: str(e, 'boardingLocation'),
+    };
+  });
+  return { departures, fetchedAt: required(num(o, 'fetchedAt')), demo: false };
+}
+
+function decodeWeather(o: JsonObject): WeatherFeed {
+  return {
+    steps: required(arr(o, 'steps')).map((e) => {
+      if (!isObject(e)) throw new TypeError('snapshot step is not an object');
+      return {
+        time: required(num(e, 'time')),
+        temperatureC: num(e, 'temperatureC'),
+        windSpeedMs: num(e, 'windSpeedMs'),
+        cloudAreaFraction: num(e, 'cloudAreaFraction'),
+        symbolCode: str(e, 'symbolCode'),
+        precipitationNextHourMm: num(e, 'precipitationNextHourMm'),
+      };
+    }),
+    updatedAt: num(o, 'updatedAt'),
+    fetchedAt: required(num(o, 'fetchedAt')),
+    expires: num(o, 'expires'),
+    lastModified: str(o, 'lastModified'),
+  };
+}
+
+function decodeSolar(o: JsonObject): SolarDay {
+  const date = required(str(o, 'date'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new TypeError('bad date');
+  return {
+    date,
+    sunriseMinute: required(num(o, 'sunriseMinute')),
+    sunsetMinute: required(num(o, 'sunsetMinute')),
+    source: parseSolarSource(o['source']),
+  };
+}

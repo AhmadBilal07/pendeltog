@@ -1,0 +1,29 @@
+import type { DepartureFeed } from '../core/departure.ts';
+import type { AppSettings } from '../core/settings.ts';
+import type { SolarDay } from '../core/solar.ts';
+import { SECOND, type Instant } from '../core/time.ts';
+import type { WeatherFeed } from '../core/weather.ts';
+
+export interface BoardState {
+  open: boolean;
+  closesAt: Instant | null;
+}
+
+export const BOARD_CLOSED: BoardState = { open: false, closesAt: null };
+/** The departure board closes by itself after this long without a touch. */
+export const BOARD_TIMEOUT = 20 * SECOND;
+
+/** Everything buildDisplayState needs, captured at one instant. */
+export interface DisplayInputs {
+  now: Instant;
+  departures: DepartureFeed | null;
+  /** Set when the latest departure refresh failed (the feed may still hold older data). */
+  departureError: string | null;
+  weather: WeatherFeed | null;
+  solar: SolarDay | null;
+  settings: AppSettings;
+  board: BoardState;
+  /** Short name of the destination, as shown on the card ("Oslo S"). */
+  destinationName: string;
+  systemReducedMotion: boolean;
+}
