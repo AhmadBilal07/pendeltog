@@ -132,6 +132,13 @@
   $('nextCard').onclick = function () { openBoard(); };
   $('closeBoard').onclick = function (e) { e.stopPropagation(); closeBoard(); };
   $('board').addEventListener('pointerdown', function () { if (display()) call('onBoardInteraction'); }, true);
+  /* The table holds the rest of the day and scrolls (touch, wheel, or arrow keys once focused); scrolling it
+     counts as using the board, so it does not close mid-read. */
+  var boardRows = document.querySelector('#board .rows');
+  boardRows.tabIndex = 0;
+  boardRows.setAttribute('aria-label', 'Departures for the rest of the day');
+  boardRows.addEventListener('scroll', function () { if (display()) call('onBoardInteraction'); }, { passive: true });
+  boardRows.addEventListener('keydown', function () { if (display()) call('onBoardInteraction'); });
 
   function setText(id, s) { var e = $(id); if (e.textContent !== s) e.textContent = s; }
 
@@ -184,14 +191,13 @@
       rows.append(row);
     });
     if (!(b.rows || []).length && b.rowsEmpty) rows.append(el('div', 'departure', b.rowsEmpty));
-    fitBoardRows();
     var footer = document.querySelector('.board-footer span:last-child'); if (footer) footer.textContent = b.footer;
     var open = !!b.open, stageOpen = stage.classList.contains('board-open');
     if (open !== stageOpen) {
       stage.classList.toggle('board-open', open);
       // The tapped card keeps keyboard focus; drop it so no focus ring outlives the board.
       if (!open && document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      if (open) { $('board').removeAttribute('inert'); $('board').setAttribute('aria-hidden', 'false'); }
+      if (open) { $('board').removeAttribute('inert'); $('board').setAttribute('aria-hidden', 'false'); boardRows.scrollTop = 0; }
       else { $('board').setAttribute('inert', ''); $('board').setAttribute('aria-hidden', 'true'); }
     }
 
@@ -398,21 +404,7 @@
     var top = clock.offsetParent.offsetTop + baseline - m.actualBoundingBoxAscent;
     board.style.top = Math.max(GEAR_CLEAR_PX, Math.round(top)) + 'px';
   }
-  /*
-   * The board gets more departures than it can show (BOARD_ROWS); show the ones that fit in the table, so a tall
-   * screen shows more rows than a short one and no row is ever cut in half.
-   */
-  function fitBoardRows() {
-    var box = document.querySelector('#board .rows'), list = $('departureRows').children, limit, i, full = false;
-    if (!box) return;
-    for (i = 0; i < list.length; i++) list[i].hidden = false;
-    limit = box.getBoundingClientRect().bottom + 0.5;
-    for (i = 0; i < list.length; i++) {
-      full = full || list[i].getBoundingClientRect().bottom > limit;
-      list[i].hidden = full;
-    }
-  }
-  new ResizeObserver(function () { fitScene(); alignedKey = ''; alignClock(); placeBoard(); fitBoardRows(); }).observe(frameEl);
+  new ResizeObserver(function () { fitScene(); alignedKey = ''; alignClock(); placeBoard(); }).observe(frameEl);
   fitScene();
 
   /* Boot in display mode with no fixture text visible until native state arrives. */

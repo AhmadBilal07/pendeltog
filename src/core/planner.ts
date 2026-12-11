@@ -83,8 +83,8 @@ export const RUN_FLOOR: Duration = minutes(6) + seconds(30);
 /** A train that is too late stays on the card until this much time is left, then the next train is shown. */
 export const TOO_LATE_UNTIL: Duration = minutes(5);
 export const FOLLOWING_COUNT = 3;
-/** The most rows the board can show (a tall screen); the scene shows as many of them as fit. */
-export const BOARD_ROWS = 12;
+/** The board lists every upcoming departure it is given (the rest of the day), up to this many; it scrolls. */
+export const BOARD_ROWS = 150;
 
 function compare(a: Departure, b: Departure): number {
   return effective(a) - effective(b) || a.scheduled - b.scheduled || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);

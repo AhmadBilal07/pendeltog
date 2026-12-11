@@ -1,5 +1,4 @@
-import { effective, type DepartureFeed } from '../core/departure.ts';
-import { BOARD_ROWS } from '../core/planner.ts';
+import type { Departure, DepartureFeed } from '../core/departure.ts';
 import { routeKey, sameStationName, type Route, type Station } from '../core/route.ts';
 import { solarDay, type SolarDay } from '../core/solar.ts';
 import { HOUR, MINUTE, Oslo, SECOND, type Clock, type Instant, type LocalDate } from '../core/time.ts';
@@ -24,23 +23,37 @@ class SingleFlight {
   }
 }
 
+/**
+ * The near (live) departures, then the day list's departures after the last near one. The near list is complete
+ * up to its last departure, so the day list only adds later trains, and never a train that has already gone.
+ */
+export function withRestOfDay(near: readonly Departure[], day: readonly Departure[], start: Instant): Departure[] {
+  const last = near.reduce((t, d) => Math.max(t, d.scheduled), start);
+  const known = new Set(near.map((d) => d.id));
+  return [...near, ...day.filter((d) => d.scheduled > last && !known.has(d.id))];
+}
+
 /** Live departures from Entur for one route. The last good feed is kept and cached. */
 export class DepartureRepository {
   static readonly NEAR_WINDOW = 4 * HOUR;
-  static readonly FAR_WINDOW = 24 * HOUR;
   static readonly NEAR_COUNT = 40;
-  static readonly FAR_COUNT = 80;
   /**
-   * Fewer running departures than this in the near window triggers a second, 24-hour request: enough for the
-   * main card plus a full board, so late in the evening the board still fills with tomorrow's first trains.
+   * The rest of the day for the departure board: a 24-hour request (about 400 calls from a busy station, some
+   * 450 KB). Asked for only when the board is opened (loadDay), and at most every DAY_INTERVAL; the regular
+   * 4-hour refresh keeps the next trains live.
    */
-  static readonly MIN_UPCOMING = BOARD_ROWS + 1;
+  static readonly DAY_WINDOW = 24 * HOUR;
+  static readonly DAY_COUNT = 400;
+  static readonly DAY_INTERVAL = 15 * MINUTE;
 
   feed: DepartureFeed | null = null;
   /** Short message for the latest failed refresh; null after a success. */
   error: string | null = null;
   private readonly flight = new SingleFlight();
   private readonly scope: string;
+  private near: Departure[] = [];
+  private day: { departures: Departure[]; fetchedAt: Instant } | null = null;
+  private readonly dayFlight = new SingleFlight();
 
   constructor(private readonly entur: EnturClient, private readonly store: SnapshotStore, private readonly clock: Clock, private readonly route: Route) {
     this.scope = routeKey(route);
@@ -55,27 +68,49 @@ export class DepartureRepository {
     return this.flight.run(() => this.load());
   }
 
+  /**
+   * The rest of the day, for the departure board: call when it opens. Skipped while the last day list is under
+   * DAY_INTERVAL old; a failure keeps the live trains as they are.
+   */
+  loadDay(): Promise<RefreshOutcome> {
+    return this.dayFlight.run(async () => {
+      const now = this.clock();
+      if (this.day !== null && now - this.day.fetchedAt < DepartureRepository.DAY_INTERVAL) return { kind: 'skipped' };
+      const start = now - 60 * SECOND;
+      try {
+        const day = await this.entur.departures(this.route.from.id, new Set([this.route.to.id]), start, DepartureRepository.DAY_WINDOW, DepartureRepository.DAY_COUNT, now);
+        if (day.stopPlaceName === null || !sameStationName(day.stopPlaceName, this.route.from.name)) {
+          throw new EnturFormatError(`${this.route.from.id} is "${day.stopPlaceName}", expected ${this.route.from.name}`);
+        }
+        this.day = { departures: day.departures, fetchedAt: now };
+        if (this.near.length === 0 && this.feed) this.near = this.feed.departures; // restored from the cache
+        this.publish(start);
+        return { kind: 'ok' };
+      } catch (e) {
+        console.warn('Day departures failed', e);
+        return toRefreshFailure(e);
+      }
+    });
+  }
+
+  private publish(start: Instant): void {
+    const feed: DepartureFeed = { departures: withRestOfDay(this.near, this.day?.departures ?? [], start), fetchedAt: this.clock(), demo: false };
+    this.feed = feed;
+    this.store.saveDepartures(feed, this.scope);
+  }
+
   private async load(): Promise<RefreshOutcome> {
     const now = this.clock();
     const destination = new Set([this.route.to.id]);
     try {
       const start = now - 60 * SECOND;
-      let result = await this.entur.departures(this.route.from.id, destination, start, DepartureRepository.NEAR_WINDOW, DepartureRepository.NEAR_COUNT, now);
+      const result = await this.entur.departures(this.route.from.id, destination, start, DepartureRepository.NEAR_WINDOW, DepartureRepository.NEAR_COUNT, now);
       if (result.stopPlaceName === null || !sameStationName(result.stopPlaceName, this.route.from.name)) {
         throw new EnturFormatError(`${this.route.from.id} is "${result.stopPlaceName}", expected ${this.route.from.name}`);
       }
-      // Expand the horizon when the near window is thin (late evening, disruptions).
-      if (result.departures.filter((d) => effective(d) >= now && !d.cancelled).length < DepartureRepository.MIN_UPCOMING) {
-        try {
-          result = await this.entur.departures(this.route.from.id, destination, start, DepartureRepository.FAR_WINDOW, DepartureRepository.FAR_COUNT, now);
-        } catch (e) {
-          console.warn('Wider departure window failed; keeping the near window', e);
-        }
-      }
-      const feed: DepartureFeed = { departures: result.departures, fetchedAt: this.clock(), demo: false };
-      this.feed = feed;
+      this.near = result.departures;
+      this.publish(start);
       this.error = null;
-      this.store.saveDepartures(feed, this.scope);
       return { kind: 'ok' };
     } catch (e) {
       console.warn('Departure refresh failed', e);

@@ -74,12 +74,15 @@ body.preview .preview-badge{display:block}
 /* The clock's first character keeps its natural width so it can line up with the date (see alignClock in bridge.js). */
 body.display .clock-lead{font-variant-numeric:proportional-nums}
 /* Departure board: compact rows instead of rows stretched to fill the panel (87 px each on a laptop). The table
-   stays at the top; the footer keeps its place at the bottom of the panel. bridge.js shows as many rows as fit
-   (fitBoardRows) and hides the rest. */
+   stays at the top; the footer keeps its place at the bottom of the panel. The table lists the rest of the day
+   and scrolls; its column headings stay in place. */
 body.display .departure{flex:none;padding:.62cqw 0}
-body.display .departure[hidden]{display:none}
 /* No "In" (minutes left) column: the Time column already gives the departure time, and minutes counts for
    tomorrow's trains ("392m") read badly. The prototype's header keeps its sixth cell; it is hidden here. */
 body.display .tablehead,body.display .departure{grid-template-columns:.75fr .55fr 1.25fr 1.55fr .5fr}
 body.display .tablehead span:nth-child(6){display:none}
-body.display #board .rows{overflow:hidden}
+body.display #board .rows{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+body.display #board .rows:focus-visible{outline:2px solid #eec381;outline-offset:2px;border-radius:.4cqw}
+/* The headings stay in place as the table scrolls; they are dimmed by colour, not opacity, so their background
+   stays solid and the rows pass underneath unseen. */
+body.display #board .tablehead{position:sticky;top:0;z-index:1;background:rgb(10,16,28);box-shadow:0 -4px 0 rgb(10,16,28);opacity:1;color:rgba(233,237,242,.6)}

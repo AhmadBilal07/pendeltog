@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_ROWS } from '../src/core/planner.ts';
 import { DEFAULT_ROUTE, sameStationName, shortName, travelDirection } from '../src/core/route.ts';
 import { HOUR, MINUTE, SECOND, type Instant } from '../src/core/time.ts';
 import { EnturClient, MetClient } from '../src/data/clients.ts';
@@ -8,8 +7,8 @@ import { DepartureRepository, SolarRepository, WeatherRepository } from '../src/
 import { SnapshotStore, type KeyValueStorage } from '../src/data/snapshots.ts';
 import { oslo } from './support.ts';
 
-/** Enough departures in the 4-hour window that no 24-hour request follows. */
-const FULL = DepartureRepository.MIN_UPCOMING;
+/** Departures in a test answer. */
+const FULL = 6;
 
 /** New for the web version: the live data layer, against a fake network. */
 
@@ -83,26 +82,31 @@ describe('live departures', () => {
     expect(repo.error).toContain('Unexpected data');
   });
 
-  it('asks for 24 hours unless the 4-hour window fills the main card and a full board', async () => {
-    expect(FULL).toBe(BOARD_ROWS + 1); // the main card plus every board row
-    const short = fakeFetch(json(enturAnswer(FULL - 1)), json(enturAnswer(FULL + 6)));
-    await departureRepo(short.fn).refresh();
-    expect(short.calls).toHaveLength(2);
-    const full = fakeFetch(json(enturAnswer(FULL)));
-    await departureRepo(full.fn).refresh();
-    expect(full.calls).toHaveLength(1);
+  it('adds the rest of the day only when asked (the board opens), at most every 15 minutes', async () => {
+    now = oslo(2026, 12, 8, 9, 12);
+    const { fn, calls } = fakeFetch(json(enturAnswer(3)), json(enturAnswer(20)), json(enturAnswer(3)));
+    const repo = departureRepo(fn);
+    await repo.refresh();
+    expect(calls.map((c) => c.body!.variables!.range)).toEqual([4 * 3600]); // the regular refresh: live trains only
+    expect(repo.feed!.departures).toHaveLength(3);
+    expect(await repo.loadDay()).toEqual({ kind: 'ok' });
+    expect(calls[1]!.body!.variables!.range).toBe(24 * 3600);
+    // The 3 live trains, then the day list's trains after them, never the same train twice.
+    const ids = repo.feed!.departures.map((d) => d.id);
+    expect(ids).toHaveLength(20);
+    expect(new Set(ids).size).toBe(20);
+    now += 5 * MINUTE;
+    expect(await repo.loadDay()).toEqual({ kind: 'skipped' }); // opened again soon: no new request
+    await repo.refresh();
+    expect(calls).toHaveLength(3);
+    expect(repo.feed!.departures.length).toBeGreaterThan(3); // the day list is kept with fresh live trains
   });
 
-  it('asks for 24 hours when the 4-hour window is thin, and keeps the near result if that fails', async () => {
-    const wide = fakeFetch(json(enturAnswer(2)), json(enturAnswer(7)));
-    const repo = departureRepo(wide.fn);
+  it('keeps the live trains when the day request fails', async () => {
+    const repo = departureRepo(fakeFetch(json(enturAnswer(3)), status(500)).fn);
     await repo.refresh();
-    expect(wide.calls.map((c) => c.body!.variables!.range)).toEqual([4 * 3600, 24 * 3600]);
-    expect(repo.feed!.departures).toHaveLength(7);
-
-    const failing = departureRepo(fakeFetch(json(enturAnswer(2)), status(500)).fn);
-    expect((await failing.refresh()).kind).toBe('ok');
-    expect(failing.feed!.departures).toHaveLength(2);
+    expect((await repo.loadDay()).kind).toBe('failed');
+    expect(repo.feed!.departures).toHaveLength(3);
   });
 
   it('a failure keeps the last good departures and says why', async () => {

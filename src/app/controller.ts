@@ -153,6 +153,11 @@ export class DisplayController {
   openBoard(): void {
     this.board = { open: true, closesAt: this.clock() + BOARD_TIMEOUT };
     this.render();
+    // The rest of the day is fetched only for the board (a large request), and shown when it arrives.
+    if (this.settings.dataMode === 'LIVE') {
+      const repo = this.departures;
+      void repo.loadDay().then((r) => { if (r.kind === 'ok' && repo === this.departures) this.render(); });
+    }
   }
 
   closeBoard(): void {
