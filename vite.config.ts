@@ -61,6 +61,8 @@ self.addEventListener('activate', (event) => event.waitUntil((async () => {
 
 export default defineConfig({
   server: { host: true, port: 4173 },
+  // The production preview gets its own address: its offline service worker must never take over the dev server's.
+  preview: { host: true, port: 4174 },
   plugins: [
     react(),
     sceneReload(),
