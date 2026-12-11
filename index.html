@@ -300,8 +300,25 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
   /* ---------- weather text (visuals still come from the prototype tables) ---------- */
   paintAtmosphere = function (p, w) {
     P.paintAtmosphere(p, w);
+    paintBridge(p);
     if (display()) writeWeatherText();
   };
+  /*
+   * The prototype gives the bridge one fixed dark slate, which reads as black against a bright day. It follows
+   * the light instead: the scene's brightness (p.dark: 1 by day, .27 at night) mixes night slate with daylight
+   * concrete, warmed around sunrise and sunset. Pillars and the deck's edge line are darker shades of it.
+   */
+  var BRIDGE_NIGHT = '#303b45', BRIDGE_DAY = '#8a9097', BRIDGE_WARM = '#7a6a66';
+  function paintBridge(p) {
+    if (typeof p.dark !== 'number') return;
+    var f = Math.max(0, Math.min(1, (p.dark - 0.27) / 0.73));
+    var c = blend(BRIDGE_NIGHT, BRIDGE_DAY, f);
+    var warm = (p.a === 'sunrise' || p.a === 'sunset' ? 1 - p.mix : 0) + (p.b === 'sunrise' || p.b === 'sunset' ? p.mix : 0);
+    if (warm > 0) c = blend(c, BRIDGE_WARM, 0.45 * warm * f);
+    stage.style.setProperty('--bridge', c);
+    stage.style.setProperty('--bridge-shade', blend(c, '#141c23', 0.28));
+    stage.style.setProperty('--bridge-edge', blend(c, '#0d1419', 0.55));
+  }
   // Shows the native weather text, or nothing before the first state (never the prototype's fixtures).
   function writeWeatherText() {
     var w = S && S.weather;
@@ -562,8 +579,14 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
    * water and its details, bridge, train) is lowered by BRIDGE_DROP scene units. The hillside, which the prototype
    * already draws down to y 560 behind the shore, and the town, eased down to the shore, fill the space.
    */
+  var bridgeG = $('bridge');
+  var pillars = bridgeG.querySelector('g[fill="var(--bridge)"]'); if (pillars) pillars.setAttribute('fill', 'var(--bridge-shade, var(--bridge))');
+  var edgeLine = bridgeG.querySelector('path[stroke="#18252e"]'); if (edgeLine) edgeLine.setAttribute('stroke', 'var(--bridge-edge, #18252e)');
+  // The prototype sets #reflection's transform on every repaint (to follow the sun), so it is lowered by a wrapper.
+  var reflection = $('reflection'), reflectionDrop = svgEl('g', { transform: 'translate(0 ' + BRIDGE_DROP + ')' });
+  reflection.before(reflectionDrop); reflectionDrop.appendChild(reflection);
   var bankPath = landscape.querySelector('path[fill="var(--bank)"]');
-  [bankPath, bankPath && bankPath.nextElementSibling, $('snowcap'), $('reflection'), $('waterDetail'), $('cityReflections'),
+  [bankPath, bankPath && bankPath.nextElementSibling, $('snowcap'), $('waterDetail'), $('cityReflections'),
     $('bridge'), $('trainWrap').parentNode].forEach(function (n) {
     if (n) n.setAttribute('transform', ('translate(0 ' + BRIDGE_DROP + ') ' + (n.getAttribute('transform') || '')).trim());
   });
