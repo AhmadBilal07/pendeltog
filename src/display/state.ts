@@ -40,7 +40,6 @@ export interface BoardRow {
   status: string;
   statusClass: RowTone;
   track: string;
-  inText: string;
   cancelled: boolean;
 }
 

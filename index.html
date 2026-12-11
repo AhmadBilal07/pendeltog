@@ -89,6 +89,10 @@ body.display .clock-lead{font-variant-numeric:proportional-nums}
    (fitBoardRows) and hides the rest. */
 body.display .departure{flex:none;padding:.62cqw 0}
 body.display .departure[hidden]{display:none}
+/* No "In" (minutes left) column: the Time column already gives the departure time, and minutes counts for
+   tomorrow's trains ("392m") read badly. The prototype's header keeps its sixth cell; it is hidden here. */
+body.display .tablehead,body.display .departure{grid-template-columns:.75fr .55fr 1.25fr 1.55fr .5fr}
+body.display .tablehead span:nth-child(6){display:none}
 body.display #board .rows{overflow:hidden}
 </style></head><body><main class="shell">
 <div class="stage" id="stage" data-night="false"><div class="frame"><svg class="landscape" viewBox="0 0 1610 720" preserveAspectRatio="none" aria-hidden="true"><defs>
@@ -384,7 +388,7 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
     (b.rows || []).forEach(function (r) {
       var row = el('div', 'departure' + (r.cancelled ? ' cancelled' : ''));
       row.append(el('span', 'rowtime', r.time), el('span', 'linebadge', r.line), el('span', null, r.dest),
-        el('span', r.statusClass, r.status), el('span', null, r.track), el('span', null, r.inText));
+        el('span', r.statusClass, r.status), el('span', null, r.track));
       rows.append(row);
     });
     if (!(b.rows || []).length && b.rowsEmpty) rows.append(el('div', 'departure', b.rowsEmpty));

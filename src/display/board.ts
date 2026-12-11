@@ -1,6 +1,6 @@
 import { delayMinutes, effective, trackChanged, type DepartureFeed } from '../core/departure.ts';
 import { reachBy, RUN_FLOOR, TOO_LATE_UNTIL, walkFor, type Plan, type PlannerSettings } from '../core/planner.ts';
-import { Countdown, MINUTE, Oslo, SECOND, type Duration, type Instant } from '../core/time.ts';
+import { MINUTE, Oslo, SECOND, type Duration } from '../core/time.ts';
 import { leaveText, lineName, trackText, type LeaveText } from './format.ts';
 import { BOARD_TIMEOUT, type DisplayInputs } from './inputs.ts';
 import type { BoardRow, BoardView, RowTone } from './state.ts';
@@ -38,7 +38,7 @@ export function buildBoard(i: DisplayInputs, plan: Plan | null, feed: DepartureF
     footer: footer(i, feed),
     rowsEmpty: feed === null ? '' : 'No other departures in the loaded window',
     notices: notices(i, plan, feed, stale, planner),
-    rows: rows(plan, planner, now),
+    rows: rows(plan, planner),
   };
 }
 
@@ -105,7 +105,7 @@ function notices(i: DisplayInputs, plan: Plan | null, feed: DepartureFeed | null
   return [...new Set(out)].slice(0, MAX_NOTICES);
 }
 
-function rows(plan: Plan | null, planner: PlannerSettings, now: Instant): BoardRow[] {
+function rows(plan: Plan | null, planner: PlannerSettings): BoardRow[] {
   return (plan?.board ?? []).map((d) => {
     let status: string;
     let tone: RowTone;
@@ -123,7 +123,6 @@ function rows(plan: Plan | null, planner: PlannerSettings, now: Instant): BoardR
       status,
       statusClass: tone,
       track: d.cancelled || d.replacementBus ? '—' : d.track ?? '—',
-      inText: d.cancelled ? '—' : `${Countdown.ceilMinutes(effective(d) - now)}m`,
       cancelled: d.cancelled,
     };
   });

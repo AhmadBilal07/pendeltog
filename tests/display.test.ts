@@ -235,7 +235,7 @@ describe('display state contract with the scene', () => {
   it('rows, tags and following use the bridge field names', () => {
     const s = full();
     expect(Object.keys(s.following[0]!).sort()).toEqual(['left', 'right']);
-    expect(new Set(Object.keys(s.board.rows[0]!))).toEqual(new Set(['time', 'line', 'dest', 'status', 'statusClass', 'track', 'inText', 'cancelled']));
+    expect(new Set(Object.keys(s.board.rows[0]!))).toEqual(new Set(['time', 'line', 'dest', 'status', 'statusClass', 'track', 'cancelled']));
     expect(s.env.shift).toHaveLength(2);
   });
 

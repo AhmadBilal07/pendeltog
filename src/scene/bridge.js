@@ -179,7 +179,7 @@
     (b.rows || []).forEach(function (r) {
       var row = el('div', 'departure' + (r.cancelled ? ' cancelled' : ''));
       row.append(el('span', 'rowtime', r.time), el('span', 'linebadge', r.line), el('span', null, r.dest),
-        el('span', r.statusClass, r.status), el('span', null, r.track), el('span', null, r.inText));
+        el('span', r.statusClass, r.status), el('span', null, r.track));
       rows.append(row);
     });
     if (!(b.rows || []).length && b.rowsEmpty) rows.append(el('div', 'departure', b.rowsEmpty));
