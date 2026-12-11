@@ -39,7 +39,7 @@ body.display .scene-idle .bottom{opacity:0;visibility:hidden;pointer-events:none
 /* A cancelled train stands parked, with the conductor in front of it holding a "Cancelled" flag.
    The conductor is mirrored back (-.77) so the flag points away from the train and its text reads normally. */
 body.display .scene-cancelled #trainWrap{animation:none;transform:translateX(1180px) scaleX(-1)}
-body.display .scene-cancelled #conductor{transform:translate(-70px,50px) scale(-.77,.77)}
+body.display .scene-cancelled #conductor{transform:translate(-70px,41px) scale(-.77,.77)} /* feet on the rails, not the deck's front edge */
 body.display .scene-cancelled #flagtext{transform:none}
 /* The card's amber border marks it while the board is open. Touch screens keep :hover after a tap, which left it
    lit after the board closed, so hover is ignored here and the highlight follows the board instead. */
