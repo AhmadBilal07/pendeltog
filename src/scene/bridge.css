@@ -48,6 +48,7 @@ body.display .next:hover{border-color:var(--edge)}
 body.display .stage.board-open .next,body.display .stage.board-open .next:hover{border-color:#eec381}
 /* Both text boxes start at one fixed level just below the bridge (top-anchored), so the headings never move.
    The boxes grow downward when a tag row is shown and shrink back when there is none. */
+/* Keep in step with CARDS_TOP in bridge.js, which moves the drawing up so the bridge stays above the boxes. */
 body.display .bottom{top:77.22%;bottom:auto}
 /* With the detailed schedule open the card stacks its content and is much taller, so it is anchored to the bottom
    edge (as in the prototype) and grows upward instead of running off the screen. */
