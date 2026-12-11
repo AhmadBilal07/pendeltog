@@ -73,3 +73,6 @@ body.display .following{justify-content:flex-start}
 body.preview .preview-badge{display:block}
 /* The clock's first character keeps its natural width so it can line up with the date (see alignClock in bridge.js). */
 body.display .clock-lead{font-variant-numeric:proportional-nums}
+/* Departure board: compact rows instead of rows stretched to fill the panel (87 px each on a laptop). The table
+   stays at the top; the footer keeps its place at the bottom of the panel. */
+body.display .departure{flex:none;padding:.62cqw 0}
