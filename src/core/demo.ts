@@ -41,6 +41,15 @@ function dep(
  * The brief's reference fixture when anchor = 9:12 AM: R11 scheduled 9:22, expected 9:26,
  * so 14 min to departure and "Leave in 5 min" with a 9-minute walk.
  */
+/** ?demo=<name>: delayed, on-time, cancelled, too-tight, bus, uncertain, track-changed, none. Unknown names: null. */
+export function parseDemoScenario(value: string | null): DemoScenario | null {
+  if (!value) return null;
+  const key = value.trim().toUpperCase().replace(/-/g, '_');
+  const name = key === 'CANCELLED' ? 'CANCELLED_FIRST' : key;
+  const all: DemoScenario[] = ['DELAYED', 'ON_TIME', 'CANCELLED_FIRST', 'TOO_TIGHT', 'BUS', 'UNCERTAIN', 'TRACK_CHANGED', 'NONE'];
+  return all.includes(name as DemoScenario) ? (name as DemoScenario) : null;
+}
+
 export function demoDepartures(anchor: Instant, scenario: DemoScenario = 'DELAYED'): Departure[] {
   if (scenario === 'NONE') return [];
   const first = {

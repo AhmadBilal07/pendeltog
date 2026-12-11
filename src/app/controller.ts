@@ -1,5 +1,5 @@
 import { config } from '../config.ts';
-import { demoDepartures, demoWeather } from '../core/demo.ts';
+import { demoDepartures, demoWeather, type DemoScenario } from '../core/demo.ts';
 import { effective, type DepartureFeed } from '../core/departure.ts';
 import { DEFAULT_ROUTE, shortName, travelDirection, type Route } from '../core/route.ts';
 import { DEFAULT_SETTINGS, type AppSettings } from '../core/settings.ts';
@@ -23,6 +23,8 @@ export interface ControllerDeps {
   /** Receives each new display state (the scene in the app, a spy in tests). */
   render: (state: DisplayState) => void;
   reducedMotion?: () => boolean;
+  /** Which sample situation demo mode shows (?demo=cancelled and so on). Default DELAYED. */
+  demoScenario?: DemoScenario;
 }
 
 /** A sleep that `stop()` can cut short. */
@@ -249,10 +251,10 @@ export class DisplayController {
 
   /** Demo departures; re-anchored to now once they have all left, so the demo never runs dry. */
   private demoFeed(now: Instant): DepartureFeed {
-    let deps = demoDepartures(this.demoAnchor);
+    let deps = demoDepartures(this.demoAnchor, this.deps.demoScenario);
     if (deps.every((d) => effective(d) < now)) {
       this.demoAnchor = floorToMinute(now);
-      deps = demoDepartures(this.demoAnchor);
+      deps = demoDepartures(this.demoAnchor, this.deps.demoScenario);
     }
     return { departures: deps, fetchedAt: now, demo: true };
   }
