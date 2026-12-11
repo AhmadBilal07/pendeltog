@@ -39,6 +39,7 @@
   TestDate.UTC = RealDate.UTC;
   TestDate.parse = RealDate.parse;
   window.Date = TestDate;
+  window.__pendeltogTestSpeed = speed; // the scene repaints the light more often to keep up (bridge.js)
   var label = 'Test time ' + at + (speed !== 1 ? ' ×' + speed : '');
   console.info('[test clock] ' + label);
   addEventListener('DOMContentLoaded', function () {

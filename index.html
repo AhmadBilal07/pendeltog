@@ -334,14 +334,17 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
   // restyles the entire SVG, which drops a frame and stalls the train on the phone. The light
   // moves by a fraction of a degree per second, so display mode checks it once a second and
   // repaints the scene at most every 10 s. State changes (weather, dim, density) force a repaint.
+  // A faster test clock (dev server, ?at=…&speed=N) repaints as often in scene time, so the light still moves smoothly.
+  var testSpeed = Math.max(1, window.__pendeltogTestSpeed || 1);
+  var LIGHT_CHECK_MS = Math.max(100, 1000 / testSpeed), LIGHT_REPAINT_MS = Math.max(250, 10000 / testSpeed);
   updateLighting = function (t) {
-    if (display() && S && t - lastLightingAt < 1000) return;
+    if (display() && S && t - lastLightingAt < LIGHT_CHECK_MS) return;
     lastLightingAt = t;
     P.updateLighting(t);
   };
   renderLight = function () {
     var now = performance.now();
-    if (display() && S && !forceLight && now - lastLightPaint < 10000) return;
+    if (display() && S && !forceLight && now - lastLightPaint < LIGHT_REPAINT_MS) return;
     lastLightPaint = now; forceLight = false;
     P.renderLight();
   };
