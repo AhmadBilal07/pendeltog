@@ -1,3 +1,4 @@
+import type { MoonView } from '../core/moon.ts';
 import type { DayLight } from '../core/solar.ts';
 import type { TravelDirection } from '../core/route.ts';
 /**
@@ -86,6 +87,8 @@ export interface DisplayState {
   /** Sunrise and sunset as local minutes of the day. Present only when known. */
   /** The day's light phases and how dark the night gets (see dayLight). */
   light: DayLight;
+  /** The real moon over the From station: position in the sky and phase (see moonView). */
+  moon: MoonView;
   date: string;
   clock: { time: string; period: string };
   weather: WeatherView;

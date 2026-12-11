@@ -233,7 +233,7 @@ describe('display state contract with the scene', () => {
 
   it('top-level and nested keys match the bridge', () => {
     const s = full();
-    expect(new Set(Object.keys(s))).toEqual(new Set(['lightMinute', 'monthFraction', 'light', 'date', 'clock', 'weather', 'card', 'following', 'followingEmpty', 'board', 'env']));
+    expect(new Set(Object.keys(s))).toEqual(new Set(['lightMinute', 'monthFraction', 'light', 'moon', 'date', 'clock', 'weather', 'card', 'following', 'followingEmpty', 'board', 'env']));
     expect(Object.keys(s.light).sort()).toEqual(['anchors', 'nightDepth']);
     expect(s.light.anchors.map(([p]) => p)).toEqual(['dawn', 'sunrise', 'day', 'sunset', 'dusk', 'night']);
     expect(Object.keys(s.clock).sort()).toEqual(['period', 'time']);

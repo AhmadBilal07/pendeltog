@@ -1,3 +1,4 @@
+import { moonView } from '../core/moon.ts';
 import { plan as makePlan } from '../core/planner.ts';
 import { monthFraction } from '../core/season.ts';
 import { plannerFor } from '../core/settings.ts';
@@ -31,6 +32,7 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
     lightMinute: minute,
     monthFraction: monthFraction(now),
     light: dayLight(i.solar, sunPath(Oslo.date(now), i.place.lat, i.place.lon)),
+    moon: moonView(now, i.place.lat, i.place.lon),
     date: Oslo.dateLine(now),
     clock: { time, period },
     weather: weatherView(forecast, kind),

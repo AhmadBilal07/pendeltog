@@ -301,6 +301,7 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
   paintAtmosphere = function (p, w) {
     P.paintAtmosphere(p, w);
     paintBridge(p);
+    if (display()) paintMoon();
     if (display()) writeWeatherText();
   };
   /*
@@ -308,6 +309,29 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
    * the light instead: the scene's brightness (p.dark: 1 by day, .27 at night) mixes night slate with daylight
    * concrete, warmed around sunrise and sunset. Pillars and the deck's edge line are darker shades of it.
    */
+  /*
+   * The real moon (S.moon, from the app): placed by its azimuth and altitude (east on the left, as the sun rises
+   * there in this scene), sinking behind the hills when it sets, and drawn in its actual phase: the lit half
+   * plus a terminator ellipse, on the right while waxing and on the left while waning. The prototype still
+   * decides when the moon may show (night, clear enough); this only hides it more when it is down.
+   */
+  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonDisk = moonEl.querySelector('path');
+  var moonDark = svgEl('circle', { r: MOON_R, fill: '#e0e8f3', opacity: 0.07 });
+  moonDisk.before(moonDark);
+  function paintMoon() {
+    var m = S && S.moon;
+    if (!m) return;
+    var x = SCENE_W / 2 + (m.azimuth / 90) * 700, y = 420 - (Math.min(m.altitude, 70) / 55) * 330;
+    moonEl.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+    var k = Math.cos(2 * Math.PI * m.phase), rx = (MOON_R * Math.abs(k)).toFixed(2), gibbous = k < 0 ? 1 : 0;
+    moonDisk.setAttribute('d', 'M0 ' + -MOON_R + 'A' + MOON_R + ' ' + MOON_R + ' 0 0 1 0 ' + MOON_R + 'A' + rx + ' ' + MOON_R + ' 0 0 ' + gibbous + ' 0 ' + -MOON_R + 'Z');
+    moonDisk.setAttribute('transform', m.phase > 0.5 ? 'scale(-1 1)' : '');
+    moonGlow.setAttribute('opacity', (0.25 + 0.75 * m.illumination).toFixed(2));
+    // Fades out as it sets (from 3° above the horizon to 1° below); the hills already cover it near the horizon.
+    var up = Math.max(0, Math.min(1, (m.altitude + 1) / 4));
+    var shown = parseFloat(moonEl.getAttribute('opacity') || moonEl.style.opacity || '0') || 0;
+    moonEl.style.opacity = String(shown * up);
+  }
   var BRIDGE_NIGHT = '#303b45', BRIDGE_DAY = '#8a9097', BRIDGE_WARM = '#7a6a66';
   function paintBridge(p) {
     if (typeof p.dark !== 'number') return;
