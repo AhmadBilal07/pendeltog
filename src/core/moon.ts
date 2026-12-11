@@ -14,6 +14,9 @@ export interface MoonView {
   phase: number;
   /** Lit fraction of the disk, 0..1. */
   illumination: number;
+  /** Where the sun is (same units), so the scene can turn the moon's lit side towards it. */
+  sunAltitude: number;
+  sunAzimuth: number;
 }
 
 const RAD = Math.PI / 180;
@@ -24,6 +27,23 @@ const SYNODIC_DAYS = 29.530588853;
 const NEW_MOON_JD = 2451550.26;
 
 const julianDay = (t: Instant) => t / 86_400_000 + 2440587.5;
+
+/** Altitude and azimuth (radians; azimuth from south, westward) of a body at right ascension/declination. */
+function horizontal(ra: number, dec: number, d: number, lat: number, lon: number): [number, number] {
+  const H = (280.16 + 360.9856235 * d) * RAD + lon * RAD - ra;
+  const phi = lat * RAD;
+  const altitude = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const azimuth = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+  return [altitude, azimuth];
+}
+
+/** The sun's right ascension and declination (radians), low precision. */
+function sunEquatorial(d: number): [number, number] {
+  const M = (357.5291 + 0.98560028 * d) * RAD;
+  const C = (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) * RAD;
+  const L = M + C + 102.9372 * RAD + Math.PI; // ecliptic longitude
+  return [Math.atan2(Math.sin(L) * Math.cos(OBLIQUITY), Math.cos(L)), Math.asin(Math.sin(OBLIQUITY) * Math.sin(L))];
+}
 
 export function moonView(t: Instant, lat: number, lon: number): MoonView {
   const d = julianDay(t) - J2000;
@@ -36,12 +56,9 @@ export function moonView(t: Instant, lat: number, lon: number): MoonView {
   // Equatorial coordinates.
   const ra = Math.atan2(Math.sin(lng) * Math.cos(OBLIQUITY) - Math.tan(latEcl) * Math.sin(OBLIQUITY), Math.cos(lng));
   const dec = Math.asin(Math.sin(latEcl) * Math.cos(OBLIQUITY) + Math.cos(latEcl) * Math.sin(OBLIQUITY) * Math.sin(lng));
-  // Horizontal coordinates at the place.
-  const siderealTime = (280.16 + 360.9856235 * d) * RAD + lon * RAD;
-  const H = siderealTime - ra;
-  const phi = lat * RAD;
-  const altitude = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
-  const azimuth = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+  const [altitude, azimuth] = horizontal(ra, dec, d, lat, lon);
+  const [sunRa, sunDec] = sunEquatorial(d);
+  const [sunAltitude, sunAzimuth] = horizontal(sunRa, sunDec, d, lat, lon);
 
   const age = (((julianDay(t) - NEW_MOON_JD) / SYNODIC_DAYS) % 1 + 1) % 1;
   return {
@@ -49,5 +66,7 @@ export function moonView(t: Instant, lat: number, lon: number): MoonView {
     azimuth: azimuth / RAD,
     phase: age,
     illumination: (1 - Math.cos(2 * Math.PI * age)) / 2,
+    sunAltitude: sunAltitude / RAD,
+    sunAzimuth: sunAzimuth / RAD,
   };
 }

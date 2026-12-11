@@ -33,6 +33,14 @@ describe('moon', () => {
     expect(last.phase).toBeLessThan(0.8);
   });
 
+  it('knows where the sun is: low in the south at a December noon, set at night', () => {
+    const noon = at('2026-12-21T11:15:00Z'); // solar noon in Drammen is about 12:15 local
+    expect(noon.sunAltitude).toBeGreaterThan(5);
+    expect(noon.sunAltitude).toBeLessThan(8); // 90 - 59.74 - 23.44 = 6.8 degrees
+    expect(Math.abs(noon.sunAzimuth)).toBeLessThan(5);
+    expect(at('2026-12-21T22:00:00Z').sunAltitude).toBeLessThan(-30);
+  });
+
   it('rises in the east and sets in the west', () => {
     // Full moon night: east in the evening, west in the morning.
     expect(at('2024-04-23T19:00:00Z').azimuth).toBeLessThan(-45); // just risen, east-south-east

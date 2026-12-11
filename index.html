@@ -315,21 +315,55 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
    * plus a terminator ellipse, on the right while waxing and on the left while waning. The prototype still
    * decides when the moon may show (night, clear enough); this only hides it more when it is down.
    */
-  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonDisk = moonEl.querySelector('path');
-  var moonDark = svgEl('circle', { r: MOON_R, fill: '#e0e8f3', opacity: 0.07 });
-  moonDisk.before(moonDark);
+  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonLitShape = null;
+  // Built on first use: the SVG helpers (svgEl, SVGNS) are defined further down this file.
+  function initMoon() {
+    // A softer, more natural moon than the prototype's flat crescent: a shaded disk with faint seas (maria),
+    // lit through a blurred phase shape so the terminator is soft, and a faint earthshine on the dark part.
+    var moonDefs = document.querySelector('.landscape defs');
+    var moonShade = svgEl('radialGradient', { id: 'moonShade', cx: '0.42', cy: '0.4', r: '0.62' });
+    moonShade.appendChild(svgEl('stop', { offset: 0, 'stop-color': '#f7f4ea' }));
+    moonShade.appendChild(svgEl('stop', { offset: 0.75, 'stop-color': '#e6e4dc' }));
+    moonShade.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#c9cbcc' }));
+    var moonSoft = svgEl('filter', { id: 'moonSoft', x: '-30%', y: '-30%', width: '160%', height: '160%' });
+    moonSoft.appendChild(svgEl('feGaussianBlur', { stdDeviation: 1.6 }));
+    var moonLitMask = svgEl('mask', { id: 'moonLit', maskUnits: 'userSpaceOnUse', x: -40, y: -40, width: 80, height: 80 });
+    moonLitShape = svgEl('path', { fill: '#fff', filter: 'url(#moonSoft)' });
+    moonLitMask.appendChild(moonLitShape);
+    moonDefs.append(moonShade, moonSoft, moonLitMask);
+    function moonFace() {
+      var g = svgEl('g');
+      g.appendChild(svgEl('circle', { r: MOON_R, fill: 'url(#moonShade)' }));
+      var maria = svgEl('g', { fill: '#8f97a0', filter: 'url(#moonSoft)' });
+      [[-7, -9, 8, 6, 0.32], [5, -11, 6, 4.5, 0.26], [9, -1, 5, 6, 0.24], [-3, 2, 7, 5, 0.22], [-11, 7, 4, 3.5, 0.2], [4, 12, 4, 3, 0.18], [14, 9, 3, 2.5, 0.16]]
+        .forEach(function (e) { maria.appendChild(svgEl('ellipse', { cx: e[0], cy: e[1], rx: e[2], ry: e[3], opacity: e[4] })); });
+      g.appendChild(maria);
+      return g;
+    }
+    var moonBody = svgEl('g', { id: 'moonBody' });
+    var earthshine = moonFace(); earthshine.setAttribute('opacity', 0.1);
+    var litFace = moonFace(); litFace.setAttribute('mask', 'url(#moonLit)');
+    moonBody.append(earthshine, litFace);
+    var oldDisk = moonEl.querySelector('path'); if (oldDisk) oldDisk.remove();
+    moonEl.appendChild(moonBody);
+  }
   function paintMoon() {
     var m = S && S.moon;
     if (!m) return;
+    if (!moonLitShape) initMoon();
     var x = SCENE_W / 2 + (m.azimuth / 90) * 700, y = 420 - (Math.min(m.altitude, 70) / 55) * 330;
     moonEl.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+    // The lit part: a half disk on the side facing the sun and a terminator ellipse (lit side drawn to +x, then
+    // turned towards the sun as seen on the sky, so a crescent tilts the way the real one does).
     var k = Math.cos(2 * Math.PI * m.phase), rx = (MOON_R * Math.abs(k)).toFixed(2), gibbous = k < 0 ? 1 : 0;
-    moonDisk.setAttribute('d', 'M0 ' + -MOON_R + 'A' + MOON_R + ' ' + MOON_R + ' 0 0 1 0 ' + MOON_R + 'A' + rx + ' ' + MOON_R + ' 0 0 ' + gibbous + ' 0 ' + -MOON_R + 'Z');
-    moonDisk.setAttribute('transform', m.phase > 0.5 ? 'scale(-1 1)' : '');
-    moonGlow.setAttribute('opacity', (0.25 + 0.75 * m.illumination).toFixed(2));
+    moonLitShape.setAttribute('d', 'M0 ' + -MOON_R + 'A' + MOON_R + ' ' + MOON_R + ' 0 0 1 0 ' + MOON_R + 'A' + rx + ' ' + MOON_R + ' 0 0 ' + gibbous + ' 0 ' + -MOON_R + 'Z');
+    var dAz = ((m.sunAzimuth - m.azimuth + 540) % 360) - 180;
+    var towardSun = Math.atan2(-(m.sunAltitude - m.altitude), dAz * Math.cos(m.altitude * Math.PI / 180)) * 180 / Math.PI;
+    moonLitShape.setAttribute('transform', 'rotate(' + towardSun.toFixed(1) + ')');
+    moonGlow.setAttribute('opacity', (0.2 + 0.8 * m.illumination).toFixed(2));
     // Fades out as it sets (from 3° above the horizon to 1° below); the hills already cover it near the horizon.
     var up = Math.max(0, Math.min(1, (m.altitude + 1) / 4));
-    var shown = parseFloat(moonEl.getAttribute('opacity') || moonEl.style.opacity || '0') || 0;
+    var shown = parseFloat(moonEl.getAttribute('opacity') || '0') || 0;
     moonEl.style.opacity = String(shown * up);
   }
   var BRIDGE_NIGHT = '#303b45', BRIDGE_DAY = '#8a9097', BRIDGE_WARM = '#7a6a66';
