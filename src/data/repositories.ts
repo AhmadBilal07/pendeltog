@@ -32,7 +32,7 @@ export class DepartureRepository {
   static readonly FAR_COUNT = 80;
   /**
    * Fewer running departures than this in the near window triggers a second, 24-hour request: enough for the
-   * main card plus a full board, so late in the evening the board still shows tomorrow's first trains.
+   * main card plus a full board, so late in the evening the board still fills with tomorrow's first trains.
    */
   static readonly MIN_UPCOMING = BOARD_ROWS + 1;
 

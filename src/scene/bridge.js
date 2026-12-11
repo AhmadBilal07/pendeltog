@@ -183,6 +183,7 @@
       rows.append(row);
     });
     if (!(b.rows || []).length && b.rowsEmpty) rows.append(el('div', 'departure', b.rowsEmpty));
+    fitBoardRows();
     var footer = document.querySelector('.board-footer span:last-child'); if (footer) footer.textContent = b.footer;
     var open = !!b.open, stageOpen = stage.classList.contains('board-open');
     if (open !== stageOpen) {
@@ -378,7 +379,21 @@
     alignedKey = key;
     clock.style.marginLeft = (inkStart(date, d) - inkStart(clock, c)).toFixed(2) + 'px';
   }
-  new ResizeObserver(function () { fitScene(); alignedKey = ''; alignClock(); }).observe(frameEl);
+  /*
+   * The board gets more departures than it can show (BOARD_ROWS); show the ones that fit in the table, so a tall
+   * screen shows more rows than a short one and no row is ever cut in half.
+   */
+  function fitBoardRows() {
+    var box = document.querySelector('#board .rows'), list = $('departureRows').children, limit, i, full = false;
+    if (!box) return;
+    for (i = 0; i < list.length; i++) list[i].hidden = false;
+    limit = box.getBoundingClientRect().bottom + 0.5;
+    for (i = 0; i < list.length; i++) {
+      full = full || list[i].getBoundingClientRect().bottom > limit;
+      list[i].hidden = full;
+    }
+  }
+  new ResizeObserver(function () { fitScene(); alignedKey = ''; alignClock(); fitBoardRows(); }).observe(frameEl);
   fitScene();
 
   /* Boot in display mode with no fixture text visible until native state arrives. */

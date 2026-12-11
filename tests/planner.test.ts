@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { delayMinutes } from '../src/core/departure.ts';
-import { plan, plannerSettings } from '../src/core/planner.ts';
+import { BOARD_ROWS, plan, plannerSettings } from '../src/core/planner.ts';
 import { minutes, seconds } from '../src/core/time.ts';
 import { oslo, train } from './support.ts';
 
@@ -123,10 +123,10 @@ describe('departure planner', () => {
     expect(p.board).toEqual([]);
   });
 
-  it('the board holds at most five others', () => {
-    const list = Array.from({ length: 10 }, (_, i) => train(`t${i + 1}`, now + minutes(10 + (i + 1) * 5)));
+  it('the board holds at most BOARD_ROWS others', () => {
+    const list = Array.from({ length: BOARD_ROWS + 5 }, (_, i) => train(`t${i + 1}`, now + minutes(10 + (i + 1) * 5)));
     const p = plan(list, now, walk9);
-    expect(p.board).toHaveLength(5);
+    expect(p.board).toHaveLength(BOARD_ROWS);
     expect(p.following).toHaveLength(3);
   });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BOARD_ROWS } from '../src/core/planner.ts';
 import { DEFAULT_ROUTE, sameStationName, shortName, travelDirection } from '../src/core/route.ts';
 import { HOUR, MINUTE, SECOND, type Instant } from '../src/core/time.ts';
 import { EnturClient, MetClient } from '../src/data/clients.ts';
@@ -6,6 +7,9 @@ import type { Fetch } from '../src/data/http.ts';
 import { DepartureRepository, SolarRepository, WeatherRepository } from '../src/data/repositories.ts';
 import { SnapshotStore, type KeyValueStorage } from '../src/data/snapshots.ts';
 import { oslo } from './support.ts';
+
+/** Enough departures in the 4-hour window that no 24-hour request follows. */
+const FULL = DepartureRepository.MIN_UPCOMING;
 
 /** New for the web version: the live data layer, against a fake network. */
 
@@ -58,17 +62,17 @@ function departureRepo(f: Fetch, storage = new MemoryStorage()) {
 describe('live departures', () => {
   it('loads, identifies itself to Entur, and caches the result per route', async () => {
     now = oslo(2026, 12, 8, 9, 12);
-    const { fn, calls } = fakeFetch(json(enturAnswer(6)));
+    const { fn, calls } = fakeFetch(json(enturAnswer(FULL)));
     const storage = new MemoryStorage();
     const repo = departureRepo(fn, storage);
     expect(await repo.refresh()).toEqual({ kind: 'ok' });
-    expect(repo.feed!.departures).toHaveLength(6);
+    expect(repo.feed!.departures).toHaveLength(FULL);
     expect(repo.error).toBeNull();
     expect(new Headers(calls[0]!.init!.headers).get('ET-Client-Name')).toBe('test-pendeltog');
     // A fresh start on the same route shows the cached departures before the network answers.
     const restarted = departureRepo(fakeFetch().fn, storage);
     restarted.restore();
-    expect(restarted.feed!.departures).toHaveLength(6);
+    expect(restarted.feed!.departures).toHaveLength(FULL);
   });
 
   it('refuses data for a different station than the one picked', async () => {
@@ -80,10 +84,11 @@ describe('live departures', () => {
   });
 
   it('asks for 24 hours unless the 4-hour window fills the main card and a full board', async () => {
-    const short = fakeFetch(json(enturAnswer(5)), json(enturAnswer(12)));
+    expect(FULL).toBe(BOARD_ROWS + 1); // the main card plus every board row
+    const short = fakeFetch(json(enturAnswer(FULL - 1)), json(enturAnswer(FULL + 6)));
     await departureRepo(short.fn).refresh();
-    expect(short.calls).toHaveLength(2); // 5 = main card + 4 rows: one short
-    const full = fakeFetch(json(enturAnswer(6)));
+    expect(short.calls).toHaveLength(2);
+    const full = fakeFetch(json(enturAnswer(FULL)));
     await departureRepo(full.fn).refresh();
     expect(full.calls).toHaveLength(1);
   });
@@ -101,10 +106,10 @@ describe('live departures', () => {
   });
 
   it('a failure keeps the last good departures and says why', async () => {
-    const repo = departureRepo(fakeFetch(json(enturAnswer(6)), offline(), status(429, { 'Retry-After': '120' })).fn);
+    const repo = departureRepo(fakeFetch(json(enturAnswer(FULL)), offline(), status(429, { 'Retry-After': '120' })).fn);
     await repo.refresh();
     expect(await repo.refresh()).toMatchObject({ kind: 'failed', message: 'No connection' });
-    expect(repo.feed!.departures).toHaveLength(6);
+    expect(repo.feed!.departures).toHaveLength(FULL);
     expect(await repo.refresh()).toEqual({ kind: 'failed', message: 'Rate limited by provider', retryAfter: 120 * SECOND });
   });
 
@@ -114,7 +119,7 @@ describe('live departures', () => {
     const repo = departureRepo(slow.fn);
     const first = repo.refresh();
     expect(await repo.refresh()).toEqual({ kind: 'skipped' });
-    answer(new Response(JSON.stringify(enturAnswer(8))));
+    answer(new Response(JSON.stringify(enturAnswer(FULL))));
     expect(await first).toEqual({ kind: 'ok' });
     expect(slow.calls).toHaveLength(1);
   });
