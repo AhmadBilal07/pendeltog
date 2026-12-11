@@ -27,6 +27,7 @@ function state(deps: Departure[] | null, o: InputOptions = {}) {
     solar: null, place: { lat: 59.74, lon: 10.2045 },
     settings: o.settings ?? appSettings(),
     board: o.board ?? BOARD_CLOSED,
+    originName: 'Drammen',
     destinationName: 'Oslo S',
     travelDirection: 'ltr',
     systemReducedMotion: false,
@@ -206,9 +207,10 @@ describe('display state', () => {
   it('the destination name comes from the route', () => {
     const s = buildDisplayState({
       now, departures: { departures: [train('a', now + minutes(20))], fetchedAt: now, demo: false }, departureError: null,
-      weather: null, solar: null, place: { lat: 59.74, lon: 10.2045 }, settings: appSettings(), board: BOARD_CLOSED, destinationName: 'Lillestrøm', travelDirection: 'ltr', systemReducedMotion: false,
+      weather: null, solar: null, place: { lat: 59.74, lon: 10.2045 }, settings: appSettings(), board: BOARD_CLOSED, originName: 'Asker', destinationName: 'Lillestrøm', travelDirection: 'ltr', systemReducedMotion: false,
     });
     expect(s.card.label).toBe('Next to Lillestrøm');
+    expect(s.board.title).toBe('Asker → Lillestrøm');
   });
 });
 
@@ -217,7 +219,7 @@ describe('display state contract with the scene', () => {
   const full = () => buildDisplayState({
     now, departures: { departures: demoDepartures(now), fetchedAt: now, demo: false }, departureError: null,
     weather: demoWeather(now), solar: solarDay('2026-12-08', 59.74, 10.2045), place: { lat: 59.74, lon: 10.2045 }, settings: appSettings(),
-    board: { open: true, closesAt: now + seconds(12) }, destinationName: 'Oslo S', travelDirection: 'rtl', systemReducedMotion: false,
+    board: { open: true, closesAt: now + seconds(12) }, originName: 'Drammen', destinationName: 'Oslo S', travelDirection: 'rtl', systemReducedMotion: false,
   });
 
   it('top-level and nested keys match the bridge', () => {
@@ -228,7 +230,7 @@ describe('display state contract with the scene', () => {
     expect(Object.keys(s.clock).sort()).toEqual(['period', 'time']);
     expect(Object.keys(s.weather).sort()).toEqual(['condition', 'detail', 'kind', 'temp']);
     expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'time', 'period', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
-    expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails',
+    expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'title', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails',
       'featureLeave', 'featureLeaveUrgent', 'featureBy', 'progress', 'footer', 'rowsEmpty', 'notices', 'rows']));
     expect(new Set(Object.keys(s.env))).toEqual(new Set(['dim', 'motion', 'fps', 'density', 'trainLength', 'vehicle', 'scene', 'delayFlag', 'direction', 'shift']));
   });

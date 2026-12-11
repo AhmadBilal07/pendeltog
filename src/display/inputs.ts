@@ -26,6 +26,8 @@ export interface DisplayInputs {
   place: { lat: number; lon: number };
   settings: AppSettings;
   board: BoardState;
+  /** Short name of the station the trains leave from, as in the board title ("Drammen"). */
+  originName: string;
   /** Short name of the destination, as shown on the card ("Oslo S"). */
   destinationName: string;
   /** Which way the scene's train runs, from the route (see travelDirection). */

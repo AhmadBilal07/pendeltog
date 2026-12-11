@@ -237,6 +237,7 @@ export class DisplayController {
         place: this.route.from,
         settings: this.settings,
         board: this.board,
+        originName: shortName(this.route.from),
         destinationName: shortName(this.route.to),
         travelDirection: travelDirection(this.route),
         systemReducedMotion: this.deps.reducedMotion?.() ?? false,

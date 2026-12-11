@@ -48,6 +48,8 @@ export interface BoardRow {
 
 export interface BoardView {
   open: boolean;
+  /** The route, from the chosen stations: "Drammen → Oslo S". */
+  title: string;
   timerLabel: string;
   timerFraction: number;
   featureLabel: string;

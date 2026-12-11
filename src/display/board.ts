@@ -28,6 +28,7 @@ export function buildBoard(i: DisplayInputs, plan: Plan | null, feed: DepartureF
     open: i.board.open,
     timerLabel: `Closes in ${timerSeconds} s`,
     timerFraction: Math.min(1, Math.max(0, timeLeft / BOARD_TIMEOUT)),
+    title: `${i.originName} → ${i.destinationName}`,
     featureLabel: featureLabel(plan),
     featureTime: p ? Oslo.time12(effective(p)) : '—',
     featureDetails: details,

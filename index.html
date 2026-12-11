@@ -389,6 +389,8 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
     if (!S.following.length) f.append(el('div', 'following-line', S.followingEmpty));
     S.following.forEach(function (r) { var line = el('div', 'following-line'); line.append(el('strong', null, r.left), el('span', null, r.right)); f.append(line); });
 
+    // The prototype's title is fixed text ("Drammen → Oslo S"); it follows the chosen route instead.
+    var title = document.querySelector('#board .board-title'); if (title && title.textContent !== b.title) title.textContent = b.title;
     setText('featureLabel', b.featureLabel); setText('featureTime', b.featureTime); setText('featureDetails', b.featureDetails);
     setText('featureLeave', b.featureLeave); $('featureLeave').classList.toggle('urgent', !!b.featureLeaveUrgent);
     setText('featureBy', b.featureBy);
