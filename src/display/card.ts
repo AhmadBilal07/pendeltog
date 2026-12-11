@@ -18,7 +18,11 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
   const tags: Tag[] = feedTags(feed, stale);
   if (p.status === 'UNCERTAIN') tags.push({ text: 'Estimate uncertain', kind: 'alert' });
   if (p.status === 'REPLACEMENT_BUS') tags.push({ text: p.boardingLocation ? `Bus from ${p.boardingLocation}` : 'Bus stop not announced', kind: 'alert' });
-  if (plan.skipReason === 'EARLIER_CANCELLED') tags.push({ text: 'Earlier train cancelled', kind: 'alert' });
+  if (plan.skipReason === 'EARLIER_CANCELLED') {
+    // Name the train, so it is clear which one is not running: "9:22 AM R11 cancelled".
+    const c = plan.skipped;
+    tags.push({ text: c ? `${Oslo.time12(c.scheduled)} ${lineName(c)} cancelled` : 'Earlier train cancelled', kind: 'alert' });
+  }
   if (plan.skipReason === 'EARLIER_TOO_TIGHT') tags.push({ text: 'Earlier train too tight', kind: 'alert' });
   if (plan.skipReason === 'RUN_TOO_SOON') tags.push({ text: 'Earlier train too late to catch', kind: 'alert' });
 

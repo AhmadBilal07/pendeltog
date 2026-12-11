@@ -136,7 +136,7 @@ describe('display state', () => {
   it('a cancelled first train labels the next catchable one', () => {
     const s = state(demoDepartures(now, 'CANCELLED_FIRST'));
     expect(s.card.label).toBe('Next catchable to Oslo S');
-    expect(s.card.tags.some((t) => t.text === 'Earlier train cancelled')).toBe(true);
+    expect(s.card.tags.some((t) => /^\d{1,2}:\d{2} [AP]M R11 cancelled$/.test(t.text))).toBe(true);
     expect(s.board.rows.some((r) => r.cancelled && r.status === 'Cancelled')).toBe(true);
     expect(s.board.notices.some((n) => n.includes('cancelled'))).toBe(true);
   });
