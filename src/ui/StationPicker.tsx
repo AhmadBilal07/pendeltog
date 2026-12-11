@@ -153,6 +153,22 @@ export function StationPicker({ label, value, otherId, search, onChange }: Props
             }}
             onKeyDown={onKeyDown}
           />
+          <button
+            type="button"
+            className={`pt-locate${busy ? ' pt-busy' : ''}`}
+            // mousedown keeps focus off the input, so its list does not flash open
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={chooseNearest}
+            disabled={busy}
+            aria-label={busy ? `Finding the nearest ${label} station` : `Use nearest station as ${label}`}
+            title="Use my location"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="12" cy="12" r="7" />
+              <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            </svg>
+          </button>
           {open && (
             <ul className="pt-combo-list" id={`${id}-list`} role="listbox" aria-label={`${label} stations`}>
               {hits.map((h, i) => (
@@ -176,9 +192,6 @@ export function StationPicker({ label, value, otherId, search, onChange }: Props
             </ul>
           )}
         </div>
-        <button type="button" className="pt-secondary" onClick={chooseNearest} disabled={busy}>
-          {busy ? 'Locating…' : 'Nearest'}
-        </button>
       </div>
       <p className="pt-hint" role="status" aria-live="polite">{status}</p>
     </div>

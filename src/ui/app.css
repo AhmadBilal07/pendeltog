@@ -48,6 +48,15 @@
 .pt-station-row { display: flex; gap: 10px; }
 .pt-combo { position: relative; flex: 1; }
 .pt-combo input { width: 100%; box-sizing: border-box; }
+.pt-panel .pt-combo input { padding-right: 48px; }
+.pt-panel button.pt-locate {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px; min-height: 0; padding: 0;
+  display: grid; place-items: center; color: #eec381; background: none; border-radius: 10px;
+}
+.pt-panel button.pt-locate:hover:not(:disabled) { color: #fff; }
+.pt-panel button.pt-locate.pt-busy { opacity: 1; animation: pt-locate-pulse 1s ease-in-out infinite alternate; }
+@keyframes pt-locate-pulse { from { opacity: 1; } to { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .pt-panel button.pt-locate.pt-busy { animation: none; opacity: .45; } }
 .pt-combo-list {
   position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; list-style: none; margin: 0; padding: 4px;
   background: #0b1119; border: 1px solid #344356; border-radius: 10px; max-height: 50dvh; overflow: auto;

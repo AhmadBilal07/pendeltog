@@ -1,10 +1,43 @@
-import { defineConfig } from 'vite';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+// @ts-expect-error plain JS build tool, no types
+import { ROOT, buildFromSources } from './tools/build-scene.mjs';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/**
+ * Dev only: the scene's sources (prototype, bridge.css, bridge.js) are compiled into index.html.
+ * When one changes, rebuild index.html and reload the page. React code hot-swaps without this.
+ */
+function sceneReload(): Plugin {
+  const sources = ['design/prototype-v5.6.html', 'src/scene/bridge.css', 'src/scene/bridge.js'].map((f) => join(ROOT, f));
+  const out = join(ROOT, 'index.html');
+  return {
+    name: 'pendeltog-scene-reload',
+    apply: 'serve',
+    configureServer(server) {
+      server.watcher.add(sources);
+      server.watcher.on('change', (file) => {
+        if (!sources.includes(file)) return;
+        try {
+          const html = buildFromSources();
+          if (readFileSync(out, 'utf8') !== html) writeFileSync(out, html);
+          server.config.logger.info(`scene rebuilt (${file.slice(ROOT.length + 1)})`, { timestamp: true });
+          server.ws.send({ type: 'full-reload' });
+        } catch (e) {
+          server.config.logger.error(`scene rebuild failed: ${(e as Error).message}`, { timestamp: true });
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
+  server: { host: true, port: 4173 },
   plugins: [
     react(),
+    sceneReload(),
     VitePWA({
       // A new version is picked up automatically the next time the app is opened.
       registerType: 'autoUpdate',
