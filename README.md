@@ -35,6 +35,8 @@ Entur asks every app to name itself: set `VITE_ENTUR_CLIENT_NAME=<yourname>-pend
 
 Add `?demo` for clearly labelled sample departures. Add `?preview` to the address to open the original prototype controls (simulated data) for checking weather, seasons and light by hand.
 
+On the dev server (`npm run dev`) only, add `?at=07:30` (today, Oslo time) or `?at=2026-06-21T23:30` to run the whole app at that time, and `&speed=60` to make the clock run faster. Live departures exist only from about today on; for other dates add `&demo`. The weather stays current.
+
 ## How it fits together
 
 ```

@@ -38,6 +38,18 @@ function sceneReload(): Plugin {
  * its cached copy, so the dev server's changes never show. Answer its update check with a worker that removes
  * itself and reloads the open pages once; from then on the dev server serves everything.
  */
+/** Dev only: ?at=HH:MM (or YYYY-MM-DDTHH:MM) runs the page at that Oslo time; see tools/test-clock.js. */
+function testClock(): Plugin {
+  return {
+    name: 'pendeltog-test-clock',
+    apply: 'serve',
+    transformIndexHtml() {
+      // First in <head>, before the scene's scripts read the time.
+      return [{ tag: 'script', children: readFileSync(join(ROOT, 'tools', 'test-clock.js'), 'utf8'), injectTo: 'head-prepend' }];
+    },
+  };
+}
+
 function retireServiceWorker(): Plugin {
   const worker = `self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
@@ -67,6 +79,7 @@ export default defineConfig({
     react(),
     sceneReload(),
     retireServiceWorker(),
+    testClock(),
     VitePWA({
       // A new version is picked up automatically the next time the app is opened.
       registerType: 'autoUpdate',

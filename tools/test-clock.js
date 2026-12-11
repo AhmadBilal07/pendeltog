@@ -1,0 +1,51 @@
+/*
+ * Dev server only (injected by vite.config.ts): run the app at another time, to try departures and scenes.
+ *
+ *   ?at=07:30                  today at 07:30, Oslo time
+ *   ?at=2026-06-21T23:30       that date and time, Oslo time
+ *   &speed=60                  the clock runs 60 times faster (sunsets in minutes); default 1
+ *
+ * Every Date in the page (app, scene, data requests) follows the test clock. A small label says so.
+ */
+(function () {
+  var q = new URLSearchParams(location.search), at = q.get('at');
+  if (!at) return;
+  var m = /^(?:(\d{4})-(\d{2})-(\d{2})T)?(\d{1,2}):(\d{2})$/.exec(at.trim());
+  if (!m) { console.warn('[test clock] ?at= must be HH:MM or YYYY-MM-DDTHH:MM, Oslo time'); return; }
+  var RealDate = Date, realNow = RealDate.now();
+  var osloParts = function (t) {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new RealDate(t)).forEach(function (x) { p[x.type] = +x.value; });
+    return p;
+  };
+  var today = osloParts(realNow);
+  var y = m[1] ? +m[1] : today.year, mo = m[2] ? +m[2] : today.month, d = m[3] ? +m[3] : today.day, h = +m[4], mi = +m[5];
+  // The Oslo wall time as an instant: start from UTC and correct by Oslo's offset (twice, around DST changes).
+  var wall = RealDate.UTC(y, mo - 1, d, h, mi), target = wall;
+  for (var i = 0; i < 2; i++) {
+    var p = osloParts(target);
+    target += wall - RealDate.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+  }
+  var speed = Math.max(0.01, Number(q.get('speed')) || 1);
+  var now = function () { return Math.round(target + (RealDate.now() - realNow) * speed); };
+  function TestDate() {
+    var args = Array.prototype.slice.call(arguments);
+    if (!(this instanceof TestDate)) return new RealDate(now()).toString();
+    return args.length ? new (Function.prototype.bind.apply(RealDate, [null].concat(args)))() : new RealDate(now());
+  }
+  TestDate.prototype = RealDate.prototype;
+  TestDate.now = now;
+  TestDate.UTC = RealDate.UTC;
+  TestDate.parse = RealDate.parse;
+  window.Date = TestDate;
+  var label = 'Test time ' + at + (speed !== 1 ? ' ×' + speed : '');
+  console.info('[test clock] ' + label);
+  addEventListener('DOMContentLoaded', function () {
+    var tag = document.createElement('div');
+    tag.textContent = label;
+    tag.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9999;padding:3px 10px;border-radius:99px;' +
+      'font:600 12px system-ui,sans-serif;color:#0b1220;background:#eec381;opacity:.85;pointer-events:none';
+    document.body.appendChild(tag);
+  });
+})();
