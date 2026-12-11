@@ -113,7 +113,8 @@ export function parseCall(c: JsonObject, dest: ReadonlySet<string>): Departure |
   const operator = line && obj(line, 'operator');
   const operatorName = (operator && str(operator, 'name')) ?? '';
   const publicCode = (line && str(line, 'publicCode')) ?? '';
-  const airport = submode === 'airportLinkRail' || /flytoget/i.test(operatorName) || /^fly/i.test(publicCode);
+  // Flytoget (the airport express) needs its own ticket, so it is never offered.
+  if (submode === 'airportLinkRail' || /flytoget/i.test(operatorName) || /^fly/i.test(publicCode)) return null;
 
   const notices = (arr(c, 'situations') ?? []).filter(isObject).map(situationText).filter((t): t is string => t !== null);
   if (destCancelled && !callCancelled) notices.unshift('This departure does not stop at the destination today.');
@@ -137,7 +138,6 @@ export function parseCall(c: JsonObject, dest: ReadonlySet<string>): Departure |
     status: deriveStatus(cancelled, replacementBus, inaccurate, aimed, expected),
     length: null, // not supplied by Entur; never inferred from the line code
     notices: [...new Set(notices)],
-    airportExpress: airport,
     boardingLocation: boarding,
   };
 }

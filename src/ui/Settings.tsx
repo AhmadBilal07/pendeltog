@@ -196,7 +196,6 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
 
         <section aria-labelledby="sec-trains">
           <h2 id="sec-trains">Trains</h2>
-          <Toggle label="Include Flytoget" hint="Airport Express needs its own ticket." checked={s.includeAirportExpress} onChange={(v) => update({ includeAirportExpress: v })} />
           <Toggle label="Include replacement buses" checked={s.includeReplacementBus} onChange={(v) => update({ includeReplacementBus: v })} />
         </section>
 

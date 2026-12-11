@@ -12,7 +12,6 @@ export interface TrainOptions {
   cancelled?: boolean;
   bus?: boolean;
   inaccurate?: boolean;
-  airport?: boolean;
 }
 
 /** A departure for tests; `expected` defaults to on time and `scheduledTrack` to `track`. */
@@ -26,6 +25,6 @@ export function train(id: string, scheduled: Instant, o: TrainOptions = {}): Dep
     track, scheduledTrack: o.scheduledTrack !== undefined ? o.scheduledTrack : track,
     cancelled, replacementBus: bus,
     status: deriveStatus(cancelled, bus, o.inaccurate ?? false, scheduled, expected),
-    length: null, notices: [], airportExpress: o.airport ?? false, boardingLocation: null,
+    length: null, notices: [], boardingLocation: null,
   };
 }

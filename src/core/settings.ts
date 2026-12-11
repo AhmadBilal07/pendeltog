@@ -44,8 +44,6 @@ export interface AppSettings {
   refreshSeconds: number;
   staleAfterMinutes: number;
   burnInShift: boolean;
-  /** Flytoget needs its own ticket; excluded until the user opts in. */
-  includeAirportExpress: boolean;
   includeReplacementBus: boolean;
   dataMode: DataMode;
 }
@@ -67,7 +65,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   refreshSeconds: 30,
   staleAfterMinutes: 3,
   burnInShift: true,
-  includeAirportExpress: false,
   includeReplacementBus: true,
   dataMode: 'LIVE',
 };
@@ -90,7 +87,6 @@ export function plannerFor(s: AppSettings, weather: WeatherKind | null): Planner
     walk,
     trackWalk,
     buffer: s.bufferMinutes * MINUTE,
-    includeAirportExpress: s.includeAirportExpress,
     includeReplacementBus: s.includeReplacementBus,
     nearHomeTrack: s.nearHomeTrack,
   };

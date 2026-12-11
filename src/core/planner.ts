@@ -7,7 +7,6 @@ export interface PlannerSettings {
   /** Per-track walking times (e.g. one track is closer to home). Applied only to the latest confirmed track. */
   trackWalk: Readonly<Record<string, Duration>>;
   buffer: Duration;
-  includeAirportExpress: boolean;
   includeReplacementBus: boolean;
   /**
    * The track close to home, if any: it uses its own walk time and may be caught on foot below the running
@@ -20,7 +19,6 @@ export const DEFAULT_PLANNER: PlannerSettings = {
   walk: minutes(9),
   trackWalk: {},
   buffer: 0,
-  includeAirportExpress: false,
   includeReplacementBus: true,
   nearHomeTrack: '6',
 };
@@ -91,7 +89,7 @@ function compare(a: Departure, b: Departure): number {
 }
 
 export function eligible(all: readonly Departure[], s: PlannerSettings): Departure[] {
-  return all.filter((d) => (s.includeAirportExpress || !d.airportExpress) && (s.includeReplacementBus || !d.replacementBus));
+  return all.filter((d) => s.includeReplacementBus || !d.replacementBus);
 }
 
 /** Pure selection logic. Every comparison is on exact instants; only the display rounds to minutes. */

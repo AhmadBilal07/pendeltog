@@ -99,7 +99,6 @@ function decodeDepartures(o: JsonObject): DepartureFeed {
       status,
       length,
       notices: (arr(e, 'notices') ?? []).filter((n): n is string => typeof n === 'string'),
-      airportExpress: bool(e, 'airportExpress') === true,
       boardingLocation: str(e, 'boardingLocation'),
     };
   });

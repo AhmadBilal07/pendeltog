@@ -28,7 +28,6 @@ export interface Departure {
   status: ServiceStatus;
   length: TrainLength | null;
   notices: string[];
-  airportExpress: boolean;
   /** Provider-supplied boarding point name for replacement buses, if any. */
   boardingLocation: string | null;
 }

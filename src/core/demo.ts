@@ -33,7 +33,6 @@ function dep(
     status: deriveStatus(cancelled, bus, inaccurate, s, e),
     length: o.length ?? null,
     notices: o.notices ?? [],
-    airportExpress: false,
     boardingLocation: bus ? 'Drammen stasjon, stop A' : null,
   };
 }

@@ -29,9 +29,15 @@ const enturSample = `
   {"aimedDepartureTime":"2026-12-08T09:45:00+01:00","expectedDepartureTime":"2026-12-08T09:45:00+01:00",
    "realtime":true,"cancellation":false,"predictionInaccurate":false,"forBoarding":true,"date":"2026-12-08",
    "quay":{"id":"q","publicCode":"6","name":"x"},"scheduledQuay":{"id":"q","publicCode":"6","name":"x"},
+   "destinationDisplay":{"frontText":"Eidsvoll"},"situations":[],
+   "serviceJourney":{"id":"VYG:ServiceJourney:3","transportSubmode":"regionalRail","line":{"id":"L","publicCode":"R13","name":"x","transportMode":"rail","transportSubmode":"regionalRail","operator":{"id":"o","name":"Vy"}}},
+   "serviceJourneyEstimatedCalls":{"next":[{"forAlighting":true,"cancellation":true,"quay":{"id":"q","stopPlace":{"id":"NSR:StopPlace:59872","parent":null}}}]}},
+  {"aimedDepartureTime":"2026-12-08T09:47:00+01:00","expectedDepartureTime":"2026-12-08T09:47:00+01:00",
+   "realtime":true,"cancellation":false,"predictionInaccurate":false,"forBoarding":true,"date":"2026-12-08",
+   "quay":{"id":"q","publicCode":"6","name":"x"},"scheduledQuay":{"id":"q","publicCode":"6","name":"x"},
    "destinationDisplay":{"frontText":"Oslo lufthavn"},"situations":[],
    "serviceJourney":{"id":"FLT:1","transportSubmode":"airportLinkRail","line":{"id":"L","publicCode":"FLY1","name":"x","transportMode":"rail","transportSubmode":"airportLinkRail","operator":{"id":"f","name":"Flytoget"}}},
-   "serviceJourneyEstimatedCalls":{"next":[{"forAlighting":true,"cancellation":true,"quay":{"id":"q","stopPlace":{"id":"NSR:StopPlace:59872","parent":null}}}]}},
+   "serviceJourneyEstimatedCalls":{"next":[{"forAlighting":true,"cancellation":false,"quay":{"id":"q","stopPlace":{"id":"NSR:StopPlace:59872","parent":null}}}]}},
   {"aimedDepartureTime":"2026-12-08T09:50:00+01:00","expectedDepartureTime":"2026-12-08T09:50:00+01:00",
    "realtime":true,"cancellation":false,"predictionInaccurate":false,"forBoarding":true,"date":"2026-12-08",
    "quay":{"id":"q","publicCode":"1","name":"x"},"scheduledQuay":{"id":"q","publicCode":"1","name":"x"},
@@ -46,9 +52,9 @@ describe('Entur parsing', () => {
   it('parses a departures response', () => {
     const r = parseDepartures(JSON.parse(enturSample), OSLO_S);
     expect(r.stopPlaceName).toBe('Drammen stasjon');
-    expect(r.departures).toHaveLength(3); // R12 to Kongsberg and the city bus are dropped
-    expect(r.ignored).toBe(2);
-    const [re11, bus, fly] = r.departures;
+    expect(r.departures).toHaveLength(3); // R12 to Kongsberg, Flytoget (own ticket) and the city bus are dropped
+    expect(r.ignored).toBe(3);
+    const [re11, bus, r13] = r.departures;
     expect(re11!.line).toBe('RE11');
     expect(delayMinutes(re11!)).toBe(4);
     expect(re11!.track).toBe('4');
@@ -59,9 +65,9 @@ describe('Entur parsing', () => {
     expect(bus!.status).toBe('REPLACEMENT_BUS');
     expect(bus!.line).toBe('Bus');
     expect(bus!.boardingLocation).toBe('Drammen stasjon bussterminal, stop B');
-    expect(fly!.airportExpress).toBe(true);
-    expect(fly!.cancelled).toBe(true); // does not stop at the destination today
-    expect(fly!.notices).not.toHaveLength(0);
+    expect(r13!.cancelled).toBe(true); // does not stop at the destination today
+    expect(r13!.notices).not.toHaveLength(0);
+    expect(r.departures.some((d) => d.line.startsWith('FLY'))).toBe(false);
   });
 
   it('GraphQL errors surface', () => {

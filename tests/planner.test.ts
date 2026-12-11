@@ -100,13 +100,6 @@ describe('departure planner', () => {
     expect(p.leaveMinutes).toBe(6);
   });
 
-  it('airport express is excluded by default and can be opted in', () => {
-    const fly = train('f', now + minutes(12), { line: 'FLY1', track: '6', airport: true });
-    const r = train('r', now + minutes(30));
-    expect(plan([fly, r], now, walk9).primary!.id).toBe('r');
-    expect(plan([fly, r], now, { ...walk9, includeAirportExpress: true }).primary!.id).toBe('f');
-  });
-
   it('the buffer is added to the walk', () => {
     const withBuffer = { ...walk9, buffer: minutes(2) };
     // 9 + 2 = 11 minutes to walk: a train 10 minutes out can only be run for.

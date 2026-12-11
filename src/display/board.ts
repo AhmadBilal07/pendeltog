@@ -95,7 +95,6 @@ function notices(i: DisplayInputs, plan: Plan | null, feed: DepartureFeed | null
     }
     if (p.status === 'UNCERTAIN') out.push('The departure estimate is uncertain. Allow additional time.');
     if (p.status === 'SCHEDULED_ONLY') out.push('No live data for this departure; showing the timetable.');
-    if (p.airportExpress) out.push('Flytoget (airport express) may need a separate ticket.');
     out.push(...p.notices);
   } else if (plan?.kind === 'NONE') {
     out.push(`No upcoming departures to ${i.destinationName} were found.`);

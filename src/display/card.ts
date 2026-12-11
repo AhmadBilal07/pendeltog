@@ -21,7 +21,6 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
   if (plan.skipReason === 'EARLIER_CANCELLED') tags.push({ text: 'Earlier train cancelled', kind: 'alert' });
   if (plan.skipReason === 'EARLIER_TOO_TIGHT') tags.push({ text: 'Earlier train too tight', kind: 'alert' });
   if (plan.skipReason === 'RUN_TOO_SOON') tags.push({ text: 'Earlier train too late to catch', kind: 'alert' });
-  if (p.airportExpress) tags.push({ text: 'Flytoget · check ticket', kind: '' });
 
   const minutes = plan.departureMinutes ?? 0;
   const [time, period] = Oslo.clockParts(effective(p));
