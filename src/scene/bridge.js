@@ -103,7 +103,7 @@
    * plus a terminator ellipse, on the right while waxing and on the left while waning. The prototype still
    * decides when the moon may show (night, clear enough); this only hides it more when it is down.
    */
-  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonLitShape = null, moonBloomShape = null;
+  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonLitShape = null, moonBloomShape = null, moonHole = null;
   // Built on first use: the SVG helpers (svgEl, SVGNS) are defined further down this file.
   function initMoon() {
     // A softer, more natural moon than the prototype's flat crescent: a shaded disk with faint seas (maria),
@@ -115,7 +115,11 @@
     moonShade.appendChild(svgEl('stop', { offset: 0.85, 'stop-color': '#fbf8ee' }));
     moonShade.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#ece8dc' }));
     var moonSoft = svgEl('filter', { id: 'moonSoft', x: '-30%', y: '-30%', width: '160%', height: '160%' });
-    moonSoft.appendChild(svgEl('feGaussianBlur', { stdDeviation: 0.6 })); // just softens the terminator
+    // The terminator: roughened by noise (craters and mountains catching the light), then softened, so it is
+    // neither a ruler-straight line nor a smooth ellipse. The disk's outer edge stays crisp (clipped below).
+    moonSoft.appendChild(svgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.35, numOctaves: 3, seed: 11, result: 'n' }));
+    moonSoft.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 3.2, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }));
+    moonSoft.appendChild(svgEl('feGaussianBlur', { in: 'd', stdDeviation: 1.1 }));
     // The seas get ragged, natural edges: their shapes are pushed about by fractal noise, then softened.
     var moonMaria = svgEl('filter', { id: 'moonMaria', x: '-20%', y: '-20%', width: '140%', height: '140%' });
     moonMaria.appendChild(svgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.18, numOctaves: 2, seed: 7, result: 'n' }));
@@ -128,7 +132,14 @@
     moonLitMask.appendChild(moonLitShape);
     var moonBloom = svgEl('filter', { id: 'moonBloom', x: '-80%', y: '-80%', width: '260%', height: '260%' });
     moonBloom.appendChild(svgEl('feGaussianBlur', { stdDeviation: 5 }));
-    moonDefs.append(moonShade, moonSoft, moonMaria, moonDisk, moonLitMask, moonBloom);
+    // The moon is solid: stars behind it are hidden (its dark part included).
+    var moonOcclude = svgEl('mask', { id: 'moonOcclude', maskUnits: 'userSpaceOnUse', x: -2000, y: -3000, width: 6000, height: 6000 });
+    moonOcclude.appendChild(svgEl('rect', { x: -2000, y: -3000, width: 6000, height: 6000, fill: '#fff' }));
+    moonHole = svgEl('circle', { r: MOON_R + 1, fill: '#000' });
+    moonOcclude.appendChild(moonHole);
+    moonDefs.append(moonShade, moonSoft, moonMaria, moonDisk, moonLitMask, moonBloom, moonOcclude);
+    $('stars').setAttribute('mask', 'url(#moonOcclude)');
+    var ext = document.getElementById('starsExt'); if (ext) ext.setAttribute('mask', 'url(#moonOcclude)');
     // The seas, roughly where the real ones are on the near side (in units of a 27-radius disk):
     // Procellarum, Imbrium, Serenitatis, Tranquillitatis, Crisium, Fecunditatis, Nubium, Humorum, Nectaris.
     var SEAS = [
@@ -151,8 +162,9 @@
       return g;
     }
     var moonBody = svgEl('g', { id: 'moonBody' });
-    var earthshine = svgEl('circle', { r: MOON_R - 0.5, fill: '#c9d4e6', opacity: 0.06 });
-    moonBloomShape = svgEl('use', { href: '#moonLitPath', fill: '#fff6e0', filter: 'url(#moonBloom)', opacity: 0.55 });
+    var earthshine = moonFace(); earthshine.setAttribute('opacity', 0.11);
+    earthshine.setAttribute('style', 'filter:saturate(.6) hue-rotate(180deg) brightness(.85)');
+    moonBloomShape = svgEl('use', { href: '#moonLitPath', fill: '#fff6e0', filter: 'url(#moonBloom)', opacity: 0.5 });
     var litFace = moonFace(); litFace.setAttribute('mask', 'url(#moonLit)');
     moonBody.append(moonBloomShape, earthshine, litFace);
     var oldDisk = moonEl.querySelector('path'); if (oldDisk) oldDisk.remove();
@@ -164,10 +176,13 @@
     if (!moonLitShape) initMoon();
     var x = SCENE_W / 2 + (m.azimuth / 90) * 700, y = 420 - (Math.min(m.altitude, 70) / 55) * 330;
     moonEl.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+    moonHole.setAttribute('cx', x.toFixed(1)); moonHole.setAttribute('cy', y.toFixed(1));
     // The lit part: a half disk on the side facing the sun and a terminator ellipse (lit side drawn to +x, then
     // turned towards the sun as seen on the sky, so a crescent tilts the way the real one does).
     var k = Math.cos(2 * Math.PI * m.phase), rx = (MOON_R * Math.abs(k)).toFixed(2), gibbous = k < 0 ? 1 : 0;
-    moonLitShape.setAttribute('d', 'M0 ' + -MOON_R + 'A' + MOON_R + ' ' + MOON_R + ' 0 0 1 0 ' + MOON_R + 'A' + rx + ' ' + MOON_R + ' 0 0 ' + gibbous + ' 0 ' + -MOON_R + 'Z');
+    // The limb side reaches past the rim (the face is clipped to the disk), so the roughening only shows on the terminator.
+    var R2 = MOON_R + 5;
+    moonLitShape.setAttribute('d', 'M0 ' + -MOON_R + 'L0 ' + -R2 + 'A' + R2 + ' ' + R2 + ' 0 0 1 0 ' + R2 + 'L0 ' + MOON_R + 'A' + rx + ' ' + MOON_R + ' 0 0 ' + gibbous + ' 0 ' + -MOON_R + 'Z');
     var dAz = ((m.sunAzimuth - m.azimuth + 540) % 360) - 180;
     var towardSun = Math.atan2(-(m.sunAltitude - m.altitude), dAz * Math.cos(m.altitude * Math.PI / 180)) * 180 / Math.PI;
     moonLitShape.setAttribute('transform', 'rotate(' + towardSun.toFixed(1) + ')');
