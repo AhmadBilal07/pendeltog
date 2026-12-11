@@ -33,11 +33,38 @@ function sceneReload(): Plugin {
   };
 }
 
+/**
+ * Dev only: a service worker installed by a production build (npm run preview) on the same address keeps serving
+ * its cached copy, so the dev server's changes never show. Answer its update check with a worker that removes
+ * itself and reloads the open pages once; from then on the dev server serves everything.
+ */
+function retireServiceWorker(): Plugin {
+  const worker = `self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil((async () => {
+  for (const key of await caches.keys()) await caches.delete(key);
+  await self.registration.unregister();
+  for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url);
+})()));
+`;
+  return {
+    name: 'pendeltog-retire-sw',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/sw.js', (_req, res) => {
+        res.setHeader('Content-Type', 'text/javascript');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(worker);
+      });
+    },
+  };
+}
+
 export default defineConfig({
   server: { host: true, port: 4173 },
   plugins: [
     react(),
     sceneReload(),
+    retireServiceWorker(),
     VitePWA({
       // A new version is picked up automatically the next time the app is opened.
       registerType: 'autoUpdate',
