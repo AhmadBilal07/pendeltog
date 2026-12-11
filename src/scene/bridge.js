@@ -344,6 +344,17 @@
   var skyExt = svgEl('rect', { id: 'skyExt', x: 0, width: SCENE_W, y: 0, height: 0, style: 'fill:var(--sky1)' });
   var starsExt = svgEl('g', { id: 'starsExt' });
   var waterExt = svgEl('rect', { id: 'waterExt', x: 0, width: SCENE_W, y: SCENE_H - 1, height: 0, style: 'fill:var(--water)' });
+  /*
+   * A strip of open water between the shore and the bridge: the hills, town, shore and the town's reflections
+   * are lifted by LAND_LIFT scene units, and the river reaches up to meet them. The train and bridge stay put.
+   */
+  var LAND_LIFT = 24; // the shore ends this far above the bridge railing (538): about 12 units of open water
+  var bankPath = landscape.querySelector('path[fill="var(--bank)"]');
+  [$('v3Terrain'), $('city'), bankPath, bankPath && bankPath.nextElementSibling, $('snowcap'), $('cityReflections')].forEach(function (n) {
+    if (n) n.setAttribute('transform', ('translate(0 ' + (-LAND_LIFT) + ') ' + (n.getAttribute('transform') || '')).trim());
+  });
+  riverRect.setAttribute('y', +riverRect.getAttribute('y') - LAND_LIFT);
+  riverRect.setAttribute('height', +riverRect.getAttribute('height') + LAND_LIFT);
   skyRect.after(skyExt);
   $('stars').after(starsExt);
   riverRect.after(waterExt);
