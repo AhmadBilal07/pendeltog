@@ -315,11 +315,13 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
    * plus a terminator ellipse, on the right while waxing and on the left while waning. The prototype still
    * decides when the moon may show (night, clear enough); this only hides it more when it is down.
    */
-  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonLitShape = null, moonBloomShape = null, moonHole = null;
+  // The moon is drawn at radius 27 (the seas are laid out for it) and scaled to the sun's disk (radius 21): in the
+  // real sky the two look the same size.
+  var MOON_R = 27, MOON_SHOWN_R = 21, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonLitShape = null, moonBloomShape = null, moonHole = null;
   // Built on first use: the SVG helpers (svgEl, SVGNS) are defined further down this file.
   function initMoon() {
     // A softer, more natural moon than the prototype's flat crescent: a shaded disk with faint seas (maria),
-    // lit through a blurred phase shape so the terminator is soft, and a faint earthshine on the dark part.
+    // lit through a roughened phase shape; only the lit part is drawn.
     var moonDefs = document.querySelector('.landscape defs');
     // Nearly flat shading: the full moon looks like a disk, not a ball.
     var moonShade = svgEl('radialGradient', { id: 'moonShade', cx: '0.5', cy: '0.5', r: '0.5' });
@@ -347,7 +349,7 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
     // The moon is solid: stars behind it are hidden (its dark part included).
     var moonOcclude = svgEl('mask', { id: 'moonOcclude', maskUnits: 'userSpaceOnUse', x: -2000, y: -3000, width: 6000, height: 6000 });
     moonOcclude.appendChild(svgEl('rect', { x: -2000, y: -3000, width: 6000, height: 6000, fill: '#fff' }));
-    moonHole = svgEl('circle', { r: MOON_R + 1, fill: '#000' });
+    moonHole = svgEl('circle', { r: MOON_SHOWN_R + 1, fill: '#000' });
     moonOcclude.appendChild(moonHole);
     moonDefs.append(moonShade, moonSoft, moonMaria, moonDisk, moonLitMask, moonBloom, moonOcclude);
     $('stars').setAttribute('mask', 'url(#moonOcclude)');
@@ -373,12 +375,10 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
       g.appendChild(maria);
       return g;
     }
-    var moonBody = svgEl('g', { id: 'moonBody' });
-    var earthshine = moonFace(); earthshine.setAttribute('opacity', 0.11);
-    earthshine.setAttribute('style', 'filter:saturate(.6) hue-rotate(180deg) brightness(.85)');
+    var moonBody = svgEl('g', { id: 'moonBody', transform: 'scale(' + (MOON_SHOWN_R / MOON_R).toFixed(4) + ')' });
     moonBloomShape = svgEl('use', { href: '#moonLitPath', fill: '#fff6e0', filter: 'url(#moonBloom)', opacity: 0.5 });
     var litFace = moonFace(); litFace.setAttribute('mask', 'url(#moonLit)');
-    moonBody.append(moonBloomShape, earthshine, litFace);
+    moonBody.append(moonBloomShape, litFace);
     var oldDisk = moonEl.querySelector('path'); if (oldDisk) oldDisk.remove();
     moonEl.appendChild(moonBody);
   }
