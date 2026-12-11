@@ -1,4 +1,4 @@
-import { parseDemoScenario } from './core/demo.ts';
+import { parseDemoScenario, parseDemoWeather } from './core/demo.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App.tsx';
@@ -25,6 +25,7 @@ const display = new DisplayController(
   {
     render: pushState, storage, reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
     demoScenario: parseDemoScenario(params.get('demo')) ?? undefined,
+    demoWeather: parseDemoWeather(params.get('weather')) ?? undefined,
   },
   demoVisit ? { ...saved, dataMode: 'DEMO' } : saved,
   savedRoute ?? DEFAULT_ROUTE,

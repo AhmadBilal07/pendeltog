@@ -1,3 +1,4 @@
+import type { WeatherKind } from './weather.ts';
 import { deriveStatus, type Departure, type TrainLength } from './departure.ts';
 import { HOUR, MINUTE, type Instant } from './time.ts';
 import type { WeatherFeed } from './weather.ts';
@@ -74,11 +75,34 @@ export function demoDepartures(anchor: Instant, scenario: DemoScenario = 'DELAYE
   ];
 }
 
-export function demoWeather(anchor: Instant): WeatherFeed {
+/** Sample weather for demo mode, as MET would report it: [symbol, temperature, wind m/s, cloud %, rain/snow mm per hour]. */
+const DEMO_WEATHER = {
+  CLEAR: ['clearsky_day', -5, 1.6, 4, 0],
+  PARTLY: ['partlycloudy_day', -3, 2.5, 45, 0],
+  CLOUDY: ['cloudy', -1, 3, 95, 0],
+  FOG: ['fog', 1, 0.5, 100, 0],
+  LIGHT_SNOW: ['lightsnow', -3, 3, 100, 0.4],
+  HEAVY_SNOW: ['heavysnow', -6, 6, 100, 3],
+  RAIN: ['rain', 6, 4, 100, 1.2],
+  SLEET: ['sleet', 1, 5, 100, 1],
+  THUNDER: ['rainandthunder', 14, 7, 100, 4],
+  SHOWERS: ['rainshowers_day', 8, 4, 70, 0.8],
+} as const satisfies Record<WeatherKind, readonly [string, number, number, number, number]>;
+
+/** &weather=<name>: clear, partly, cloudy, fog, light-snow, heavy-snow, rain, sleet, thunder, showers. Unknown: null. */
+export function parseDemoWeather(value: string | null): WeatherKind | null {
+  if (!value) return null;
+  const key = value.trim().toUpperCase().replace(/-/g, '_');
+  const name = key === 'SNOW' ? 'LIGHT_SNOW' : key;
+  return name in DEMO_WEATHER ? (name as WeatherKind) : null;
+}
+
+export function demoWeather(anchor: Instant, kind: WeatherKind = 'CLEAR'): WeatherFeed {
+  const [symbolCode, temperatureC, windSpeedMs, cloudAreaFraction, precipitationNextHourMm] = DEMO_WEATHER[kind];
   return {
     steps: Array.from({ length: 7 }, (_, h) => ({
       time: anchor + (h - 1) * HOUR,
-      temperatureC: -5, windSpeedMs: 1.6, cloudAreaFraction: 4, symbolCode: 'clearsky_day', precipitationNextHourMm: 0,
+      temperatureC, windSpeedMs, cloudAreaFraction, symbolCode, precipitationNextHourMm,
     })),
     updatedAt: anchor, fetchedAt: anchor, expires: null, lastModified: null,
   };

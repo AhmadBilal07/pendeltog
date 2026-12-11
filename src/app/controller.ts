@@ -1,5 +1,6 @@
 import { config } from '../config.ts';
 import { demoDepartures, demoWeather, type DemoScenario } from '../core/demo.ts';
+import type { WeatherKind } from '../core/weather.ts';
 import { effective, type DepartureFeed } from '../core/departure.ts';
 import { DEFAULT_ROUTE, shortName, travelDirection, type Route } from '../core/route.ts';
 import { DEFAULT_SETTINGS, type AppSettings } from '../core/settings.ts';
@@ -25,6 +26,8 @@ export interface ControllerDeps {
   reducedMotion?: () => boolean;
   /** Which sample situation demo mode shows (?demo=cancelled and so on). Default DELAYED. */
   demoScenario?: DemoScenario;
+  /** Which sample weather demo mode shows (&weather=heavy-snow and so on). Default CLEAR. */
+  demoWeather?: WeatherKind;
 }
 
 /** A sleep that `stop()` can cut short. */
@@ -234,7 +237,7 @@ export class DisplayController {
         now,
         departures: demo ? this.demoFeed(now) : this.departures.feed,
         departureError: demo ? null : this.departures.error,
-        weather: demo ? demoWeather(this.demoAnchor) : this.weather.feed,
+        weather: demo ? demoWeather(this.demoAnchor, this.deps.demoWeather) : this.weather.feed,
         solar: this.solar.day,
         place: this.route.from,
         settings: this.settings,
