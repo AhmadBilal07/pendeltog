@@ -1,7 +1,7 @@
 import { delayMinutes, effective, trackChanged, type DepartureFeed } from '../core/departure.ts';
 import { reachBy, RUN_FLOOR, TOO_LATE_UNTIL, walkFor, type Plan, type PlannerSettings } from '../core/planner.ts';
 import { MINUTE, Oslo, SECOND, type Duration } from '../core/time.ts';
-import { leaveText, lineName, trackText, type LeaveText } from './format.ts';
+import { LEAVE_AT_FROM_MINUTES, leaveText, lineName, trackText, type LeaveText } from './format.ts';
 import { BOARD_TIMEOUT, type DisplayInputs } from './inputs.ts';
 import type { BoardRow, BoardView, RowTone } from './state.ts';
 
@@ -34,7 +34,8 @@ export function buildBoard(i: DisplayInputs, plan: Plan | null, feed: DepartureF
     featureDetails: details,
     featureLeave: leave.text.toUpperCase(),
     featureLeaveUrgent: leave.urgent,
-    featureBy: plan?.leaveBy != null && plan.kind === 'CATCHABLE' && !plan.mustRun ? `Leave by ${Oslo.time12(plan.leaveBy)}` : '',
+    // Not when the leave text already gives the time (an hour or more away).
+    featureBy: plan?.leaveBy != null && plan.kind === 'CATCHABLE' && !plan.mustRun && (plan.leaveMinutes ?? 0) < LEAVE_AT_FROM_MINUTES ? `Leave by ${Oslo.time12(plan.leaveBy)}` : '',
     progress: Math.min(1, Math.max(0, leaveSecondsLeft / LEAVE_BAR_SECONDS)),
     footer: footer(i, feed),
     rowsEmpty: feed === null ? '' : 'No other departures in the loaded window',

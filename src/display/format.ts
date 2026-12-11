@@ -29,6 +29,9 @@ export function feedTags(feed: DepartureFeed, stale: boolean): Tag[] {
   return tags;
 }
 
+/** From this many minutes the card says when to leave ("Leave at 5:56 AM") instead of counting down. */
+export const LEAVE_AT_FROM_MINUTES = 60;
+
 /** Leave instruction. Uncertain and bus departures get "~" rather than a confident number. */
 export function leaveText(plan: Plan): LeaveText {
   const p = plan.primary;
@@ -39,5 +42,9 @@ export function leaveText(plan: Plan): LeaveText {
   const approx = p.status === 'UNCERTAIN' || p.replacementBus;
   if (plan.mustRun) return { text: 'Run now', urgent: true };
   if (leave <= 0) return { text: 'Leave now', urgent: true };
+  // An hour or more away (the first train of the morning, say): the time to leave reads better than "345 min".
+  if (leave >= LEAVE_AT_FROM_MINUTES && plan.leaveBy !== null) {
+    return { text: `Leave at ${approx ? '~' : ''}${Oslo.time12(plan.leaveBy)}`, urgent: false };
+  }
   return { text: approx ? `Leave in ~${leave} min` : `Leave in ${leave} min`, urgent: false };
 }

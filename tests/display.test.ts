@@ -36,6 +36,15 @@ function state(deps: Departure[] | null, o: InputOptions = {}) {
 
 /** Ported from DisplayStateBuilderTest.kt. */
 describe('display state', () => {
+  it('an hour or more before leaving, the card gives the time to leave', () => {
+    // 9:12 now, a 9-minute walk: the 11:05 train means leaving at 10:56.
+    const s = state([train('a', oslo(2026, 12, 8, 11, 5))]);
+    expect(s.card.leave).toBe('Leave at 10:56 AM');
+    expect(s.board.featureBy).toBe('');
+    const soon = state([train('b', oslo(2026, 12, 8, 10, 0))]); // leave at 9:51: 39 minutes
+    expect(soon.card.leave).toBe('Leave in 39 min');
+  });
+
   it('the brief example strings', () => {
     const s = state([train('a', oslo(2026, 12, 8, 9, 22), { expected: oslo(2026, 12, 8, 9, 26) })]);
     expect(s.clock).toEqual({ time: '9:12', period: 'AM' });
