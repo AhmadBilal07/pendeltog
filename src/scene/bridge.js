@@ -330,7 +330,8 @@
    * water; on wide screens (no extra height) it crops a little of the empty sky top instead.
    */
   var SVGNS = 'http://www.w3.org/2000/svg', SCENE_W = 1610, SCENE_H = 720, STAR_SPAN = 318;
-  var CARDS_TOP = 0.7722, BRIDGE_BOTTOM = 608, BRIDGE_GAP = 14;
+  var BRIDGE_DROP = 22; // see below: the shore, water and bridge are lowered so the hillside fills the space
+  var CARDS_TOP = 0.7722, BRIDGE_BOTTOM = 608 + BRIDGE_DROP, BRIDGE_GAP = 14;
   var landscape = document.querySelector('.landscape'), frameEl = document.querySelector('.frame');
   function svgEl(tag, attrs) {
     var el = document.createElementNS(SVGNS, tag);
@@ -345,16 +346,55 @@
   var starsExt = svgEl('g', { id: 'starsExt' });
   var waterExt = svgEl('rect', { id: 'waterExt', x: 0, width: SCENE_W, y: SCENE_H - 1, height: 0, style: 'fill:var(--water)' });
   /*
-   * A strip of open water between the shore and the bridge: the hills, town, shore and the town's reflections
-   * are lifted by LAND_LIFT scene units, and the river reaches up to meet them. The train and bridge stay put.
+   * Room between the town and the bridge, filled by more of the scene: everything from the shore down (shore,
+   * water and its details, bridge, train) is lowered by BRIDGE_DROP scene units. The hillside, which the prototype
+   * already draws down to y 560 behind the shore, and a second row of the town fill the space.
    */
-  var LAND_LIFT = 24; // the shore ends this far above the bridge railing (538): about 12 units of open water
+  /*
+   * Arches: each span between the piers (every 240 units, x = 80 … 1520) gets a shallow arch from the pier feet
+   * up to the deck at mid-span, with slim posts between arch and deck, in the bridge's own colour so it follows
+   * the light. Drawn behind the deck, inside the bridge group, so it moves with it.
+   */
+  (function () {
+    var bridgeG = $('bridge'), SPRING = 598, APEX = 561, DECK = 559, d = '', posts = '';
+    var archY = function (t) { var c = 2 * APEX - SPRING; return (1 - t) * (1 - t) * SPRING + 2 * t * (1 - t) * c + t * t * SPRING; };
+    for (var pier = -160; pier < SCENE_W; pier += 240) {
+      var x1 = pier + 8, x2 = pier + 232, c = 2 * APEX - SPRING;
+      d += 'M' + x1 + ' ' + SPRING + 'Q' + (x1 + x2) / 2 + ' ' + c + ' ' + x2 + ' ' + SPRING;
+      for (var x = x1 + 16; x < x2 - 8; x += 16) {
+        var y = archY((x - x1) / (x2 - x1));
+        if (y - DECK > 2) posts += 'M' + x + ' ' + DECK + 'V' + y.toFixed(1);
+      }
+    }
+    var arches = svgEl('g', { id: 'bridgeArches', fill: 'none', stroke: 'var(--bridge)', 'stroke-linecap': 'round' });
+    arches.appendChild(svgEl('path', { d: posts, 'stroke-width': 1.3, opacity: 0.75 }));
+    arches.appendChild(svgEl('path', { d: d, 'stroke-width': 3.6 }));
+    // A faint highlight along the top of each arch, as on the deck's top edge.
+    arches.appendChild(svgEl('path', { d: d, transform: 'translate(0 -1.6)', stroke: '#b7a99a', 'stroke-width': 0.9, opacity: 0.35 }));
+    bridgeG.insertBefore(arches, bridgeG.firstChild);
+  })();
   var bankPath = landscape.querySelector('path[fill="var(--bank)"]');
-  [$('v3Terrain'), $('city'), bankPath, bankPath && bankPath.nextElementSibling, $('snowcap'), $('cityReflections')].forEach(function (n) {
-    if (n) n.setAttribute('transform', ('translate(0 ' + (-LAND_LIFT) + ') ' + (n.getAttribute('transform') || '')).trim());
+  [bankPath, bankPath && bankPath.nextElementSibling, $('snowcap'), $('reflection'), $('waterDetail'), $('cityReflections'),
+    $('bridge'), $('trainWrap').parentNode].forEach(function (n) {
+    if (n) n.setAttribute('transform', ('translate(0 ' + BRIDGE_DROP + ') ' + (n.getAttribute('transform') || '')).trim());
   });
-  riverRect.setAttribute('y', +riverRect.getAttribute('y') - LAND_LIFT);
-  riverRect.setAttribute('height', +riverRect.getAttribute('height') + LAND_LIFT);
+  riverRect.setAttribute('y', +riverRect.getAttribute('y') + BRIDGE_DROP);
+  riverRect.setAttribute('height', +riverRect.getAttribute('height') - BRIDGE_DROP);
+  // The town carries on down to the shore: a second row, a live copy of the town (so its lit windows and snow
+  // follow it), moved down by BRIDGE_DROP and half a scene sideways, shown only in the new space above the shore.
+  // Faded in at its top edge, so no building of the second row looks cut off.
+  var defs = landscape.querySelector('defs');
+  var townFade = svgEl('linearGradient', { id: 'townExtFade', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 524, x2: 0, y2: 540 });
+  townFade.appendChild(svgEl('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0 }));
+  townFade.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': 1 }));
+  var townMask = svgEl('mask', { id: 'townExtMask', maskUnits: 'userSpaceOnUse', x: 0, y: 520, width: SCENE_W, height: 45 });
+  townMask.appendChild(svgEl('rect', { x: 0, y: 520, width: SCENE_W, height: 45, fill: 'url(#townExtFade)' }));
+  defs.append(townFade, townMask);
+  var townExt = svgEl('g', { id: 'townExt', mask: 'url(#townExtMask)' });
+  [SCENE_W / 2, -SCENE_W / 2].forEach(function (dx) {
+    townExt.appendChild(svgEl('use', { href: '#city', transform: 'translate(' + dx + ' ' + BRIDGE_DROP + ')' }));
+  });
+  $('city').after(townExt);
   skyRect.after(skyExt);
   $('stars').after(starsExt);
   riverRect.after(waterExt);
