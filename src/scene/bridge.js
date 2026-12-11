@@ -192,6 +192,24 @@
     var shown = parseFloat(moonEl.getAttribute('opacity') || '0') || 0;
     moonEl.style.opacity = String(shown * up);
   }
+  /*
+   * Flapping birds: the prototype draws its three birds as one path gliding across the sky. Each becomes its own
+   * path whose wings beat (a vertical squash through the body line), at slightly different rates so they do not
+   * flap in step. Paused with the rest of the scene's motion (.pause, reduced motion).
+   */
+  function initBirds() {
+    var flock = document.querySelector('#birds .birds path');
+    if (!flock) return;
+    var parts = flock.getAttribute('d').split('M').filter(Boolean);
+    var beats = [[0.62, 0], [0.55, -0.21], [0.7, -0.4]];
+    parts.forEach(function (d, i) {
+      var b = beats[i % beats.length];
+      var g = svgEl('g', { class: 'bird' });
+      g.appendChild(svgEl('path', { d: 'M' + d, class: 'wings', style: 'animation-duration:' + b[0] + 's;animation-delay:' + b[1] + 's' }));
+      flock.before(g);
+    });
+    flock.remove();
+  }
   var BRIDGE_NIGHT = '#303b45', BRIDGE_DAY = '#8a9097', BRIDGE_WARM = '#7a6a66';
   function paintBridge(p) {
     if (typeof p.dark !== 'number') return;
@@ -454,6 +472,7 @@
     for (var k in attrs) el.setAttribute(k, attrs[k]);
     return el;
   }
+  initBirds();
   var skyRect = landscape.querySelector('rect[fill="url(#sky)"]');
   var riverRect = landscape.querySelector('rect[fill="url(#river)"]');
   var veilRect = $('veil');
