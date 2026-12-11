@@ -560,31 +560,8 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
   /*
    * Room between the town and the bridge, filled by more of the scene: everything from the shore down (shore,
    * water and its details, bridge, train) is lowered by BRIDGE_DROP scene units. The hillside, which the prototype
-   * already draws down to y 560 behind the shore, and a second row of the town fill the space.
+   * already draws down to y 560 behind the shore, and the town, eased down to the shore, fill the space.
    */
-  /*
-   * Arches: each span between the piers (every 240 units, x = 80 … 1520) gets a shallow arch from the pier feet
-   * up to the deck at mid-span, with slim posts between arch and deck, in the bridge's own colour so it follows
-   * the light. Drawn behind the deck, inside the bridge group, so it moves with it.
-   */
-  (function () {
-    var bridgeG = $('bridge'), SPRING = 598, APEX = 561, DECK = 559, d = '', posts = '';
-    var archY = function (t) { var c = 2 * APEX - SPRING; return (1 - t) * (1 - t) * SPRING + 2 * t * (1 - t) * c + t * t * SPRING; };
-    for (var pier = -160; pier < SCENE_W; pier += 240) {
-      var x1 = pier + 8, x2 = pier + 232, c = 2 * APEX - SPRING;
-      d += 'M' + x1 + ' ' + SPRING + 'Q' + (x1 + x2) / 2 + ' ' + c + ' ' + x2 + ' ' + SPRING;
-      for (var x = x1 + 16; x < x2 - 8; x += 16) {
-        var y = archY((x - x1) / (x2 - x1));
-        if (y - DECK > 2) posts += 'M' + x + ' ' + DECK + 'V' + y.toFixed(1);
-      }
-    }
-    var arches = svgEl('g', { id: 'bridgeArches', fill: 'none', stroke: 'var(--bridge)', 'stroke-linecap': 'round' });
-    arches.appendChild(svgEl('path', { d: posts, 'stroke-width': 1.3, opacity: 0.75 }));
-    arches.appendChild(svgEl('path', { d: d, 'stroke-width': 3.6 }));
-    // A faint highlight along the top of each arch, as on the deck's top edge.
-    arches.appendChild(svgEl('path', { d: d, transform: 'translate(0 -1.6)', stroke: '#b7a99a', 'stroke-width': 0.9, opacity: 0.35 }));
-    bridgeG.insertBefore(arches, bridgeG.firstChild);
-  })();
   var bankPath = landscape.querySelector('path[fill="var(--bank)"]');
   [bankPath, bankPath && bankPath.nextElementSibling, $('snowcap'), $('reflection'), $('waterDetail'), $('cityReflections'),
     $('bridge'), $('trainWrap').parentNode].forEach(function (n) {
@@ -592,21 +569,10 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
   });
   riverRect.setAttribute('y', +riverRect.getAttribute('y') + BRIDGE_DROP);
   riverRect.setAttribute('height', +riverRect.getAttribute('height') - BRIDGE_DROP);
-  // The town carries on down to the shore: a second row, a live copy of the town (so its lit windows and snow
-  // follow it), moved down by BRIDGE_DROP and half a scene sideways, shown only in the new space above the shore.
-  // Faded in at its top edge, so no building of the second row looks cut off.
-  var defs = landscape.querySelector('defs');
-  var townFade = svgEl('linearGradient', { id: 'townExtFade', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 524, x2: 0, y2: 540 });
-  townFade.appendChild(svgEl('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0 }));
-  townFade.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': 1 }));
-  var townMask = svgEl('mask', { id: 'townExtMask', maskUnits: 'userSpaceOnUse', x: 0, y: 520, width: SCENE_W, height: 45 });
-  townMask.appendChild(svgEl('rect', { x: 0, y: 520, width: SCENE_W, height: 45, fill: 'url(#townExtFade)' }));
-  defs.append(townFade, townMask);
-  var townExt = svgEl('g', { id: 'townExt', mask: 'url(#townExtMask)' });
-  [SCENE_W / 2, -SCENE_W / 2].forEach(function (dx) {
-    townExt.appendChild(svgEl('use', { href: '#city', transform: 'translate(' + dx + ' ' + BRIDGE_DROP + ')' }));
-  });
-  $('city').after(townExt);
+  // The town reaches down to the shore: the prototype draws it squashed to 70% height (local y 446-539 shown
+  // at 474-539); it is eased to keep its skyline and end BRIDGE_DROP lower, so its own buildings fill the space.
+  var CITY_TOP = 474, CITY_BOTTOM = 539 + BRIDGE_DROP, cityScale = (CITY_BOTTOM - CITY_TOP) / (539 - 446);
+  $('city').setAttribute('transform', 'translate(0 ' + (CITY_TOP - 446 * cityScale).toFixed(2) + ') scale(1 ' + cityScale.toFixed(4) + ')');
   skyRect.after(skyExt);
   $('stars').after(starsExt);
   riverRect.after(waterExt);
