@@ -79,6 +79,15 @@ describe('live departures', () => {
     expect(repo.error).toContain('Unexpected data');
   });
 
+  it('asks for 24 hours unless the 4-hour window fills the main card and a full board', async () => {
+    const short = fakeFetch(json(enturAnswer(5)), json(enturAnswer(12)));
+    await departureRepo(short.fn).refresh();
+    expect(short.calls).toHaveLength(2); // 5 = main card + 4 rows: one short
+    const full = fakeFetch(json(enturAnswer(6)));
+    await departureRepo(full.fn).refresh();
+    expect(full.calls).toHaveLength(1);
+  });
+
   it('asks for 24 hours when the 4-hour window is thin, and keeps the near result if that fails', async () => {
     const wide = fakeFetch(json(enturAnswer(2)), json(enturAnswer(7)));
     const repo = departureRepo(wide.fn);
@@ -105,7 +114,7 @@ describe('live departures', () => {
     const repo = departureRepo(slow.fn);
     const first = repo.refresh();
     expect(await repo.refresh()).toEqual({ kind: 'skipped' });
-    answer(new Response(JSON.stringify(enturAnswer(5))));
+    answer(new Response(JSON.stringify(enturAnswer(8))));
     expect(await first).toEqual({ kind: 'ok' });
     expect(slow.calls).toHaveLength(1);
   });

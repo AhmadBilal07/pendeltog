@@ -1,4 +1,5 @@
 import { effective, type DepartureFeed } from '../core/departure.ts';
+import { BOARD_ROWS } from '../core/planner.ts';
 import { routeKey, sameStationName, type Route, type Station } from '../core/route.ts';
 import { solarDay, type SolarDay } from '../core/solar.ts';
 import { HOUR, MINUTE, Oslo, SECOND, type Clock, type Instant, type LocalDate } from '../core/time.ts';
@@ -29,8 +30,11 @@ export class DepartureRepository {
   static readonly FAR_WINDOW = 24 * HOUR;
   static readonly NEAR_COUNT = 40;
   static readonly FAR_COUNT = 80;
-  /** Fewer running departures than this in the near window triggers a second, 24-hour request. */
-  static readonly MIN_UPCOMING = 4;
+  /**
+   * Fewer running departures than this in the near window triggers a second, 24-hour request: enough for the
+   * main card plus a full board, so late in the evening the board still shows tomorrow's first trains.
+   */
+  static readonly MIN_UPCOMING = BOARD_ROWS + 1;
 
   feed: DepartureFeed | null = null;
   /** Short message for the latest failed refresh; null after a success. */
