@@ -378,6 +378,24 @@
     if (key === alignedKey) return;
     alignedKey = key;
     clock.style.marginLeft = (inkStart(date, d) - inkStart(clock, c)).toFixed(2) + 'px';
+    placeBoard();
+  }
+  /*
+   * The departure board starts level with the top of the big clock's digits, so it stays clear of the settings
+   * button in the top-right corner (src/ui/app.css .pt-gear: 14 px from the top, 52 px tall). On short screens,
+   * where the digits sit higher than that, it starts just below the button instead.
+   */
+  var GEAR_CLEAR_PX = 14 + 52 + 8;
+  function placeBoard() {
+    var clock = $('clock'), board = $('board'), parent = board.offsetParent;
+    if (!measureCtx || !parent) return;
+    var cs = getComputedStyle(clock);
+    measureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var m = measureCtx.measureText('0123456789');
+    var lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize);
+    var baseline = clock.offsetTop + (lineHeight - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+    var top = clock.offsetParent.offsetTop + baseline - m.actualBoundingBoxAscent;
+    board.style.top = Math.max(GEAR_CLEAR_PX, Math.round(top)) + 'px';
   }
   /*
    * The board gets more departures than it can show (BOARD_ROWS); show the ones that fit in the table, so a tall
@@ -393,7 +411,7 @@
       list[i].hidden = full;
     }
   }
-  new ResizeObserver(function () { fitScene(); alignedKey = ''; alignClock(); fitBoardRows(); }).observe(frameEl);
+  new ResizeObserver(function () { fitScene(); alignedKey = ''; alignClock(); placeBoard(); fitBoardRows(); }).observe(frameEl);
   fitScene();
 
   /* Boot in display mode with no fixture text visible until native state arrives. */
