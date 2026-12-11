@@ -238,11 +238,7 @@
     stage.style.setProperty('--bridge', c);
     stage.style.setProperty('--bridge-shade', blend(c, '#141c23', 0.28));
     stage.style.setProperty('--bridge-edge', blend(c, '#0d1419', 0.55));
-    // Steel: dark, with a top that shines by day (warmer at sunrise and sunset) and only faintly at night.
     stage.style.setProperty('--rail', blend('#1c252c', '#3b454c', f));
-    var shine = blend('#4a565f', '#b4bec5', f); // a quiet sheen, not a bright line
-    if (warm > 0) shine = blend(shine, '#d9b48c', 0.4 * warm * f);
-    stage.style.setProperty('--rail-shine', shine);
   }
   // Shows the native weather text, or nothing before the first state (never the prototype's fixtures).
   function writeWeatherText() {
@@ -511,29 +507,12 @@
   var bridgeG = $('bridge');
   var pillars = bridgeG.querySelector('g[fill="var(--bridge)"]'); if (pillars) pillars.setAttribute('fill', 'var(--bridge-shade, var(--bridge))');
   var edgeLine = bridgeG.querySelector('path[stroke="#18252e"]');
-  /*
-   * A railway track instead of one thick dark line, kept quiet so it does not draw the eye: sleepers on the deck, a slimmer rail on them whose top catches
-   * the light (--rail-shine, from paintBridge), and a deck with faint joints and a shaded underside.
-   */
+  /* A simple railway track instead of one thick dark line: a slim rail on faint sleepers. */
   if (edgeLine) {
     var track = svgEl('g', { id: 'track' });
-    // Sleepers: short blocks between the rail and the deck top (y 547.4-550).
-    track.appendChild(svgEl('path', { d: 'M0 548.7H1610', stroke: 'var(--bridge-edge, #18252e)', 'stroke-width': 2.6, 'stroke-dasharray': '3.2 4.2', opacity: 0.55 }));
-    // The rail: its web, then its head.
-    track.appendChild(svgEl('path', { d: 'M0 547H1610', stroke: 'var(--bridge-edge, #18252e)', 'stroke-width': 1.4 }));
-    track.appendChild(svgEl('path', { d: 'M0 545.9H1610', stroke: 'var(--rail, #26323b)', 'stroke-width': 1.5 }));
-    track.appendChild(svgEl('path', { d: 'M0 545.4H1610', stroke: 'var(--rail-shine, #9aa6ae)', 'stroke-width': 0.5, opacity: 0.6 }));
+    track.appendChild(svgEl('path', { d: 'M0 548.7H1610', stroke: 'var(--bridge-edge, #18252e)', 'stroke-width': 2.6, 'stroke-dasharray': '3.2 4.2', opacity: 0.5 }));
+    track.appendChild(svgEl('path', { d: 'M0 546.4H1610', stroke: 'var(--rail, #26323b)', 'stroke-width': 2.2 }));
     edgeLine.replaceWith(track);
-    // Deck: girder joints every 60 units and a shadow along its underside.
-    var deckTop = bridgeG.querySelector('path[d="M0 550H1610V559H0Z"]');
-    if (deckTop) {
-      var joints = '';
-      for (var jx = 30; jx < SCENE_W; jx += 60) joints += 'M' + jx + ' 551.5V558.5';
-      var deckDetail = svgEl('g', { id: 'deckDetail' });
-      deckDetail.appendChild(svgEl('path', { d: joints, stroke: 'var(--bridge-edge, #18252e)', 'stroke-width': 0.6, opacity: 0.2 }));
-      deckDetail.appendChild(svgEl('path', { d: 'M0 558.2H1610', stroke: 'var(--bridge-edge, #18252e)', 'stroke-width': 1.4, opacity: 0.4 }));
-      deckTop.after(deckDetail);
-    }
   }
   // The prototype sets #reflection's transform on every repaint (to follow the sun), so it is lowered by a wrapper.
   var reflection = $('reflection'), reflectionDrop = svgEl('g', { transform: 'translate(0 ' + BRIDGE_DROP + ')' });
