@@ -87,8 +87,3 @@ body.display #board .rows:focus-visible{outline:2px solid #eec381;outline-offset
    stays solid and the rows pass underneath unseen. */
 body.display #board .tablehead{position:sticky;top:0;z-index:1;background:rgb(10,16,28);box-shadow:0 -4px 0 rgb(10,16,28);opacity:1;color:rgba(233,237,242,.6)}
 
-/* Flapping birds (see bridge.js): the wings swing from raised through the body line to lowered and back. */
-#birds .wings{vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:50% 85%;animation:wingbeat .6s ease-in-out infinite}
-@keyframes wingbeat{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.45) translateY(2px)}}
-.pause #birds .wings{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){#birds .wings{animation:none}}

@@ -193,19 +193,37 @@
     moonEl.style.opacity = String(shown * up);
   }
   /*
-   * Flapping birds: the prototype draws its three birds as one path gliding across the sky. Each becomes its own
-   * path whose wings beat (a vertical squash through the body line), at slightly different rates so they do not
-   * flap in step. Paused with the rest of the scene's motion (.pause, reduced motion).
+   * Flapping birds: the prototype draws its three birds as one fixed path gliding across the sky. Each becomes
+   * its own bird whose wing shape is animated (SMIL path morph): the wings bend at the body and the tips travel
+   * furthest, the body bobs a little against each downstroke, and a few beats alternate with a long glide, like
+   * gulls. Every bird keeps its own rhythm. Left still when reduced motion is asked for.
    */
+  function birdPose(tipY, midY, bob) {
+    // Body at 0,0 (plus bob); wingspan 28. tipY/midY: where the tips and the wing's mid-curve control sit.
+    var y = function (v) { return (v + bob).toFixed(1); };
+    return 'M-14 ' + y(tipY) + 'Q-7 ' + y(midY) + ' 0 ' + y(0) + 'Q7 ' + y(midY) + ' 14 ' + y(tipY);
+  }
+  var BIRD_GLIDE = birdPose(-1.5, -6, 0), BIRD_UP = birdPose(-8, -9, 0.6), BIRD_DOWN = birdPose(6, -1, -1.2);
   function initBirds() {
     var flock = document.querySelector('#birds .birds path');
     if (!flock) return;
-    var parts = flock.getAttribute('d').split('M').filter(Boolean);
-    var beats = [[0.62, 0], [0.55, -0.21], [0.7, -0.4]];
-    parts.forEach(function (d, i) {
-      var b = beats[i % beats.length];
-      var g = svgEl('g', { class: 'bird' });
-      g.appendChild(svgEl('path', { d: 'M' + d, class: 'wings', style: 'animation-duration:' + b[0] + 's;animation-delay:' + b[1] + 's' }));
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // [body x, body y, size, seconds per cycle, start offset]
+    var birds = [[174, 315, 1, 3.4, 0], [209, 302, 0.72, 2.9, -1.1], [241, 320, 0.72, 3.8, -2.3]];
+    birds.forEach(function (b) {
+      var g = svgEl('g', { transform: 'translate(' + b[0] + ' ' + b[1] + ') scale(' + b[2] + ')' });
+      var path = svgEl('path', { d: BIRD_GLIDE, 'vector-effect': 'non-scaling-stroke' });
+      if (!still) {
+        // Three beats in the first ~40% of the cycle, then a glide.
+        var poses = [BIRD_GLIDE, BIRD_UP, BIRD_DOWN, BIRD_UP, BIRD_DOWN, BIRD_UP, BIRD_DOWN, BIRD_GLIDE, BIRD_GLIDE];
+        var times = [0, 0.05, 0.11, 0.17, 0.23, 0.29, 0.35, 0.42, 1];
+        var ease = poses.slice(1).map(function () { return '0.45 0 0.55 1'; }).join(';');
+        path.appendChild(svgEl('animate', {
+          attributeName: 'd', dur: b[3] + 's', begin: b[4] + 's', repeatCount: 'indefinite',
+          values: poses.join(';'), keyTimes: times.join(';'), calcMode: 'spline', keySplines: ease,
+        }));
+      }
+      g.appendChild(path);
       flock.before(g);
     });
     flock.remove();
