@@ -84,14 +84,14 @@ describe('live departures', () => {
 
   it('adds the rest of the day only when asked (the board opens), at most every 15 minutes', async () => {
     now = oslo(2026, 12, 8, 9, 12);
-    const { fn, calls } = fakeFetch(json(enturAnswer(3)), json(enturAnswer(20)), json(enturAnswer(3)));
+    const { fn, calls } = fakeFetch(json(enturAnswer(4)), json(enturAnswer(20)), json(enturAnswer(4)));
     const repo = departureRepo(fn);
     await repo.refresh();
     expect(calls.map((c) => c.body!.variables!.range)).toEqual([4 * 3600]); // the regular refresh: live trains only
-    expect(repo.feed!.departures).toHaveLength(3);
+    expect(repo.feed!.departures).toHaveLength(4);
     expect(await repo.loadDay()).toEqual({ kind: 'ok' });
     expect(calls[1]!.body!.variables!.range).toBe(24 * 3600);
-    // The 3 live trains, then the day list's trains after them, never the same train twice.
+    // The 4 live trains, then the day list's trains after them, never the same train twice.
     const ids = repo.feed!.departures.map((d) => d.id);
     expect(ids).toHaveLength(20);
     expect(new Set(ids).size).toBe(20);
@@ -99,14 +99,28 @@ describe('live departures', () => {
     expect(await repo.loadDay()).toEqual({ kind: 'skipped' }); // opened again soon: no new request
     await repo.refresh();
     expect(calls).toHaveLength(3);
-    expect(repo.feed!.departures.length).toBeGreaterThan(3); // the day list is kept with fresh live trains
+    expect(repo.feed!.departures.length).toBeGreaterThan(4); // the day list is kept with fresh live trains
+  });
+
+  it('looks 12 hours ahead when the 4-hour window is too thin for the card and its After that list', async () => {
+    const thin = fakeFetch(json(enturAnswer(DepartureRepository.MIN_UPCOMING - 1)), json(enturAnswer(9)));
+    const repo = departureRepo(thin.fn);
+    await repo.refresh();
+    expect(thin.calls.map((c) => c.body!.variables!.range)).toEqual([4 * 3600, 12 * 3600]);
+    expect(repo.feed!.departures).toHaveLength(9);
+    const enough = fakeFetch(json(enturAnswer(DepartureRepository.MIN_UPCOMING)));
+    await departureRepo(enough.fn).refresh();
+    expect(enough.calls).toHaveLength(1);
+    const failing = departureRepo(fakeFetch(json(enturAnswer(2)), status(500)).fn);
+    expect((await failing.refresh()).kind).toBe('ok'); // the near trains are kept
+    expect(failing.feed!.departures).toHaveLength(2);
   });
 
   it('keeps the live trains when the day request fails', async () => {
-    const repo = departureRepo(fakeFetch(json(enturAnswer(3)), status(500)).fn);
+    const repo = departureRepo(fakeFetch(json(enturAnswer(4)), status(500)).fn);
     await repo.refresh();
     expect((await repo.loadDay()).kind).toBe('failed');
-    expect(repo.feed!.departures).toHaveLength(3);
+    expect(repo.feed!.departures).toHaveLength(4);
   });
 
   it('a failure keeps the last good departures and says why', async () => {

@@ -1,4 +1,5 @@
-import type { Departure, DepartureFeed } from '../core/departure.ts';
+import { effective, type Departure, type DepartureFeed } from '../core/departure.ts';
+import { FOLLOWING_COUNT } from '../core/planner.ts';
 import { routeKey, sameStationName, type Route, type Station } from '../core/route.ts';
 import { solarDay, type SolarDay } from '../core/solar.ts';
 import { HOUR, MINUTE, Oslo, SECOND, type Clock, type Instant, type LocalDate } from '../core/time.ts';
@@ -37,6 +38,13 @@ export function withRestOfDay(near: readonly Departure[], day: readonly Departur
 export class DepartureRepository {
   static readonly NEAR_WINDOW = 4 * HOUR;
   static readonly NEAR_COUNT = 40;
+  /**
+   * Late at night the 4-hour window can hold too few trains for the main card and its "After that" list; then
+   * the refresh looks further ahead (12 hours) so the morning's first trains show.
+   */
+  static readonly FAR_WINDOW = 12 * HOUR;
+  static readonly FAR_COUNT = 60;
+  static readonly MIN_UPCOMING = 1 + FOLLOWING_COUNT;
   /**
    * The rest of the day for the departure board: a 24-hour request (about 400 calls from a busy station, some
    * 450 KB). Asked for only when the board is opened (loadDay), and at most every DAY_INTERVAL; the regular
@@ -104,9 +112,16 @@ export class DepartureRepository {
     const destination = new Set([this.route.to.id]);
     try {
       const start = now - 60 * SECOND;
-      const result = await this.entur.departures(this.route.from.id, destination, start, DepartureRepository.NEAR_WINDOW, DepartureRepository.NEAR_COUNT, now);
+      let result = await this.entur.departures(this.route.from.id, destination, start, DepartureRepository.NEAR_WINDOW, DepartureRepository.NEAR_COUNT, now);
       if (result.stopPlaceName === null || !sameStationName(result.stopPlaceName, this.route.from.name)) {
         throw new EnturFormatError(`${this.route.from.id} is "${result.stopPlaceName}", expected ${this.route.from.name}`);
+      }
+      if (result.departures.filter((d) => effective(d) >= now && !d.cancelled).length < DepartureRepository.MIN_UPCOMING) {
+        try {
+          result = await this.entur.departures(this.route.from.id, destination, start, DepartureRepository.FAR_WINDOW, DepartureRepository.FAR_COUNT, now);
+        } catch (e) {
+          console.warn('Wider departure window failed; keeping the near window', e);
+        }
       }
       this.near = result.departures;
       this.publish(start);
