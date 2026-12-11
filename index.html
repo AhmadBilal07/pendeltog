@@ -315,35 +315,58 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
    * plus a terminator ellipse, on the right while waxing and on the left while waning. The prototype still
    * decides when the moon may show (night, clear enough); this only hides it more when it is down.
    */
-  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonLitShape = null;
+  var MOON_R = 27, moonEl = $('moon'), moonGlow = moonEl.querySelector('circle'), moonLitShape = null, moonBloomShape = null;
   // Built on first use: the SVG helpers (svgEl, SVGNS) are defined further down this file.
   function initMoon() {
     // A softer, more natural moon than the prototype's flat crescent: a shaded disk with faint seas (maria),
     // lit through a blurred phase shape so the terminator is soft, and a faint earthshine on the dark part.
     var moonDefs = document.querySelector('.landscape defs');
-    var moonShade = svgEl('radialGradient', { id: 'moonShade', cx: '0.42', cy: '0.4', r: '0.62' });
-    moonShade.appendChild(svgEl('stop', { offset: 0, 'stop-color': '#f7f4ea' }));
-    moonShade.appendChild(svgEl('stop', { offset: 0.75, 'stop-color': '#e6e4dc' }));
-    moonShade.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#c9cbcc' }));
+    // Nearly flat shading: the full moon looks like a disk, not a ball.
+    var moonShade = svgEl('radialGradient', { id: 'moonShade', cx: '0.5', cy: '0.5', r: '0.5' });
+    moonShade.appendChild(svgEl('stop', { offset: 0, 'stop-color': '#fffdf5' }));
+    moonShade.appendChild(svgEl('stop', { offset: 0.85, 'stop-color': '#fbf8ee' }));
+    moonShade.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#ece8dc' }));
     var moonSoft = svgEl('filter', { id: 'moonSoft', x: '-30%', y: '-30%', width: '160%', height: '160%' });
-    moonSoft.appendChild(svgEl('feGaussianBlur', { stdDeviation: 1.6 }));
+    moonSoft.appendChild(svgEl('feGaussianBlur', { stdDeviation: 0.6 })); // just softens the terminator
+    // The seas get ragged, natural edges: their shapes are pushed about by fractal noise, then softened.
+    var moonMaria = svgEl('filter', { id: 'moonMaria', x: '-20%', y: '-20%', width: '140%', height: '140%' });
+    moonMaria.appendChild(svgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: 0.18, numOctaves: 2, seed: 7, result: 'n' }));
+    moonMaria.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 3, xChannelSelector: 'R', yChannelSelector: 'G', result: 'd' }));
+    moonMaria.appendChild(svgEl('feGaussianBlur', { in: 'd', stdDeviation: 1.8 }));
+    var moonDisk = svgEl('clipPath', { id: 'moonDisk' });
+    moonDisk.appendChild(svgEl('circle', { r: MOON_R }));
     var moonLitMask = svgEl('mask', { id: 'moonLit', maskUnits: 'userSpaceOnUse', x: -40, y: -40, width: 80, height: 80 });
-    moonLitShape = svgEl('path', { fill: '#fff', filter: 'url(#moonSoft)' });
+    moonLitShape = svgEl('path', { id: 'moonLitPath', fill: '#fff', filter: 'url(#moonSoft)' });
     moonLitMask.appendChild(moonLitShape);
-    moonDefs.append(moonShade, moonSoft, moonLitMask);
+    var moonBloom = svgEl('filter', { id: 'moonBloom', x: '-80%', y: '-80%', width: '260%', height: '260%' });
+    moonBloom.appendChild(svgEl('feGaussianBlur', { stdDeviation: 5 }));
+    moonDefs.append(moonShade, moonSoft, moonMaria, moonDisk, moonLitMask, moonBloom);
+    // The seas, roughly where the real ones are on the near side (in units of a 27-radius disk):
+    // Procellarum, Imbrium, Serenitatis, Tranquillitatis, Crisium, Fecunditatis, Nubium, Humorum, Nectaris.
+    var SEAS = [
+      'M-24 -6C-22 -14 -16 -15 -13 -9C-11 -3 -14 4 -12 9C-14 14 -19 13 -22 8C-25 3 -25 -1 -24 -6Z',
+      'M-16 -14C-13 -20 -5 -21 -1 -17C1 -13 -2 -8 -7 -7C-11 -6 -15 -9 -16 -14Z',
+      'M2 -15C5 -17 9 -16 10 -13C11 -10 8 -8 5 -8C2 -9 1 -12 2 -15Z',
+      'M4 -6C7 -9 13 -8 14 -4C15 0 12 3 8 3C4 2 2 -2 4 -6Z',
+      'M17 -10C19 -12 22 -11 22 -8C22 -5 19 -5 17 -6C16 -7 16 -9 17 -10Z',
+      'M14 2C16 0 19 1 19 4C19 8 16 9 14 7C13 6 13 4 14 2Z',
+      'M-9 7C-6 5 -1 6 0 9C1 13 -3 15 -7 14C-10 13 -11 10 -9 7Z',
+      'M-17 10C-15 8 -12 9 -12 12C-12 15 -15 16 -17 14C-18 13 -18 11 -17 10Z',
+      'M6 8C8 7 10 8 10 10C10 12 8 13 6 12C5 11 5 9 6 8Z',
+    ];
     function moonFace() {
-      var g = svgEl('g');
+      var g = svgEl('g', { 'clip-path': 'url(#moonDisk)' });
       g.appendChild(svgEl('circle', { r: MOON_R, fill: 'url(#moonShade)' }));
-      var maria = svgEl('g', { fill: '#8f97a0', filter: 'url(#moonSoft)' });
-      [[-7, -9, 8, 6, 0.32], [5, -11, 6, 4.5, 0.26], [9, -1, 5, 6, 0.24], [-3, 2, 7, 5, 0.22], [-11, 7, 4, 3.5, 0.2], [4, 12, 4, 3, 0.18], [14, 9, 3, 2.5, 0.16]]
-        .forEach(function (e) { maria.appendChild(svgEl('ellipse', { cx: e[0], cy: e[1], rx: e[2], ry: e[3], opacity: e[4] })); });
+      var maria = svgEl('g', { fill: '#b8b9b4', filter: 'url(#moonMaria)', opacity: 0.22 });
+      SEAS.forEach(function (d) { maria.appendChild(svgEl('path', { d: d })); });
       g.appendChild(maria);
       return g;
     }
     var moonBody = svgEl('g', { id: 'moonBody' });
-    var earthshine = moonFace(); earthshine.setAttribute('opacity', 0.1);
+    var earthshine = svgEl('circle', { r: MOON_R - 0.5, fill: '#c9d4e6', opacity: 0.06 });
+    moonBloomShape = svgEl('use', { href: '#moonLitPath', fill: '#fff6e0', filter: 'url(#moonBloom)', opacity: 0.55 });
     var litFace = moonFace(); litFace.setAttribute('mask', 'url(#moonLit)');
-    moonBody.append(earthshine, litFace);
+    moonBody.append(moonBloomShape, earthshine, litFace);
     var oldDisk = moonEl.querySelector('path'); if (oldDisk) oldDisk.remove();
     moonEl.appendChild(moonBody);
   }
