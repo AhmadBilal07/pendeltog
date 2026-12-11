@@ -20,7 +20,10 @@ export interface WeatherView { kind: string; temp: string; condition: string; de
 
 export interface CardView {
   label: string;
-  minutes: string;
+  /** Departure time, as expected (delays included): "11:47", or "—" when there is none. */
+  time: string;
+  /** "AM" or "PM"; empty with "—". */
+  period: string;
   info: string;
   /** Present only when the train is delayed. */
   delay?: string;

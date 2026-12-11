@@ -1,4 +1,4 @@
-import { delayMinutes, type DepartureFeed } from '../core/departure.ts';
+import { delayMinutes, effective, type DepartureFeed } from '../core/departure.ts';
 import type { Plan } from '../core/planner.ts';
 import { Oslo } from '../core/time.ts';
 import { feedTags, leaveText, lineName, minutesText, trackText } from './format.ts';
@@ -24,6 +24,7 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
   if (p.airportExpress) tags.push({ text: 'Flytoget · check ticket', kind: '' });
 
   const minutes = plan.departureMinutes ?? 0;
+  const [time, period] = Oslo.clockParts(effective(p));
   const track = trackText(p);
   let a11y = `${label}: ${lineName(p)} at ${Oslo.time12(p.scheduled)}, departs in ${minutesText(minutes)}`;
   if (delay !== null) a11y += `, delayed ${minutesText(delayMinutes(p))}`;
@@ -31,8 +32,9 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
 
   return {
     label,
-    minutes: String(minutes),
-    info: `${Oslo.time12(p.scheduled)} · ${lineName(p)}`,
+    time,
+    period,
+    info: lineName(p),
     ...(delay !== null ? { delay } : {}),
     track,
     leave: leave.text,
@@ -45,7 +47,8 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
 function waitingForData(offline: boolean, routeLabel: string): CardView {
   return {
     label: `Next to ${routeLabel}`,
-    minutes: '—',
+    time: '—',
+    period: '',
     info: offline ? 'Departures unavailable' : 'Loading departures…',
     track: 'Track —',
     leave: offline ? 'Offline' : '',
@@ -58,7 +61,8 @@ function waitingForData(offline: boolean, routeLabel: string): CardView {
 function noTrains(feed: DepartureFeed, stale: boolean, routeLabel: string): CardView {
   return {
     label: `Next to ${routeLabel}`,
-    minutes: '—',
+    time: '—',
+    period: '',
     info: 'No upcoming trains',
     track: 'Track —',
     leave: '—',

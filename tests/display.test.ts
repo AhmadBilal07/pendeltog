@@ -40,8 +40,9 @@ describe('display state', () => {
     expect(s.clock).toEqual({ time: '9:12', period: 'AM' });
     expect(s.date).toBe('Tuesday 8 December');
     expect(s.card.label).toBe('Next to Oslo S');
-    expect(s.card.minutes).toBe('14');
-    expect(s.card.info).toBe('9:22 AM · R11');
+    expect(s.card.time).toBe('9:26'); // the expected departure, delay included
+    expect(s.card.period).toBe('AM');
+    expect(s.card.info).toBe('R11');
     expect(s.card.delay).toBe('Delayed 4min');
     expect(s.card.track).toBe('Track 3');
     expect(s.card.leave).toBe('Leave in 5 min');
@@ -132,7 +133,7 @@ describe('display state', () => {
 
   it('no feed shows "unavailable", never fixtures', () => {
     const s = state(null, { error: 'timeout' });
-    expect(s.card.minutes).toBe('—');
+    expect(s.card.time).toBe('—');
     expect(s.card.info).toBe('Departures unavailable');
     expect(s.following).toEqual([]);
     expect(s.board.rows).toEqual([]);
@@ -156,7 +157,7 @@ describe('display state', () => {
     expect(miss.card.leaveUrgent).toBe(true);
     const none = state([]);
     expect(none.card.info).toBe('No upcoming trains');
-    expect(none.card.minutes).toBe('—');
+    expect(none.card.time).toBe('—');
   });
 
   it('a bus uses the bus art and no track', () => {
@@ -226,7 +227,7 @@ describe('display state contract with the scene', () => {
     expect(s.light.anchors.map(([p]) => p)).toEqual(['dawn', 'sunrise', 'day', 'sunset', 'dusk', 'night']);
     expect(Object.keys(s.clock).sort()).toEqual(['period', 'time']);
     expect(Object.keys(s.weather).sort()).toEqual(['condition', 'detail', 'kind', 'temp']);
-    expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'minutes', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
+    expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'time', 'period', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
     expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails',
       'featureLeave', 'featureLeaveUrgent', 'featureBy', 'progress', 'footer', 'rowsEmpty', 'notices', 'rows']));
     expect(new Set(Object.keys(s.env))).toEqual(new Set(['dim', 'motion', 'fps', 'density', 'trainLength', 'vehicle', 'scene', 'delayFlag', 'direction', 'shift']));

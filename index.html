@@ -364,8 +364,9 @@ for(let id of ['phase','weather','timing','status','length','dim','pause'])$(id)
     var c = S.card;
     setText('nextLabel', c.label);
     var min = $('minutes');
-    if (c.minutes === '—') min.replaceChildren(document.createTextNode('—'));
-    else min.replaceChildren(document.createTextNode(c.minutes + ' '), el('span', 'minunit', 'min'));
+    // The card shows the departure time (the prototype's #minutes element and its small unit span).
+    if (c.time === '—') min.replaceChildren(document.createTextNode('—'));
+    else min.replaceChildren(document.createTextNode(c.time + ' '), el('span', 'minunit', c.period));
     var info = $('traininfo'); info.replaceChildren(document.createTextNode(c.info));
     if (c.delay) { info.append(' ', el('span', 'delay-separator', '·'), ' ', el('span', 'delay-inline', c.delay)); }
     var meta = $('metadata'); meta.replaceChildren();
