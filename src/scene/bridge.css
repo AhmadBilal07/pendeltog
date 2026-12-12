@@ -266,3 +266,15 @@ body.display #following .f-line{border:1px solid #ffffff38;padding:.06em .42em;b
   body.display .detail .d-part{display:block}
   body.display .detail .d-sep{display:none}
 }
+/*
+ * Upright, the card's title ("Next catchable to Oslo S") runs across the whole card, above both halves; the time,
+ * line and tags below it on the left, the track and "Leave in" on the right with the divider under the title.
+ */
+@media (orientation:portrait){
+  body.display .next{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:calc(4 * var(--u));row-gap:0;align-items:start}
+  body.display .next-main{display:contents}
+  body.display #nextLabel{grid-column:1/-1;grid-row:1;margin-bottom:calc(.6 * var(--u))}
+  body.display .next .mainline{grid-column:1;grid-row:2}
+  body.display .next .metadata{grid-column:1;grid-row:3}
+  body.display .next .leave{grid-column:2;grid-row:2/4;align-self:center}
+}
