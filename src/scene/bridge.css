@@ -56,12 +56,12 @@ body.display .following{justify-content:flex-start}
 /* Notices: one line per notice */
 .notice .notice-line+.notice-line{margin-top:.2cqw}
 /* Developer preview panel (debug builds / settings only) */
-.devpanel{position:fixed;left:0;right:0;bottom:0;max-height:52vh;overflow:auto;z-index:100;background:rgba(16,21,29,.97);border-top:1px solid #394656;padding:10px 14px 16px;color:#e9edf2;font:13px/1.45 system-ui,sans-serif}
+.devpanel{position:fixed;left:0;right:0;bottom:0;max-height:52vh;overflow:auto;z-index:100;background:rgba(16,21,29,.97);border-top:1px solid #394656;padding:10px 14px 16px;color:#e9edf2;font:13px/1.45 'Open Sans Variable','Open Sans',system-ui,sans-serif}
 .devpanel[hidden]{display:none!important}
 .devpanel .top{margin-bottom:8px}
 .devpanel .controls{margin-top:8px}
 .devpanel .devclose{position:sticky;top:0;float:right;z-index:2}
-.preview-badge{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:101;font:600 11px/1 system-ui,sans-serif;letter-spacing:.14em;color:#ffcf82;background:rgba(10,16,28,.8);border:1px solid #ffcf8260;padding:6px 10px;border-radius:99px;display:none}
+.preview-badge{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:101;font:600 11px/1 'Open Sans Variable','Open Sans',system-ui,sans-serif;letter-spacing:.14em;color:#ffcf82;background:rgba(10,16,28,.8);border:1px solid #ffcf8260;padding:6px 10px;border-radius:99px;display:none}
 body.preview .preview-badge{display:block}
 /* The clock's first character keeps its natural width so it can line up with the date (see alignClock in bridge.js). */
 body.display .clock-lead{font-variant-numeric:proportional-nums}
@@ -146,3 +146,8 @@ body.display .scene-cancelled .train-layer{animation:none;transform:translateX(c
 body.display .train-rtl.scene-cancelled .train-layer{transform:translateX(calc(430 / 1610 * 100%))}
 body.display .stage[data-night=true] .train-layer,body.display .stage[data-night=true] .fog-layer{filter:brightness(.35)}
 body.display .stage[data-reduced=true] .train-layer{animation-play-state:paused}
+/* Open Sans for all text (its @font-face is in src/ui/app.css); form controls take it too. */
+body{font-family:'Open Sans Variable','Open Sans',system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit}
+/* The next train's time in its box: medium (Open Sans at 650 read too heavy there). */
+body.display #nextCard .minutes{font-weight:500}

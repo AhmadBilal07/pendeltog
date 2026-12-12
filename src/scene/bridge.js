@@ -289,8 +289,11 @@
     try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
     if (w > FLAG_TEXT_MAX) { t.setAttribute('textLength', String(FLAG_TEXT_MAX)); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   }
-  // Fonts can arrive after the first label is set: measure again once they are in.
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitFlagText(); if (typeof paintFlag === 'function') paintFlag(performance.now()); });
+  // Fonts can arrive after the first label is set: measure again once they are in (ready can come before a
+  // font has even started to load, so also on every font that finishes loading).
+  function fontsArrived() { alignedKey = ''; if (typeof alignClock === 'function') alignClock(); fitFlagText(); if (typeof paintFlag === 'function') paintFlag(performance.now()); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fontsArrived);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fontsArrived);
   // Called from the frame loop; only while the conductor is out, and at most 20 times a second (smooth enough for
   // a slow ripple, and lighter for phones).
   function tickFlag(t) {

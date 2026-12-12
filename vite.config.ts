@@ -107,7 +107,7 @@ export default defineConfig({
       workbox: {
         // The scene page embeds its artwork and cloud textures (about 3 MB); allow it into the offline cache.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,woff2}'],
         // Provider data (Entur, MET) is never cached by the service worker: the app keeps its own
         // timestamped snapshots so stale data is always labelled as such.
         navigateFallback: 'index.html',

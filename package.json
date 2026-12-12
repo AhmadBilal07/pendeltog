@@ -18,6 +18,7 @@
     "check:scene": "node tools/build-scene.mjs --check"
   },
   "dependencies": {
+    "@fontsource-variable/open-sans": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
