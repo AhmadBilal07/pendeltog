@@ -231,3 +231,22 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
  * no blur it looks the same. will-change keeps its slide-in on its own layer.
  */
 body.display .board{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,16,28,.96);will-change:transform}
+/*
+ * The scene fills the whole screen (viewport-fit=cover, tools/build-scene.mjs), behind the iPhone's camera cutout,
+ * rounded corners and status bar; the text and boxes keep clear of them: their distance from each edge is the
+ * design's plus the space iOS reports there (0 on other screens).
+ */
+:root{--safe-t:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px)}
+@media (orientation:landscape){
+  body.display .clockbox{left:calc(4% + var(--safe-l))}
+  body.display .weatherbox{right:calc(4% + var(--safe-r))}
+  body.display .stage.board-open .weatherbox{left:calc(4% + var(--safe-l))}
+  body.display .bottom{left:calc(4% + var(--safe-l));right:calc(4% + var(--safe-r))}
+  body.display .stage.board-open .bottom{right:48.5%}
+  body.display .board{right:calc(2.5% + var(--safe-r))}
+}
+@media (orientation:portrait){
+  body.display .clockbox{top:calc(4.5% + var(--safe-t))}
+  body.display .weatherbox{top:calc(5% + var(--safe-t))}
+  body.display .board{top:calc(4% + var(--safe-t));bottom:calc(4% + var(--safe-b))}
+}

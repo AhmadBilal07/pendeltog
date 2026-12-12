@@ -67,6 +67,11 @@ export function build(src, css, js, loader = '') {
   // Safari decodes part of it and drew a band of streaky noise across the sky on iPhone. Left out: Chrome looks
   // the same, and the page is about 490 KB smaller. An empty group keeps its id, as the prototype's script sets
   // its opacity.
+  // The scene fills the whole screen, behind the iPhone's camera cutout and rounded corners too (installed and
+  // held sideways it otherwise had empty bars at both sides); the text and boxes keep clear of them (bridge.css).
+  const viewport = '<meta name="viewport" content="width=device-width,initial-scale=1">';
+  if (!src.includes(viewport)) fail('expected the viewport <meta> in the prototype');
+  src = src.replace(viewport, '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
   const texture = /<image id="terrainTexture"[^>]*\/>/;
   if (!texture.test(src)) fail('expected the terrain texture <image> in the prototype');
   src = src.replace(texture, '<g id="terrainTexture"/>');
