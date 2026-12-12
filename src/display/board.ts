@@ -73,13 +73,13 @@ function notices(i: DisplayInputs, plan: Plan | null, feed: DepartureFeed | null
       const at = `The ${Oslo.time12(skipped.scheduled)} ${lineName(skipped)}`;
       switch (plan.skipReason) {
         case 'EARLIER_CANCELLED':
-          out.push(`${at} is cancelled. The next catchable service is highlighted.`);
+          out.push(`${at} is cancelled. The next catchable train is on the main screen.`);
           break;
         case 'EARLIER_TOO_TIGHT':
           out.push(`${at} leaves too soon for a ${Math.floor(walkFor(planner, skipped) / MINUTE)}-minute walk${skipped.track !== null ? ` to track ${skipped.track}` : ''}.`);
           break;
         case 'RUN_TOO_SOON':
-          out.push(`${at} is under ${clock(RUN_FLOOR)} away${planner.nearHomeTrack !== null ? ` and not on track ${planner.nearHomeTrack}` : ''}. The next catchable service is highlighted.`);
+          out.push(`${at} is under ${clock(RUN_FLOOR)} away${planner.nearHomeTrack !== null ? ` and not on track ${planner.nearHomeTrack}` : ''}. The next catchable train is on the main screen.`);
           break;
         default:
           break;

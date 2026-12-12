@@ -116,3 +116,5 @@ body.display .feature-track{font-size:1.3cqw;font-weight:650;text-align:right;le
 /* The next train's delay on the board, in red like the card's "Delayed". */
 body.display .feature-details .delay-inline{color:var(--red,#ff9b8e);font-weight:600}
 body.display .feature-details .delay-separator{opacity:.65}
+/* The board lists the later trains only: the next catchable one is already on the main screen. */
+body.display #board .feature{display:none}
