@@ -139,13 +139,14 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
 }
 
 /** What keeping the screen on is doing right now, and what to do when the browser cannot. */
+/** A hint only when something needs the user's attention; none when keeping the screen on simply works (or is off). */
 function wakeHint(status: WakeStatus): string {
   const apple = isAppleMobile();
   switch (status) {
     case 'active':
       return apple && !isInstalled()
         ? 'On while Pendeltog is open. For full screen, use Share › Add to Home Screen.'
-        : 'On: the screen stays awake while Pendeltog is open.';
+        : ''; // working as expected: nothing to explain
     case 'waiting':
       return 'Tap the screen once to let the browser keep it awake.';
     case 'unsupported':
@@ -153,7 +154,7 @@ function wakeHint(status: WakeStatus): string {
         ? 'This iPhone cannot keep the screen on from here. Update to iOS 18.4 or later and Add to Home Screen, or set Settings › Display & Brightness › Auto-Lock › Never.'
         : 'This browser cannot keep the screen on. Turn off the screen timeout in the device settings instead.';
     default:
-      return 'The screen sleeps as usual.';
+      return '';
   }
 }
 
