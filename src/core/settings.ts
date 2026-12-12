@@ -44,7 +44,7 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   walkMinutes: 9,
-  trackWalkMinutes: { '6': 7 },
+  trackWalkMinutes: {}, // none built in: every station's tracks differ
   badWeatherWalkMinutes: 12,
   keepScreenOn: true,
   dimEnabled: true,

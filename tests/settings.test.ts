@@ -27,7 +27,7 @@ describe('settings', () => {
   });
 
   it('bad weather can never shorten the walk', () => {
-    const s = appSettings({ walkMinutes: 9, badWeatherWalkMinutes: 5 });
+    const s = appSettings({ walkMinutes: 9, badWeatherWalkMinutes: 5, trackWalkMinutes: { '6': 7 } });
     expect(defaultWalk(s, 'HEAVY_SNOW') / MINUTE).toBe(9);
     // The track-6 override gets the same (zero) extra time, not a negative one.
     expect(plannerFor(s, 'HEAVY_SNOW').trackWalk['6']! / MINUTE).toBe(7);
@@ -54,5 +54,12 @@ describe('settings', () => {
 
   it('sanitized drops out-of-range track walks', () => {
     expect(sanitized(appSettings({ trackWalkMinutes: { '6': 7, '3': 0, '4': 999 } })).trackWalkMinutes).toEqual({ '6': 7 });
+  });
+});
+
+describe('defaults', () => {
+  it('no track walks are built in, so Reset leaves none', async () => {
+    const { DEFAULT_SETTINGS } = await import('../src/core/settings.ts');
+    expect(DEFAULT_SETTINGS.trackWalkMinutes).toEqual({});
   });
 });

@@ -118,7 +118,7 @@ describe('display state', () => {
   });
 
   it('"leave now" is urgent', () => {
-    const s = state([train('a', now + minutes(7), { track: '6' })]);
+    const s = state([train('a', now + minutes(7), { track: '6' })], { settings: appSettings({ trackWalkMinutes: { '6': 7 } }) });
     expect(s.card.leave).toBe('Leave now');
     expect(s.card.leaveUrgent).toBe(true);
   });

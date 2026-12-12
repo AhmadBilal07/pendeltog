@@ -10,7 +10,7 @@ import { oslo, train } from './support.ts';
 /** Ported from TrackWalkTest.kt (the DataStore track-walk codec test is gone: settings are stored as JSON). */
 describe('walk per track', () => {
   const now = oslo(2026, 12, 8, 9, 12);
-  const planner = plannerFor(appSettings(), null); // 9 min default, track 6 = 7 min
+  const planner = plannerFor(appSettings({ trackWalkMinutes: { '6': 7 } }), null); // 9 min default, track 6 = 7 min
 
   it('track 6 is catchable with eight minutes left', () => {
     const p = plan([train('a', now + minutes(8), { track: '6' })], now, planner);
@@ -44,7 +44,7 @@ describe('walk per track', () => {
   });
 
   it('bad weather adds the same extra time to the track override', () => {
-    const s = plannerFor(appSettings(), 'HEAVY_SNOW');
+    const s = plannerFor(appSettings({ trackWalkMinutes: { '6': 7 } }), 'HEAVY_SNOW');
     expect(s.walk / MINUTE).toBe(12);
     expect(s.trackWalk['6']! / MINUTE).toBe(10);
   });
@@ -53,7 +53,7 @@ describe('walk per track', () => {
     const deps = [train('a', now + minutes(10), { track: '6' }), train('b', now + minutes(30), { track: '6' })];
     const st = buildDisplayState({
       now, departures: { departures: deps, fetchedAt: now, demo: false }, departureError: null,
-      weather: demoWeather(now), solar: null, place: { lat: 59.74, lon: 10.2045 }, settings: appSettings(), board: BOARD_CLOSED,
+      weather: demoWeather(now), solar: null, place: { lat: 59.74, lon: 10.2045 }, settings: appSettings({ trackWalkMinutes: { '6': 7 } }), board: BOARD_CLOSED,
       originName: 'Drammen', destinationName: 'Oslo S', travelDirection: 'ltr', systemReducedMotion: false,
     });
     expect(st.card.leave).toBe('Leave in 3 min');

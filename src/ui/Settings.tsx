@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { DEFAULT_ROUTE, type Route, type Station } from '../core/route.ts';
+import { type Route, type Station } from '../core/route.ts';
 import { DEFAULT_SETTINGS, SettingsLimits, sanitized, type AppSettings } from '../core/settings.ts';
 import type { StationSearch } from '../data/stations.ts';
 import { isAppleMobile, isInstalled, type WakeStatus } from '../app/wakelock.ts';
@@ -263,8 +263,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
             onCancel={() => setConfirmReset(false)}
             onConfirm={() => {
               setConfirmReset(false);
-              // The built-in track 6 walk is Drammen's; other stations start without track walks.
-              onSettings(route.from.id === DEFAULT_ROUTE.from.id ? DEFAULT_SETTINGS : { ...DEFAULT_SETTINGS, trackWalkMinutes: {} });
+              onSettings(DEFAULT_SETTINGS);
             }}
           />
         )}
