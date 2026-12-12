@@ -622,19 +622,25 @@ m-4740 -1591 c86 -45 429 -112 649 -127 649 -45 3421 -46 4037 -2 74 5 175 20
 body.ready #loader{opacity:0;visibility:hidden}
 /*
  * The app icon first, where Android's launch screen shows it (the maskable icon drawn 240 px wide on the same teal,
- * so its circle does not show; the train is 60% of its width there), drawn here as the same vector the icons are
- * rendered from, so it stays sharp at any size, then
- * it fades out as the loading train fades in: the launch screen and the loader read as one start-up.
+ * so its circle does not show; the train is 60% of its width there), drawn as the same vector the icons are
+ * rendered from. One fade at a time:
+ *   - the scene is ready quickly (the usual case): the icon fades straight into the scene (body.ready);
+ *   - it is not ready after 0.8 s (.slow, below): the icon fades out, then the loading train fades in.
+ * Overlapping these fades looked washed out at the start.
  */
 #loader>*{grid-area:1/1}
-#loader .ld-icon{width:calc(240px * .6);height:calc(240px * .6 / 1.9);translate:0 calc(240px * 4.5 / 512);color:#CFEDE3;animation:ld-icon-out .45s ease .15s both;pointer-events:none}
-#loader .ld-box{animation:ld-in .55s ease .3s both}
-@keyframes ld-icon-out{to{opacity:0;scale:.9}}
-@keyframes ld-in{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#loader .ld-icon{animation:ld-icon-out .3s ease .15s both;scale:1}}
+#loader .ld-icon{width:calc(240px * .6);height:calc(240px * .6 / 1.9);translate:0 calc(240px * 4.5 / 512);color:#CFEDE3;pointer-events:none;transition:opacity .3s ease,scale .3s ease}
+#loader .ld-box{opacity:0;transition:opacity .4s ease .3s}
+#loader.slow .ld-icon{opacity:0;scale:.92}
+#loader.slow .ld-box{opacity:1}
+@media (prefers-reduced-motion:reduce){#loader.slow .ld-icon{scale:1}}
 </style>
 <script>
 (function () {
+  // A slow start: the loading train after the icon (see the CSS above); a quick one never shows it.
+  setTimeout(function () {
+    if (!document.body.classList.contains('ready')) document.getElementById('loader').classList.add('slow');
+  }, 800);
   try {
     var r = JSON.parse(localStorage.getItem('pendeltog.route') || 'null');
     var short = function (s) { s = String(s || ''); return s.replace(/\s+(stasjon|holdeplass)$/i, '').trim() || s; }; // as shortName in src/core/route.ts
