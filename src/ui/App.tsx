@@ -29,7 +29,7 @@ export function App({ display, prefs, search, wake, firstRun: initialFirstRun, d
   const [firstRun, setFirstRun] = useState(initialFirstRun);
   const [open, setOpen] = useState(initialFirstRun);
   /** Saved settings; the display may run them with demo data for this visit. */
-  const [settings, setSettings] = useState<AppSettings>(() => prefs.loadSettings());
+  const [settings, setSettings] = useState<AppSettings>(() => ({ ...prefs.loadSettings(), dataMode: 'LIVE' }));
   const [demoOnlyNow, setDemoOnlyNow] = useState(demoVisit);
   const shown: AppSettings = demoOnlyNow ? { ...settings, dataMode: 'DEMO' } : settings;
   const [route, setRoute] = useState<Route>(display.currentRoute);

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { DEFAULT_ROUTE, type Route, type Station } from '../core/route.ts';
 import { DEFAULT_SETTINGS, SettingsLimits, sanitized, type AppSettings } from '../core/settings.ts';
 import type { StationSearch } from '../data/stations.ts';
@@ -155,8 +155,31 @@ function wakeHint(status: WakeStatus): string {
 }
 
 /** The settings screen. Every change is saved on this device at once. */
+/** Asks before resetting: an in-app dialog (a browser confirm() would block a kiosk screen). */
+function ConfirmReset({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  const cancel = useRef<HTMLButtonElement>(null);
+  useEffect(() => cancel.current?.focus(), []);
+  return (
+    <div className="pt-confirm-backdrop" onClick={onCancel}>
+      <div
+        className="pt-confirm" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-text"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack') { e.preventDefault(); e.stopPropagation(); onCancel(); } }}
+      >
+        <h3 id="reset-title">Reset settings?</h3>
+        <p id="reset-text">Your walking times, track walks, train and display settings go back to the defaults. Your route stays. This cannot be undone.</p>
+        <div className="pt-confirm-actions">
+          <button type="button" className="pt-secondary" ref={cancel} onClick={onCancel}>Cancel</button>
+          <button type="button" className="pt-danger" onClick={onConfirm}>Reset</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Settings({ settings: s, route, knownTracks, wakeStatus, search, firstRun, onSettings, onRoute, onClose }: Props) {
   const update = (p: Partial<AppSettings>) => onSettings(sanitized({ ...s, ...p }));
+  const [confirmReset, setConfirmReset] = useState(false);
 
   function setRoute(from: Station, to: Station) {
     if (from.id === to.id) return;
@@ -170,7 +193,6 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
       <div className="pt-panel">
         <header className="pt-panel-head">
           <h1 id="settings-title">{firstRun ? 'Welcome to Pendeltog' : 'Settings'}</h1>
-          <button type="button" onClick={onClose}>{firstRun ? 'Start' : 'Done'}</button>
         </header>
         {firstRun && <p>Choose the station you leave from and where you are going. Everything is saved on this device only.</p>}
 
@@ -217,21 +239,27 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
           <Toggle label="Shift the picture slightly over time" hint="Protects always-on screens from burn-in." checked={s.burnInShift} onChange={(v) => update({ burnInShift: v })} />
         </section>
 
-        <section aria-labelledby="sec-data">
-          <h2 id="sec-data">Data</h2>
-          <Toggle label="Demo mode" hint="Sample trains, labelled “Demo data”. Not live." checked={s.dataMode === 'DEMO'} onChange={(v) => update({ dataMode: v ? 'DEMO' : 'LIVE' })} />
+        <section aria-label="Reset">
           <div className="pt-field">
             <span>Reset walking, train and display settings</span>
-            <button type="button" className="pt-secondary" onClick={() => onSettings(
-              // The built-in track 6 walk is Drammen's; other stations start without track walks.
-              route.from.id === DEFAULT_ROUTE.from.id ? DEFAULT_SETTINGS : { ...DEFAULT_SETTINGS, trackWalkMinutes: {}, nearHomeTrack: null },
-            )}>Reset</button>
+            <button type="button" className="pt-secondary" onClick={() => setConfirmReset(true)}>Reset</button>
           </div>
         </section>
 
-        <footer className="pt-hint">
-          Departures from Entur, weather from MET Norway.
+        <footer className="pt-panel-foot">
+          <span className="pt-hint">Departures from Entur, weather from MET Norway.</span>
+          <button type="button" onClick={onClose}>{firstRun ? 'Start' : 'Done'}</button>
         </footer>
+        {confirmReset && (
+          <ConfirmReset
+            onCancel={() => setConfirmReset(false)}
+            onConfirm={() => {
+              setConfirmReset(false);
+              // The built-in track 6 walk is Drammen's; other stations start without track walks.
+              onSettings(route.from.id === DEFAULT_ROUTE.from.id ? DEFAULT_SETTINGS : { ...DEFAULT_SETTINGS, trackWalkMinutes: {}, nearHomeTrack: null });
+            }}
+          />
+        )}
       </div>
     </div>
   );

@@ -120,6 +120,19 @@
 .pt-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
 .pt-grid > h2, .pt-grid > .pt-span { grid-column: 1 / -1; }
 .pt-panel footer { margin-top: 8px; padding-top: 8px; }
+/* Done sits at the bottom, always in view while the panel scrolls. */
+.pt-panel footer.pt-panel-foot { position: sticky; bottom: -14px; background: #121a25; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 6px; padding: 10px 0 4px; z-index: 2; }
+.pt-panel footer.pt-panel-foot button, .pt-panel .pt-field button, .pt-panel .pt-track-add button { min-height: 32px; padding: 4px 14px; font-size: 14px; font-weight: 600; border-radius: 8px; }
+
+/* The reset warning, over the settings panel. */
+.pt-confirm-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(4, 8, 16, .6); }
+.pt-confirm { width: min(400px, 90vw); background: #182231; border: 1px solid #3a4a5e; border-radius: 14px; padding: 18px 20px 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.pt-confirm h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+.pt-confirm p { margin: 0 0 16px; color: #b6c2cf; font-size: 14px; line-height: 1.45; }
+.pt-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.pt-panel .pt-confirm button { min-height: 32px; padding: 4px 14px; font-size: 14px; font-weight: 600; border-radius: 8px; }
+.pt-panel .pt-confirm button.pt-danger { background: #e5675a; color: #fff; }
+
 @media (max-width: 620px) {
   .pt-route { grid-template-columns: 1fr; }
   .pt-route .pt-swap { padding-top: 0; justify-content: flex-start; }

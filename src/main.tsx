@@ -29,7 +29,8 @@ const display = new DisplayController(
     // &offline pretends there is no network, to see the offline screen.
     online: () => navigator.onLine && !params.has('offline'),
   },
-  demoVisit ? { ...saved, dataMode: 'DEMO' } : saved,
+  // Demo data only through a ?demo link; a demo mode saved by older versions is ignored.
+  { ...saved, dataMode: demoVisit ? 'DEMO' : 'LIVE' },
   savedRoute ?? DEFAULT_ROUTE,
 );
 const wake = new ScreenWake();
