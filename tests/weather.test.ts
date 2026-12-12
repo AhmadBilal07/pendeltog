@@ -22,7 +22,7 @@ describe('weather mapping', () => {
 
   it('degrees and wind chill', () => {
     expect(degrees(-4.6)).toBe('−5°');
-    expect(degrees(4.4)).toBe('+4°');
+    expect(degrees(4.4)).toBe('4°') // no plus sign;
     expect(degrees(-0.4)).toBe('0°');
     expect(windChill(15, 5)).toBeNull();
     expect(windChill(-5, 0.5)).toBeNull();

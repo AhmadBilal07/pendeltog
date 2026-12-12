@@ -90,7 +90,7 @@ const roundToInt = (x: number) => Math.round(x) || 0;
 /** "−5°", "+4°", "0°" with a true minus sign, like the approved design. */
 export function degrees(c: number): string {
   const r = roundToInt(c);
-  return r < 0 ? `−${-r}°` : r > 0 ? `+${r}°` : '0°';
+  return r < 0 ? `−${-r}°` : `${r}°`; // no plus sign: a positive temperature reads plainly
 }
 
 export function weatherDetail(f: WeatherForecast, kind: WeatherKind): string {
