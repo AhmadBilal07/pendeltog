@@ -295,6 +295,11 @@ body.display #following .f-line{border:1px solid #ffffff38;padding:.06em .42em;b
   thing in the page, so it shows while the large scene loads, and fades out when the first real state is on screen
   (body.ready, set by markReady in bridge.js).
 -->
+<script>
+  // Android shows its own launch screen (the icon) while the app starts, so there the loader is just the plain
+  // teal background, with no second loading screen; the scene fades in over it. Set before the loader is drawn.
+  if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android-launch');
+</script>
 <div id="loader" role="progressbar" aria-label="Loading Pendeltog"><div class="ld-box"><svg class="ld-art" viewBox="48 48 192 192" xmlns="http://www.w3.org/2000/svg"><path d="M56,128 L232,128" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/><path d="M51,128 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" fill="#f6c38e"/><path d="M227,128 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" fill="#f6c38e"/><path d="M64,164 H224 Q232,164 232,172 V210 Q232,218 224,218 H64 Q56,218 56,210 V172 Q56,164 64,164 Z" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/></svg><svg class="ld-bars" viewBox="48 48 192 192" aria-hidden="true"><path d="M72,176 H170 Q175,176 175,181 Q175,186 170,186 H72 Q67,186 67,181 Q67,176 72,176 Z" fill="#ffffff"/><path d="M76,194 H132 Q136,194 136,198 Q136,202 132,202 H76 Q72,202 72,198 Q72,194 76,194 Z" fill="#ffffff"/></svg><svg class="ld-train" viewBox="48 48 192 192" aria-hidden="true"><g id="ld-train"><path d="M0,110 Q0,106 4,106 H60 Q64,106 64,110 V124 Q64,128 60,128 H4 Q0,128 0,124 Z M68,110 Q68,106 72,106 H128 Q132,106 132,110 V124 Q132,128 128,128 H72 Q68,128 68,124 Z M136,110 Q136,106 140,106 H160 L172,114 V124 Q172,128 168,128 H140 Q136,128 136,124 Z" fill="#2e7f79"/><path d="M6,110 H58 V117 H6 Z M74,110 H126 V117 H74 Z M144,110 H158 L166,116 H144 Z" fill="#0e2a33"/><path d="M10,110 H18 V117 H10 Z M26,110 H34 V117 H26 Z M80,110 H88 V117 H80 Z M96,110 H104 V117 H96 Z M112,110 H120 V117 H112 Z" fill="#f6c38e" fill-opacity="0.85"/><path d="M0,106.5 H64 M68,106.5 H132 M136,106.5 H160" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.2"/><path d="M0,121 H64 M68,121 H132 M136,121 H172" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"/><path d="M64,118 H68 V124 H64 Z M132,118 H136 V124 H132 Z" fill="#0e2a33"/><path d="M166.8,120 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" fill="#fff8ec"/><path d="M9,128 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M47,128 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M81,128 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M117,128 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M149,128 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill="#0e2a33"/></g></svg></div></div>
 <style>
 #loader{position:fixed;inset:0;z-index:300;background:#0E2A33;display:grid;place-items:center;transition:opacity .5s ease,visibility 0s .5s}
@@ -316,6 +321,7 @@ body.ready #loader{opacity:0;visibility:hidden}
  */
 #loader .ld-box{transition:opacity .2s ease}
 body.ready #loader .ld-box{opacity:0}
+.android-launch #loader .ld-box{display:none}
 </style>
 <main class="shell">
 <div class="stage" id="stage" data-night="false"><div class="frame"><svg class="landscape" viewBox="0 0 1610 720" preserveAspectRatio="none" aria-hidden="true"><defs>
