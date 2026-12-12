@@ -60,7 +60,6 @@ export interface BoardView {
   featureDetails: string;
   featureLeave: string;
   featureLeaveUrgent: boolean;
-  featureBy: string;
   progress: number;
   footer: string;
   rowsEmpty: string;

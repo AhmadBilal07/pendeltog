@@ -42,7 +42,6 @@ describe('display state', () => {
     // 9:12 now, a 9-minute walk: the 11:05 train means leaving at 10:56.
     const s = state([train('a', oslo(2026, 12, 8, 11, 5))]);
     expect(s.card.leave).toBe('Leave at 10:56 AM');
-    expect(s.board.featureBy).toBe('');
     const soon = state([train('b', oslo(2026, 12, 8, 10, 0))]); // leave at 9:51: 39 minutes
     expect(soon.card.leave).toBe('Leave in 39 min');
   });
@@ -61,7 +60,6 @@ describe('display state', () => {
     expect(s.board.progress).toBeCloseTo(0.25, 9);
     expect(s.card.leaveUrgent).toBe(false);
     expect(s.env.delayFlag).toBe(4);
-    expect(s.board.featureBy).toBe('Leave by 9:17 AM');
     expect(s.board.featureTime).toBe('9:26 AM');
     // The walking-time label must never appear on the home display.
     expect(JSON.stringify(s)).not.toContain('min walk');
@@ -72,7 +70,6 @@ describe('display state', () => {
     const run = state([train('a', now + minutes(8))]);
     expect(run.card.leave).toBe('Run now');
     expect(run.card.leaveUrgent).toBe(true);
-    expect(run.board.featureBy).toBe('');
     // Plenty of time: the normal "Leave in" wording, never "Run".
     expect(state([train('a', now + minutes(13))]).card.leave).toBe('Leave in 4 min');
     // Under 6:30 the train stays on the card as "Too late now".
@@ -255,7 +252,7 @@ describe('display state contract with the scene', () => {
     expect(Object.keys(s.weather).sort()).toEqual(['condition', 'detail', 'kind', 'temp']);
     expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'time', 'period', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
     expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'title', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails',
-      'featureLeave', 'featureLeaveUrgent', 'featureBy', 'progress', 'footer', 'rowsEmpty', 'notices', 'rows']));
+      'featureLeave', 'featureLeaveUrgent', 'progress', 'footer', 'rowsEmpty', 'notices', 'rows']));
     expect(new Set(Object.keys(s.env))).toEqual(new Set(['dim', 'motion', 'fps', 'density', 'trainLength', 'vehicle', 'scene', 'delayFlag', 'direction', 'shift']));
   });
 

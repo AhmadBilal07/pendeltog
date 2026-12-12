@@ -545,7 +545,7 @@
     var title = document.querySelector('#board .board-title'); if (title && title.textContent !== b.title) title.textContent = b.title;
     setText('featureLabel', b.featureLabel); setText('featureTime', b.featureTime); setText('featureDetails', b.featureDetails);
     setText('featureLeave', b.featureLeave); $('featureLeave').classList.toggle('urgent', !!b.featureLeaveUrgent);
-    setText('featureBy', b.featureBy);
+    setText('featureBy', ''); // one leave instruction only (featureLeave), as on the card
     var n = $('notice'); n.replaceChildren();
     (b.notices || []).forEach(function (s) { n.append(el('div', 'notice-line', s)); });
     n.classList.toggle('visible', (b.notices || []).length > 0);
