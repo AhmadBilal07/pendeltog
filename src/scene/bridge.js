@@ -269,13 +269,71 @@
     lastLightPaint = now; forceLight = false;
     P.renderLight();
   };
+  /*
+   * Natural snow (display mode, light and heavy snow): the prototype's flakes are same-looking hard dots. Here
+   * they come in three depths: many tiny faint slow ones far off, mid ones, and a few large soft out-of-focus
+   * ones close by. Each flutters on its own and all drift with the wind. Drawn after the prototype's frame,
+   * which is given no particles of its own while it snows.
+   */
+  var SNOW_LAYERS = {
+    // [count, size min, size max (px at 1610 wide), alpha min, alpha max, fall (heights/s) min, max, soft]
+    snow: [[120, 1, 1.7, 0.35, 0.55, 0.035, 0.055, 0], [60, 1.9, 2.8, 0.6, 0.8, 0.06, 0.085, 0], [8, 4.5, 7, 0.3, 0.45, 0.11, 0.15, 1]],
+    heavySnow: [[520, 1, 1.8, 0.45, 0.7, 0.05, 0.075, 0], [280, 2, 3.2, 0.7, 0.95, 0.085, 0.12, 0], [34, 5, 9, 0.3, 0.48, 0.16, 0.23, 1]],
+  };
+  var flakes = [], flakesKey = '', lastSnowT = 0;
+  function sprite(stops) {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    stops.forEach(function (st) { grad.addColorStop(st[0], 'rgba(255,255,255,' + st[1] + ')'); });
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    return c;
+  }
+  var FLAKE = sprite([[0, 1], [0.45, 0.95], [0.75, 0.35], [1, 0]]), FLAKE_SOFT = sprite([[0, 0.8], [0.35, 0.55], [1, 0]]);
+  function makeFlakes(kind) {
+    var density = S && S.env && typeof S.env.density === 'number' ? Math.min(1, S.env.density) : 1;
+    flakes = [];
+    SNOW_LAYERS[kind].forEach(function (L) {
+      for (var i = 0, n = Math.round(L[0] * density); i < n; i++) {
+        var k = Math.random();
+        flakes.push({
+          x: Math.random(), y: Math.random(), size: L[1] + (L[2] - L[1]) * k, alpha: L[3] + (L[4] - L[3]) * Math.random(),
+          fall: L[5] + (L[6] - L[5]) * k, soft: L[7], depth: L[5] / 0.23,
+          wob: 0.6 + Math.random() * 1.4, wobAmp: 0.002 + Math.random() * 0.004, phase: Math.random() * 6.3,
+        });
+      }
+    });
+  }
+  function drawSnow(t, kind) {
+    var key = kind + '|' + (S && S.env ? S.env.density : '');
+    if (key !== flakesKey) { flakesKey = key; makeFlakes(kind); }
+    var dt = Math.min(0.05, (t - lastSnowT) / 1000 || 0.016); lastSnowT = t;
+    var frozen = $('pause').checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var w = canvas.width, h = canvas.height, unit = w / 1610;
+    var wind = kind === 'heavySnow' ? 0.05 : 0.018; // widths per second, at the nearest depth
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      if (!frozen) {
+        f.y += dt * f.fall;
+        f.x += dt * (wind * (0.4 + f.depth)) + Math.sin(t * 0.001 * f.wob + f.phase) * f.wobAmp * dt * 6;
+        if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+        if (f.x > 1.03) f.x = -0.03; else if (f.x < -0.03) f.x = 1.03;
+      }
+      var r = f.size * unit * (f.soft ? 2.2 : 1.6);
+      ctx.globalAlpha = f.alpha;
+      ctx.drawImage(f.soft ? FLAKE_SOFT : FLAKE, f.x * w - r, f.y * h - r, 2 * r, 2 * r);
+    }
+    ctx.globalAlpha = 1;
+  }
   draw = function (t) {
     if (display() && S && S.env && S.env.fps) {
       if (t - lastDraw < 1000 / S.env.fps - 2) { requestAnimationFrame(draw); return; }
       lastDraw = t;
     }
+    var kind = val('weather'), ownSnow = display() && SNOW_LAYERS[kind];
+    if (ownSnow && particles.length) particles.length = 0;
     // A throw inside the prototype's frame would end its requestAnimationFrame chain and freeze the scene.
     try { P.draw(t); } catch (e) { requestAnimationFrame(draw); }
+    if (ownSnow) { try { drawSnow(t, kind); } catch (e) { /* keep the frame chain alive */ } }
   };
 
   /* ---------- departures / clock / board ---------- */

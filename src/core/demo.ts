@@ -90,8 +90,26 @@ const DEMO_WEATHER = {
 } as const satisfies Record<WeatherKind, readonly [string, number, number, number, number]>;
 
 /** &weather=<name>: clear, partly, cloudy, fog, light-snow, heavy-snow, rain, sleet, thunder, showers. Unknown: null. */
-export function parseDemoWeather(value: string | null): WeatherKind | null {
+/**
+ * &weather=cycle: every kind of weather in one day, by the hour (Oslo time), with clear skies at night for the
+ * moon and around noon for the sun.
+ */
+const WEATHER_DAY: readonly [number, WeatherKind][] = [
+  [0, 'CLEAR'], [3, 'FOG'], [5, 'PARTLY'], [7, 'LIGHT_SNOW'], [9, 'HEAVY_SNOW'], [11, 'CLEAR'],
+  [13, 'CLOUDY'], [15, 'SLEET'], [17, 'RAIN'], [19, 'SHOWERS'], [21, 'THUNDER'], [22, 'CLEAR'],
+];
+export const WEATHER_CYCLE = 'CYCLE';
+export type DemoWeather = WeatherKind | typeof WEATHER_CYCLE;
+
+export function cycleWeather(minuteOfDay: number): WeatherKind {
+  let kind: WeatherKind = 'CLEAR';
+  for (const [hour, k] of WEATHER_DAY) if (minuteOfDay >= hour * 60) kind = k;
+  return kind;
+}
+
+export function parseDemoWeather(value: string | null): DemoWeather | null {
   if (!value) return null;
+  if (value.trim().toLowerCase() === 'cycle') return WEATHER_CYCLE;
   const key = value.trim().toUpperCase().replace(/-/g, '_');
   const name = key === 'SNOW' ? 'LIGHT_SNOW' : key;
   return name in DEMO_WEATHER ? (name as WeatherKind) : null;

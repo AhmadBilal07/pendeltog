@@ -1,10 +1,9 @@
 import { config } from '../config.ts';
-import { demoDepartures, demoWeather, type DemoScenario } from '../core/demo.ts';
-import type { WeatherKind } from '../core/weather.ts';
+import { cycleWeather, demoDepartures, demoWeather, WEATHER_CYCLE, type DemoScenario, type DemoWeather } from '../core/demo.ts';
 import { effective, type DepartureFeed } from '../core/departure.ts';
 import { DEFAULT_ROUTE, shortName, travelDirection, type Route } from '../core/route.ts';
 import { DEFAULT_SETTINGS, type AppSettings } from '../core/settings.ts';
-import { MINUTE, SECOND, systemClock, type Clock, type Duration, type Instant } from '../core/time.ts';
+import { MINUTE, Oslo, SECOND, systemClock, type Clock, type Duration, type Instant } from '../core/time.ts';
 import { Backoff } from '../data/backoff.ts';
 import { EnturClient, MetClient } from '../data/clients.ts';
 import type { Fetch } from '../data/http.ts';
@@ -26,8 +25,8 @@ export interface ControllerDeps {
   reducedMotion?: () => boolean;
   /** Which sample situation demo mode shows (?demo=cancelled and so on). Default DELAYED. */
   demoScenario?: DemoScenario;
-  /** Which sample weather demo mode shows (&weather=heavy-snow and so on). Default CLEAR. */
-  demoWeather?: WeatherKind;
+  /** Which sample weather demo mode shows (&weather=heavy-snow and so on; cycle: all of them through the day). Default CLEAR. */
+  demoWeather?: DemoWeather;
 }
 
 /** A sleep that `stop()` can cut short. */
@@ -237,7 +236,7 @@ export class DisplayController {
         now,
         departures: demo ? this.demoFeed(now) : this.departures.feed,
         departureError: demo ? null : this.departures.error,
-        weather: demo ? demoWeather(this.demoAnchor, this.deps.demoWeather) : this.weather.feed,
+        weather: demo ? demoWeather(this.demoAnchor, this.deps.demoWeather === WEATHER_CYCLE ? cycleWeather(Oslo.minuteOfDay(now)) : this.deps.demoWeather) : this.weather.feed,
         solar: this.solar.day,
         place: this.route.from,
         settings: this.settings,

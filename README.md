@@ -33,7 +33,7 @@ npm run preview      # serve the production build locally
 
 Entur asks every app to name itself: set `VITE_ENTUR_CLIENT_NAME=<yourname>-pendeltog` in `.env.local` (default `private-pendeltog`).
 
-Add `?demo` for clearly labelled sample departures, or `?demo=<situation>` for a particular case: `cancelled`, `too-tight`, `bus`, `uncertain`, `track-changed`, `on-time`, `none` (default `delayed`). Add `&weather=` for sample weather: `clear`, `partly`, `cloudy`, `fog`, `snow`, `heavy-snow`, `rain`, `sleet`, `thunder`, `showers`. Add `?preview` to the address to open the original prototype controls (simulated data) for checking weather, seasons and light by hand.
+Add `?demo` for clearly labelled sample departures, or `?demo=<situation>` for a particular case: `cancelled`, `too-tight`, `bus`, `uncertain`, `track-changed`, `on-time`, `none` (default `delayed`). Add `&weather=` for sample weather: `clear`, `partly`, `cloudy`, `fog`, `snow`, `heavy-snow`, `rain`, `sleet`, `thunder`, `showers`, or `cycle` for all of them through the day (try `?demo&weather=cycle&at=2026-12-24T00:00&speed=600`). Add `?preview` to the address to open the original prototype controls (simulated data) for checking weather, seasons and light by hand.
 
 On the dev server (`npm run dev`) only, add `?at=07:30` (today, Oslo time) or `?at=2026-06-21T23:30` to run the whole app at that time, and `&speed=60` to make the clock run faster. Live departures exist only from about today on; for other dates add `&demo`. The weather stays current.
 

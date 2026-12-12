@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { demoWeather, parseDemoScenario, parseDemoWeather } from '../src/core/demo.ts';
+import { cycleWeather, demoWeather, parseDemoScenario, parseDemoWeather, WEATHER_CYCLE } from '../src/core/demo.ts';
 import { weatherKind } from '../src/core/weather.ts';
 
 describe('?demo=<scenario>', () => {
@@ -21,5 +21,16 @@ describe('&weather=<kind>', () => {
       const s = demoWeather(0, k).steps[0]!;
       expect(weatherKind(s.symbolCode, s.cloudAreaFraction, s.precipitationNextHourMm)).toBe(k);
     }
+  });
+});
+
+describe('&weather=cycle', () => {
+  it('goes through every kind of weather in a day, clear at night and at noon', () => {
+    expect(parseDemoWeather('cycle')).toBe(WEATHER_CYCLE);
+    const seen = new Set(Array.from({ length: 24 * 60 }, (_, m) => cycleWeather(m)));
+    expect(seen.size).toBe(10);
+    expect(cycleWeather(60)).toBe('CLEAR');
+    expect(cycleWeather(12 * 60)).toBe('CLEAR');
+    expect(cycleWeather(23 * 60)).toBe('CLEAR');
   });
 });
