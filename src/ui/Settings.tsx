@@ -79,7 +79,7 @@ function TimeField({ label, value, onChange }: { label: string; value: number; o
   );
 }
 
-/** Walking times for single tracks, and the track close to home. */
+/** Walking times for single tracks, and the closest track. */
 function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: string[]; update: (p: Partial<AppSettings>) => void }) {
   const id = useId();
   const [track, setTrack] = useState('');
@@ -124,10 +124,7 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
       </div>
       {entries.length > 0 && (
         <div className="pt-field">
-          <label htmlFor={`${id}-near`}>
-            Track close to home
-            <span className="pt-hint pt-block">You can still make this train when it is under 6½ minutes away, without running.</span>
-          </label>
+          <label htmlFor={`${id}-near`}>Closest track</label>
           <select id={`${id}-near`} value={s.nearHomeTrack ?? ''} onChange={(e) => update({ nearHomeTrack: e.target.value || null })}>
             <option value="">None</option>
             {entries.map(([tr]) => <option key={tr} value={tr}>Track {tr}</option>)}
