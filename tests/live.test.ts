@@ -102,6 +102,34 @@ describe('live departures', () => {
     expect(repo.feed!.departures.length).toBeGreaterThan(4); // the day list is kept with fresh live trains
   });
 
+  it('never stamps old cached departures as new when only the day list succeeds', async () => {
+    now = oslo(2026, 12, 8, 6, 0);
+    const storage = new MemoryStorage();
+    const early = departureRepo(fakeFetch(json(enturAnswer(4))).fn, storage);
+    await early.refresh(); // cached at 6:00
+    const cachedAt = now;
+    now = oslo(2026, 12, 8, 9, 12);
+    const repo = departureRepo(fakeFetch(offline(), json(enturAnswer(20))).fn, storage);
+    repo.restore();
+    expect(repo.feed!.fetchedAt).toBe(cachedAt);
+    expect((await repo.refresh()).kind).toBe('failed'); // the regular refresh fails...
+    expect(await repo.loadDay()).toEqual({ kind: 'ok' }); // ...the board's day list arrives
+    // The day list is live: it replaces the 6:00 departures (none of them mixed in) and is as new as it is.
+    expect(repo.feed!.fetchedAt).toBe(now);
+    expect(repo.feed!.departures.every((d) => d.scheduled >= now)).toBe(true);
+    expect(repo.feed!.departures).toHaveLength(20);
+  });
+
+  it('a merged feed is as old as its live part', async () => {
+    now = oslo(2026, 12, 8, 9, 12);
+    const repo = departureRepo(fakeFetch(json(enturAnswer(4)), json(enturAnswer(20))).fn);
+    await repo.refresh();
+    const nearAt = now;
+    now += MINUTE;
+    await repo.loadDay();
+    expect(repo.feed!.fetchedAt).toBe(nearAt);
+  });
+
   it('looks 12 hours ahead when the 4-hour window is too thin for the card and its After that list', async () => {
     const thin = fakeFetch(json(enturAnswer(DepartureRepository.MIN_UPCOMING - 1)), json(enturAnswer(9)));
     const repo = departureRepo(thin.fn);
@@ -238,6 +266,21 @@ describe('live sunrise', () => {
     await repo.ensureToday();
     expect(repo.day).toMatchObject({ date: '2026-12-09', source: 'CALCULATED' });
     expect(now - oslo(2026, 12, 8, 23, 59)).toBeLessThan(HOUR);
+  });
+});
+
+describe('sunrise in polar night', () => {
+  it('asks MET at most every 30 minutes when there is no sunrise at all (not every minute)', async () => {
+    now = oslo(2026, 12, 15, 9, 0);
+    const polar = { properties: { sunrise: { time: null }, sunset: { time: null } } };
+    const { fn, calls } = fakeFetch(json(polar), json(polar), json(polar));
+    const narvik = { id: 'NSR:StopPlace:Narvik', name: 'Narvik stasjon', lat: 68.4385, lon: 17.4272 };
+    const repo = new SolarRepository(new MetClient(fn, 'https://met.test'), new SnapshotStore(new MemoryStorage()), clock, narvik);
+    for (let m = 0; m < 10; m++) { await repo.ensureToday(); now += MINUTE; }
+    expect(calls).toHaveLength(1);
+    now += 25 * MINUTE;
+    await repo.ensureToday();
+    expect(calls).toHaveLength(2);
   });
 });
 

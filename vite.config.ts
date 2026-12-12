@@ -94,7 +94,7 @@ export default defineConfig({
         scope: '/',
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
-        orientation: 'landscape',
+        orientation: 'any', // landscape and portrait both have a layout
         background_color: '#000000',
         theme_color: '#0E2A33',
         icons: [

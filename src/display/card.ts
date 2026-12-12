@@ -8,16 +8,17 @@ const MAX_TAGS = 3;
 
 /** The "Next to …" card. */
 /**
- * offline: no internet (the device says so, or departures have not refreshed for a while). The last known times
- * stay as a timetable, the leave text says "No internet", and a tag says when the times are from.
+ * problem: why departures are not updating ("No internet" or "Entur unavailable"), or null. The last known times
+ * stay as a timetable, the leave text gives the problem, and a tag says when the times are from.
  */
-export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: string | null, offline: boolean, routeLabel: string): CardView {
-  if (plan === null || feed === null) return waitingForData(error !== null || offline, routeLabel);
+export function buildCard(plan: Plan | null, feed: DepartureFeed | null, problem: string | null, routeLabel: string): CardView {
+  if (plan === null || feed === null) return waitingForData(problem, routeLabel);
+  const offline = problem !== null;
   const p = plan.primary;
-  if (p === null || plan.kind === 'NONE') return noTrains(feed, offline, routeLabel);
+  if (p === null || plan.kind === 'NONE') return noTrains(feed, problem, routeLabel);
 
   const label = plan.skipReason !== null ? `Next catchable to ${routeLabel}` : `Next to ${routeLabel}`;
-  const leave = offline ? { text: 'No internet', urgent: true } : leaveText(plan);
+  const leave = problem !== null ? { text: problem, urgent: true } : leaveText(plan);
   const delay = delayMinutes(p) > 0 ? `+${delayMinutes(p)} min` : null; // shown in red after the line
   const tags: Tag[] = feedTags(feed, offline);
   if (p.status === 'UNCERTAIN') tags.push({ text: 'Estimate uncertain', kind: 'alert' });
@@ -52,28 +53,29 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
   };
 }
 
-function waitingForData(offline: boolean, routeLabel: string): CardView {
+function waitingForData(problem: string | null, routeLabel: string): CardView {
   return {
     label: `Next to ${routeLabel}`,
     time: '—',
     period: '',
-    info: offline ? 'Departures unavailable' : 'Loading departures…',
+    info: problem !== null ? 'Departures unavailable' : 'Loading departures…',
     track: 'Track —',
-    leave: offline ? 'No internet' : '',
+    leave: problem ?? '',
     leaveUrgent: false,
-    a11y: offline ? 'Departures unavailable, no internet' : 'Loading departures',
-    tags: offline ? [{ text: 'No internet', kind: 'alert' }] : [],
+    a11y: problem !== null ? `Departures unavailable, ${problem.toLowerCase()}` : 'Loading departures',
+    tags: problem !== null ? [{ text: problem, kind: 'alert' }] : [],
   };
 }
 
-function noTrains(feed: DepartureFeed, offline: boolean, routeLabel: string): CardView {
+function noTrains(feed: DepartureFeed, problem: string | null, routeLabel: string): CardView {
+  const offline = problem !== null;
   return {
     label: `Next to ${routeLabel}`,
     time: '—',
     period: '',
     info: 'No upcoming trains',
     track: 'Track —',
-    leave: offline ? 'No internet' : '—',
+    leave: problem ?? '—',
     leaveUrgent: offline,
     a11y: `No upcoming trains to ${routeLabel}`,
     tags: feedTags(feed, offline),

@@ -15,6 +15,8 @@ import type { DisplayState } from '../display/state.ts';
 
 const DEMO_POLL = 5 * SECOND;
 const STEP_FAILURE_DELAY = 5 * SECOND;
+/** How soon to look again when a departure refresh was skipped because another is still running. */
+const BUSY_RETRY = 2 * SECOND;
 
 export interface ControllerDeps {
   clock?: Clock;
@@ -239,7 +241,9 @@ export class DisplayController {
       this.render();
       return interval;
     }
-    if (r.kind === 'skipped') return interval;
+    // Skipped: a refresh started before (say, before the screen went off) is still running. Look again shortly,
+    // not after a whole interval, in case it fails and leaves the card stale.
+    if (r.kind === 'skipped') return BUSY_RETRY;
     this.render();
     return this.departureBackoff.next(r.retryAfter);
   }

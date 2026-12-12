@@ -196,13 +196,17 @@ function creditsText(fetched: Props['fetched']): string {
 }
 
 export function Settings({ settings: s, route, knownTracks, wakeStatus, search, firstRun, onSettings, onRoute, onClose, fetched }: Props) {
-  const update = (p: Partial<AppSettings>) => onSettings(sanitized({ ...s, ...p }));
+  // The latest route and settings, for changes that land later than the render that set them up: "Use my location"
+  // answers after up to 15 s, and must not put back a station or setting changed in the meantime.
+  const latest = useRef({ s, route });
+  latest.current = { s, route };
+  const update = (p: Partial<AppSettings>) => onSettings(sanitized({ ...latest.current.s, ...p }));
   const [confirmReset, setConfirmReset] = useState(false);
 
   function setRoute(from: Station, to: Station) {
     if (from.id === to.id) return;
     // Track walks belong to the station you leave from: a new From station starts without them.
-    if (from.id !== route.from.id) update({ trackWalkMinutes: {} });
+    if (from.id !== latest.current.route.from.id) update({ trackWalkMinutes: {} });
     onRoute({ from, to });
   }
 
@@ -217,11 +221,11 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
         <section aria-labelledby="sec-route">
           <h2 id="sec-route">Route</h2>
           <div className="pt-route">
-            <StationPicker label="From" value={route.from} otherId={route.to.id} search={search} onChange={(st) => setRoute(st, route.to)} />
+            <StationPicker label="From" value={route.from} otherId={route.to.id} search={search} onChange={(st) => setRoute(st, latest.current.route.to)} />
             <div className="pt-swap">
-              <button type="button" className="pt-secondary" onClick={() => setRoute(route.to, route.from)} aria-label="Swap From and To" title="Swap From and To"><span className="pt-swap-h">⇄</span><span className="pt-swap-v">⇅</span></button>
+              <button type="button" className="pt-secondary" onClick={() => setRoute(latest.current.route.to, latest.current.route.from)} aria-label="Swap From and To" title="Swap From and To"><span className="pt-swap-h">⇄</span><span className="pt-swap-v">⇅</span></button>
             </div>
-            <StationPicker label="To" value={route.to} otherId={route.from.id} search={search} onChange={(st) => setRoute(route.from, st)} />
+            <StationPicker label="To" value={route.to} otherId={route.from.id} search={search} onChange={(st) => setRoute(latest.current.route.from, st)} />
           </div>
         </section>
 

@@ -53,6 +53,8 @@ export class DepartureRepository {
   static readonly DAY_WINDOW = 24 * HOUR;
   static readonly DAY_COUNT = 400;
   static readonly DAY_INTERVAL = 15 * MINUTE;
+  /** A near list older than this is replaced by a newly fetched day list instead of merged with it. */
+  static readonly NEAR_FRESH = 2 * MINUTE;
 
   feed: DepartureFeed | null = null;
   /** Short message for the latest failed refresh; null after a success. */
@@ -60,6 +62,8 @@ export class DepartureRepository {
   private readonly flight = new SingleFlight();
   private readonly scope: string;
   private near: Departure[] = [];
+  /** When the near list was fetched (its departures' real age). */
+  private nearFetchedAt: Instant = -Infinity;
   private day: { departures: Departure[]; fetchedAt: Instant } | null = null;
   private readonly dayFlight = new SingleFlight();
 
@@ -91,7 +95,9 @@ export class DepartureRepository {
           throw new EnturFormatError(`${this.route.from.id} is "${day.stopPlaceName}", expected ${this.route.from.name}`);
         }
         this.day = { departures: day.departures, fetchedAt: now };
-        if (this.near.length === 0 && this.feed) this.near = this.feed.departures; // restored from the cache
+        // The day list is live too: a near list older than NEAR_FRESH (restored from the cache, or refreshes have
+        // been failing) is replaced by it rather than merged in and stamped as new.
+        if (now - this.nearFetchedAt > DepartureRepository.NEAR_FRESH) { this.near = []; this.nearFetchedAt = now; }
         this.publish(start);
         return { kind: 'ok' };
       } catch (e) {
@@ -101,8 +107,9 @@ export class DepartureRepository {
     });
   }
 
+  /** Live data is as old as its oldest part: the near list's fetch time (the day list is never older). */
   private publish(start: Instant): void {
-    const feed: DepartureFeed = { departures: withRestOfDay(this.near, this.day?.departures ?? [], start), fetchedAt: this.clock(), demo: false };
+    const feed: DepartureFeed = { departures: withRestOfDay(this.near, this.day?.departures ?? [], start), fetchedAt: this.nearFetchedAt, demo: false };
     this.feed = feed;
     this.store.saveDepartures(feed, this.scope);
   }
@@ -124,6 +131,7 @@ export class DepartureRepository {
         }
       }
       this.near = result.departures;
+      this.nearFetchedAt = now;
       this.publish(start);
       this.error = null;
       return { kind: 'ok' };
@@ -197,9 +205,15 @@ export class SolarRepository {
 
   day: SolarDay | null;
   private lastAttempt: Instant = -Infinity;
+  /**
+   * The day `day` is for. Kept apart from `day`, which is null in polar night and midnight sun (no sunrise or
+   * sunset): comparing day?.date made every call look like a new day and asked MET every minute.
+   */
+  private checkedDate: LocalDate;
 
   constructor(private readonly met: MetClient, private readonly store: SnapshotStore, private readonly clock: Clock, private readonly place: Station) {
-    this.day = this.calculated(this.today());
+    this.checkedDate = this.today();
+    this.day = this.calculated(this.checkedDate);
   }
 
   private today(): LocalDate {
@@ -219,7 +233,8 @@ export class SolarRepository {
   /** Call on start, every minute and after the clock changes; fetches MET at most every 30 minutes until it answers. */
   async ensureToday(): Promise<void> {
     const date = this.today();
-    if (this.day?.date !== date) {
+    if (this.checkedDate !== date) {
+      this.checkedDate = date;
       this.day = this.calculated(date);
       this.lastAttempt = -Infinity; // a new day: ask MET again straight away
     }

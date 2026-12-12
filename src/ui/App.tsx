@@ -90,8 +90,11 @@ export function App({ display, prefs, search, wake, firstRun: initialFirstRun, d
       if (e.key === 's' || e.key === 'S' || e.key === 'ContextMenu') {
         e.preventDefault();
         openSettings();
-      } else if (document.activeElement !== gearButton.current) {
-        showGear(true); // a remote's arrow or OK key: show the gear and put focus on it
+      } else {
+        // A remote's arrow or OK key with nothing focused: show the gear and put focus on it. With focus already
+        // somewhere (the gear, the card, the board's list being scrolled), the key is for that: the gear only shows.
+        const a = document.activeElement;
+        showGear(a === null || a === document.body);
       }
     };
     const onMove = (e: PointerEvent) => { if (!open && e.pointerType === 'mouse') showGear(false); };

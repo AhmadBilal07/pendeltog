@@ -7,7 +7,18 @@ import { arr, bool, isObject, num, str, type JsonObject } from './json.ts';
 export interface KeyValueStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  /** For pruning old snapshots (localStorage has all three); without them nothing is pruned. */
+  removeItem?(key: string): void;
+  key?(index: number): string | null;
+  readonly length?: number;
 }
+
+/**
+ * Snapshots of each kind kept: the current route (or station) and the one before, so switching back and forth
+ * still starts from data. Older ones are deleted: each route ever tried left its own (a day list is hundreds of
+ * KB), and a full storage stops settings and route changes from being saved.
+ */
+const KEEP = 2;
 
 const VERSION = 1;
 const PREFIX = 'pendeltog.snapshot.';
@@ -46,10 +57,32 @@ export class SnapshotStore {
   /** Best effort: the cache is an optimisation, so a full or blocked storage must not break a refresh. */
   private write(name: string, scope: string, value: object): void {
     try {
+      this.prune(name, scope);
       this.storage.setItem(key(name, scope), JSON.stringify(value));
     } catch {
       // Quota exceeded or storage disabled (private browsing): carry on without a cache.
     }
+  }
+
+  /** Records `scope` as the latest of its kind and deletes that kind's snapshots beyond the latest KEEP. */
+  private prune(name: string, scope: string): void {
+    const listKey = PREFIX + name + '..recent';
+    let recent: string[] = [];
+    try {
+      const o: unknown = JSON.parse(this.storage.getItem(listKey) ?? '[]');
+      if (Array.isArray(o)) recent = o.filter((s): s is string => typeof s === 'string');
+    } catch { /* a damaged list starts again */ }
+    recent = [scope, ...recent.filter((s) => s !== scope)].slice(0, KEEP);
+    this.storage.setItem(listKey, JSON.stringify(recent));
+    const { removeItem, key: keyAt, length } = this.storage;
+    if (!removeItem || !keyAt || typeof length !== 'number') return;
+    const kept = new Set([listKey, ...recent.map((s) => key(name, s))]);
+    const old: string[] = [];
+    for (let i = 0; i < length; i++) {
+      const k = keyAt.call(this.storage, i);
+      if (k !== null && (k === key(name, '') || k.startsWith(PREFIX + name + '.')) && !kept.has(k)) old.push(k);
+    }
+    old.forEach((k) => removeItem.call(this.storage, k));
   }
 
   private read<T>(name: string, scope: string, decode: (o: JsonObject) => T): T | null {

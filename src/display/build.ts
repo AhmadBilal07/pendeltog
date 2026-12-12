@@ -7,6 +7,7 @@ import { dayLight, sunPath } from '../core/solar.ts';
 import { MINUTE, Oslo } from '../core/time.ts';
 import { currentForecast, degrees, WEATHER_KINDS, weatherDetail, weatherKind, type WeatherForecast, type WeatherKind } from '../core/weather.ts';
 import { buildBoard } from './board.ts';
+import { NO_CONNECTION } from '../data/errors.ts';
 import { buildCard } from './card.ts';
 import { buildEnv } from './env.ts';
 import { lineName, trackShort } from './format.ts';
@@ -26,8 +27,13 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
   const feed = i.departures;
   const plan = feed ? makePlan(feed.departures, now, planner) : null;
   const stale = feed !== null && !feed.demo && now - feed.fetchedAt > s.staleAfterMinutes * MINUTE;
-  // No internet: the device says so, or the departures have not been refreshed for a while.
+  // Not updating: the device is offline, or the departures have not been refreshed for a while.
   const offline = i.online === false || stale;
+  // What the card says about it: "No internet" only when the network is the cause (the device is offline, or the
+  // last request could not reach the network); a refused request, a server error or unexpected data is Entur's.
+  const failing = offline || (feed === null && i.departureError !== null);
+  const networkCause = i.online === false || i.departureError === null || i.departureError === NO_CONNECTION;
+  const problem = failing ? (networkCause ? 'No internet' : 'Entur unavailable') : null;
   const [time, period] = Oslo.clockParts(now);
   const minute = Oslo.minuteOfDay(now);
 
@@ -39,13 +45,13 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
     date: Oslo.dateLine(now),
     clock: { time, period },
     weather: weatherView(forecast, kind),
-    card: buildCard(plan, feed, i.departureError, offline, i.destinationName),
+    card: buildCard(plan, feed, problem, i.destinationName),
     following: (plan?.following ?? []).map((d) => {
       // The timetable time with the delay in red right after it: "12:34 PM (+2 min)".
       const [t, p] = Oslo.clockParts(d.scheduled);
       return { time: t, period: p, line: lineName(d), delay: delayMinutes(d) > 0 ? `(+${delayMinutes(d)} min)` : '', right: trackShort(d) };
     }),
-    followingEmpty: offline ? 'No internet' : feed === null ? 'Waiting for departures' : 'No later departures',
+    followingEmpty: problem ?? (feed === null ? 'Waiting for departures' : 'No later departures'),
     board: buildBoard(i, plan, feed, stale, planner),
     env: buildEnv(s, minute, now, plan, i.systemReducedMotion, i.travelDirection, offline),
   };

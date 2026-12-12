@@ -185,6 +185,17 @@ describe('display state', () => {
     expect(state(null, { online: false }).card.leave).toBe('No internet');
   });
 
+  it('says "No internet" only when the network is the cause; other failures are Entur\'s', () => {
+    const old = { fetched: now - minutes(10) };
+    expect(state([train('a', now + minutes(20))], { ...old, error: 'No connection' }).card.leave).toBe('No internet');
+    const refused = state([train('a', now + minutes(20))], { ...old, error: 'Request refused (check the client name)' });
+    expect(refused.card.leave).toBe('Entur unavailable');
+    expect(refused.env.scene).toBe('stopped');
+    expect(state(null, { error: 'Server error 503' }).card.leave).toBe('Entur unavailable');
+    expect(state(null, { error: 'Server error 503', online: false }).card.leave).toBe('No internet');
+    expect(state([train('a', now + minutes(20))], { ...old, error: 'Server error 503' }).followingEmpty).toBe('Entur unavailable');
+  });
+
   it('demo data is labelled', () => {
     const s = state(demoDepartures(now), { demo: true });
     expect(s.card.tags[0]!.text).toBe('Demo data');

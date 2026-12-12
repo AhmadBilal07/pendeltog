@@ -114,3 +114,33 @@ describe('backoff', () => {
     expect(new Backoff().next(5 * HOUR)).toBe(HOUR);
   });
 });
+
+describe('snapshot pruning', () => {
+  /** Like localStorage: keys can be listed and removed. */
+  class ListableStorage extends MemoryStorage {
+    removeItem(key: string) { this.items.delete(key); }
+    key(i: number) { return [...this.items.keys()][i] ?? null; }
+    get length() { return this.items.size; }
+  }
+  const now = oslo(2026, 12, 8, 9, 12);
+  const feed = { departures: [], fetchedAt: now, demo: false };
+
+  it('keeps the latest two routes, deletes older ones and leftovers, and leaves other data alone', () => {
+    const storage = new ListableStorage();
+    storage.setItem('pendeltog.snapshot.departures.OLD>LEFTOVER', '{}'); // from before pruning
+    storage.setItem('pendeltog.settings', '{"walkMinutes":9}');
+    const store = new SnapshotStore(storage);
+    store.saveDepartures(feed, 'A>B');
+    store.saveDepartures(feed, 'C>D');
+    store.saveDepartures(feed, 'E>F');
+    store.saveWeather(demoWeather(now), 'A');
+    const keys = [...storage.items.keys()].filter((k) => k.includes('.departures.') && !k.endsWith('..recent'));
+    expect(keys.sort()).toEqual(['pendeltog.snapshot.departures.C>D', 'pendeltog.snapshot.departures.E>F']);
+    expect(storage.getItem('pendeltog.settings')).toBe('{"walkMinutes":9}');
+    expect(store.loadWeather('A')).not.toBeNull();
+    store.saveDepartures(feed, 'C>D'); // back to an earlier route: it is the latest again
+    store.saveDepartures(feed, 'G>H');
+    expect(store.loadDepartures('C>D')).not.toBeNull();
+    expect(store.loadDepartures('E>F')).toBeNull();
+  });
+});

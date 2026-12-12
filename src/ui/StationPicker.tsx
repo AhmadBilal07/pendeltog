@@ -50,6 +50,7 @@ export function StationPicker({ label, value, otherId, search, onChange }: Props
   useEffect(() => {
     const text = query?.trim() ?? '';
     if (text.length < 2) {
+      request.current++; // a search still on its way is for text that is no longer there: drop its answer
       setHits([]);
       setStatus('');
       return;

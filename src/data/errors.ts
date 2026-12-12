@@ -20,6 +20,9 @@ export type RefreshOutcome =
   | { kind: 'failed'; message: string; retryAfter: Duration | null };
 
 /** Short, user-readable reason for a failed refresh. Never includes raw response text. */
+/** The failure message for an unreachable network or a request that timed out (see toRefreshFailure). */
+export const NO_CONNECTION = 'No connection';
+
 export function toRefreshFailure(e: unknown): Extract<RefreshOutcome, { kind: 'failed' }> {
   const failed = (message: string, retryAfter: Duration | null = null) => ({ kind: 'failed' as const, message, retryAfter });
   if (e instanceof HttpStatusError) {
@@ -31,8 +34,8 @@ export function toRefreshFailure(e: unknown): Extract<RefreshOutcome, { kind: 'f
   if (e instanceof ProviderFormatError) return failed(`Unexpected data: ${e.message}`);
   // fetch() rejects with a TypeError when the network is unreachable, and with an AbortError or
   // TimeoutError when the request is cancelled or times out.
-  if (e instanceof TypeError) return failed('No connection');
-  if (e instanceof Error && (e.name === 'AbortError' || e.name === 'TimeoutError')) return failed('No connection');
+  if (e instanceof TypeError) return failed(NO_CONNECTION);
+  if (e instanceof Error && (e.name === 'AbortError' || e.name === 'TimeoutError')) return failed(NO_CONNECTION);
   return failed(e instanceof Error ? e.name : 'Error');
 }
 
