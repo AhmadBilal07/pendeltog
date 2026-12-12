@@ -3,16 +3,21 @@
  *
  *   ?at=07:30                  today at 07:30, Oslo time
  *   ?at=2026-06-21T23:30       that date and time, Oslo time
- *   &speed=60                  the clock runs 60 times faster (sunsets in minutes); default 1
+ *   &speed=60                  the clock runs 60 times faster (sunsets in minutes); default 1.
+ *                              On its own (?speed=60) it starts from now.
  *
  * Every Date in the page (app, scene, data requests) follows the test clock. A small label says so.
  */
 (function () {
-  var q = new URLSearchParams(location.search), at = q.get('at');
-  if (!at) return;
+  var q = new URLSearchParams(location.search), at = q.get('at'), speedParam = Number(q.get('speed'));
+  if (!at && !(speedParam > 0 && speedParam !== 1)) return;
+  var RealDate = Date, realNow = RealDate.now();
+  if (!at) {
+    var hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new RealDate(realNow));
+    at = hm;
+  }
   var m = /^(?:(\d{4})-(\d{2})-(\d{2})T)?(\d{1,2}):(\d{2})$/.exec(at.trim());
   if (!m) { console.warn('[test clock] ?at= must be HH:MM or YYYY-MM-DDTHH:MM, Oslo time'); return; }
-  var RealDate = Date, realNow = RealDate.now();
   var osloParts = function (t) {
     var p = {};
     new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
