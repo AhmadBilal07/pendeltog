@@ -114,7 +114,8 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
           ))}
         </ul>
       )}
-      <div className="pt-track-add">
+      {/* Every track of the station has a walk: nothing left to add. */}
+      {!(knownTracks.length > 0 && free.length === 0) && <div className="pt-track-add">
         <label htmlFor={`${id}-t`}>Track</label>
         {free.length > 0 ? (
           // The station's tracks from Entur, minus those that already have a walk.
@@ -134,7 +135,7 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
           setTrack('');
           setMinutes('');
         }}>Add</button>
-      </div>
+      </div>}
     </details>
   );
 }
