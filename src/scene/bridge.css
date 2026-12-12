@@ -89,3 +89,7 @@ body.display #board .rows:focus-visible{outline:2px solid #eec381;outline-offset
    stays solid and the rows pass underneath unseen. */
 body.display #board .tablehead{position:sticky;top:0;z-index:1;background:rgb(10,16,28);box-shadow:0 -4px 0 rgb(10,16,28);opacity:1;color:rgba(233,237,242,.6)}
 
+
+/* The flag's pole only sways a little; the cloth itself ripples (see initFlag in bridge.js). */
+body.display .flag{animation:flagsway 2.6s ease-in-out infinite alternate}
+@keyframes flagsway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}

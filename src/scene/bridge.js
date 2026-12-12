@@ -204,6 +204,66 @@
     return 'M-14 ' + y(tipY) + 'Q-7 ' + y(midY) + ' 0 ' + y(0) + 'Q7 ' + y(midY) + ' 14 ' + y(tipY);
   }
   var BIRD_GLIDE = birdPose(-1.5, -6, 0), BIRD_UP = birdPose(-8, -9, 0.6), BIRD_DOWN = birdPose(6, -1, -1.2);
+  /*
+   * A cloth flag: the prototype's flag is a stiff rectangle that tilts, arm and pole included, as one piece.
+   * Here the pole only sways a little (bridge.css) and the cloth, lettering included, ripples: a travelling
+   * wave displaces it up and down, nothing at the pole and growing towards the free end, with light and dark
+   * folds moving in step. Still when reduced motion is asked for.
+   */
+  var FLAG_WAVE = 56, FLAG_WAVE_S = '1.3s';
+  function svgImage(w, h, body) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' + body + '</svg>');
+  }
+  function initFlag() {
+    var cloth = document.querySelector('.flag path[fill="#a7443d"]'), text = $('flagtext');
+    if (!cloth || !text) return;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var defs = document.querySelector('.landscape defs');
+    var X0 = 19, X1 = 127, Y0 = -102, H = 58, W = X1 - X0;
+    // The wave: green channel rises and falls along x (a repeating gradient), moved along by FLAG_WAVE per cycle.
+    var wave = svgImage(W + FLAG_WAVE, H,
+      '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="' + FLAG_WAVE + '" spreadMethod="repeat">' +
+      '<stop offset="0" stop-color="rgb(128,128,128)"/><stop offset=".25" stop-color="rgb(128,214,128)"/>' +
+      '<stop offset=".5" stop-color="rgb(128,128,128)"/><stop offset=".75" stop-color="rgb(128,42,128)"/>' +
+      '<stop offset="1" stop-color="rgb(128,128,128)"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>');
+    // How much of it applies: none at the pole, all at the free end.
+    var ramp = svgImage(W, H, '<defs><linearGradient id="r"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#r)"/>');
+    var f = svgEl('filter', { id: 'flagWave', filterUnits: 'userSpaceOnUse', x: X0 - 2, y: Y0, width: W + 8, height: H, 'color-interpolation-filters': 'sRGB' });
+    var waveImg = svgEl('feImage', { href: wave, x: X0 - FLAG_WAVE, y: Y0, width: W + FLAG_WAVE, height: H, preserveAspectRatio: 'none', result: 'wave' });
+    if (!still) waveImg.appendChild(svgEl('animate', { attributeName: 'x', values: (X0 - FLAG_WAVE) + ';' + X0, dur: FLAG_WAVE_S, repeatCount: 'indefinite' }));
+    f.appendChild(waveImg);
+    f.appendChild(svgEl('feImage', { href: ramp, x: X0, y: Y0, width: W, height: H, preserveAspectRatio: 'none', result: 'ramp' }));
+    // 0.5 + (wave - 0.5) * ramp
+    f.appendChild(svgEl('feComposite', { in: 'wave', in2: 'ramp', operator: 'arithmetic', k1: 1, k2: 0, k3: -0.5, k4: 0.5, result: 'rawMap' }));
+    // Smoothed, so the displaced edges and letters stay clean instead of stepping.
+    f.appendChild(svgEl('feGaussianBlur', { in: 'rawMap', stdDeviation: 2, result: 'map' }));
+    f.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 9, xChannelSelector: 'R', yChannelSelector: 'G' }));
+    defs.appendChild(f);
+    // Folds: light where the cloth faces up, dark where it faces down, moving with the wave.
+    var folds = svgEl('linearGradient', { id: 'flagFolds', gradientUnits: 'userSpaceOnUse', x1: X0, y1: 0, x2: X0 + FLAG_WAVE, y2: 0, spreadMethod: 'repeat' });
+    [[0, '#fff', 0.16], [0.25, '#000', 0], [0.5, '#000', 0.3], [0.75, '#000', 0], [1, '#fff', 0.16]].forEach(function (st) {
+      folds.appendChild(svgEl('stop', { offset: st[0], 'stop-color': st[1], 'stop-opacity': st[2] }));
+    });
+    if (!still) folds.appendChild(svgEl('animateTransform', { attributeName: 'gradientTransform', type: 'translate', values: '-' + FLAG_WAVE + ' 0;0 0', dur: FLAG_WAVE_S, repeatCount: 'indefinite' }));
+    defs.appendChild(folds);
+    // Fold strength also grows towards the free end.
+    var foldFade = svgEl('linearGradient', { id: 'flagFoldFade', gradientUnits: 'userSpaceOnUse', x1: X0, y1: 0, x2: X1, y2: 0 });
+    foldFade.appendChild(svgEl('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 0.25 }));
+    foldFade.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': 1 }));
+    var foldMask = svgEl('mask', { id: 'flagFoldMask', maskUnits: 'userSpaceOnUse', x: X0 - 2, y: Y0, width: W + 8, height: H });
+    foldMask.appendChild(svgEl('rect', { x: X0 - 2, y: Y0, width: W + 8, height: H, fill: 'url(#flagFoldFade)' }));
+    defs.appendChild(foldMask);
+
+    cloth.setAttribute('d', 'M19 -95Q72 -97 125 -94V-52Q72 -54 19 -52Z');
+    cloth.setAttribute('fill', '#b0433b');
+    var group = svgEl('g', { filter: 'url(#flagWave)' });
+    cloth.before(group);
+    group.appendChild(cloth);
+    group.appendChild(svgEl('path', { d: cloth.getAttribute('d'), fill: 'url(#flagFolds)', mask: 'url(#flagFoldMask)' }));
+    group.appendChild(text);
+    var pole = document.querySelector('.flag path[d="M17 -39V-95"]');
+    if (pole) pole.after(svgEl('circle', { cx: 17, cy: -97, r: 3, fill: '#d8cfbd' }));
+  }
   function initBirds() {
     var flock = document.querySelector('#birds .birds path');
     if (!flock) return;
@@ -553,6 +613,7 @@
     return el;
   }
   initBirds();
+  initFlag();
   var skyRect = landscape.querySelector('rect[fill="url(#sky)"]');
   var riverRect = landscape.querySelector('rect[fill="url(#river)"]');
   var veilRect = $('veil');
