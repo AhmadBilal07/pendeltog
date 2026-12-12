@@ -23,6 +23,7 @@ const SRC = join(ROOT, 'design', 'prototype-v5.6.html');
 const OUT = join(ROOT, 'index.html');
 const BRIDGE_CSS = join(ROOT, 'src', 'scene', 'bridge.css');
 const BRIDGE_JS = join(ROOT, 'src', 'scene', 'bridge.js');
+const LOADER = join(ROOT, 'src', 'scene', 'loader.html');
 
 // Prototype functions that bridge.js reassigns. If the prototype renames one, the bridge would fail at
 // runtime on the device, so fail here instead.
@@ -60,7 +61,7 @@ function cut(s, startMarker, endMarker) {
   return [s.slice(0, i), s.slice(i, j), s.slice(j)];
 }
 
-export function build(src, css, js) {
+export function build(src, css, js, loader = '') {
   // 1. Header (title, SIMULATED DATA label, Next train / Full screen buttons).
   let [before, header, rest] = cut(src, '<header class="top">', '</header>');
   // 2. The stage stays as is; controls, footer and brief follow it.
@@ -90,6 +91,10 @@ export function build(src, css, js) {
     '<p style="color:#91a0b0;font-size:12px">Developer preview: all departures, temperatures and notices in this mode are simulated samples, not live data.</p>' +
     '</div><div class="preview-badge">PREVIEW · SIMULATED DATA</div>';
 
+  // The loading screen goes first in the body, so it shows while the rest of this large page arrives.
+  if (!/<body[^>]*>/.test(before)) fail('expected a <body> before the stage');
+  before = before.replace(/<body[^>]*>/, (tag) => tag + loader);
+
   return (
     before + stage + devPanel + '</main>' + script +
     `<script>${js}</script>` +
@@ -100,7 +105,7 @@ export function build(src, css, js) {
 
 /** The page as it should be, built from the current prototype and bridge files. */
 export function buildFromSources() {
-  return build(readFileSync(SRC, 'utf8'), readFileSync(BRIDGE_CSS, 'utf8'), readFileSync(BRIDGE_JS, 'utf8'));
+  return build(readFileSync(SRC, 'utf8'), readFileSync(BRIDGE_CSS, 'utf8'), readFileSync(BRIDGE_JS, 'utf8'), readFileSync(LOADER, 'utf8'));
 }
 
 function main() {

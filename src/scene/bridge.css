@@ -1,9 +1,10 @@
 /* Pendeltog display layer (added on top of the approved V5.6 prototype CSS).
    Letterboxed full-screen stage, no preview chrome, burn-in shift, developer preview panel. */
 html,body{height:100%;margin:0;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-/* Hidden until the first real state is painted (see markReady in bridge.js), then faded in. */
-body{transition:opacity .5s ease}
-body:not(.ready){opacity:0}
+/* The scene and the app's layer are hidden until the first real state is painted (see markReady in bridge.js),
+   then faded in as the loading screen (src/scene/loader.html) fades out. */
+body>main,#app-root{transition:opacity .5s ease}
+body:not(.ready)>main,body:not(.ready) #app-root{opacity:0}
 body.display .shell{max-width:none;margin:0;padding:0}
 body.display .stage{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:size;background:#000}
 /* Full height on every screen. On screens taller than the 1610×720 scene (laptops, tablets, TVs) bridge.js

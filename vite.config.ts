@@ -11,7 +11,7 @@ import { VitePWA } from 'vite-plugin-pwa';
  * When one changes, rebuild index.html and reload the page. React code hot-swaps without this.
  */
 function sceneReload(): Plugin {
-  const sources = ['design/prototype-v5.6.html', 'src/scene/bridge.css', 'src/scene/bridge.js'].map((f) => join(ROOT, f));
+  const sources = ['design/prototype-v5.6.html', 'src/scene/bridge.css', 'src/scene/bridge.js', 'src/scene/loader.html'].map((f) => join(ROOT, f));
   const out = join(ROOT, 'index.html');
   return {
     name: 'pendeltog-scene-reload',
