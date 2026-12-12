@@ -34,6 +34,14 @@ export function App({ display, prefs, search, wake, firstRun: initialFirstRun, d
   const shown: AppSettings = demoOnlyNow ? { ...settings, dataMode: 'DEMO' } : settings;
   const [route, setRoute] = useState<Route>(display.currentRoute);
   const [gear, setGear] = useState(false);
+  /** The From station's tracks, for the track dropdowns in Settings. */
+  const [stationTracks, setStationTracks] = useState<string[]>([]);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    void display.stationTracks(route.from.id).then((t) => { if (live) setStationTracks(t); });
+    return () => { live = false; };
+  }, [open, route.from.id, display]);
   const [wakeStatus, setWakeStatus] = useState<WakeStatus>(wake.status);
   useEffect(() => {
     setWakeStatus(wake.status);
@@ -131,7 +139,7 @@ export function App({ display, prefs, search, wake, firstRun: initialFirstRun, d
         <Settings
           settings={shown}
           route={route}
-          knownTracks={display.knownTracks()}
+          knownTracks={[...new Set([...stationTracks, ...display.knownTracks()])].sort((a, b) => a.localeCompare(b, 'no', { numeric: true }))}
           wakeStatus={wakeStatus}
           search={search}
           firstRun={firstRun}

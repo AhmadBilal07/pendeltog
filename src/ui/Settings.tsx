@@ -87,6 +87,9 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
   const entries = Object.entries(s.trackWalkMinutes).sort(([a], [b]) => a.localeCompare(b, 'no', { numeric: true }));
   const m = Number(minutes);
   const t = track.trim();
+  const free = knownTracks.filter((k) => !(k in s.trackWalkMinutes));
+  // Closest track: any track of the station, plus any with a walk set (they may not be in Entur's list).
+  const allTracks = [...new Set([...knownTracks, ...entries.map(([tr]) => tr)])].sort((a, b) => a.localeCompare(b, 'no', { numeric: true }));
   const canAdd = t !== '' && t.length <= 8 && Number.isInteger(m) && m >= SettingsLimits.WALK_MINUTES.min && m <= SettingsLimits.WALK_MINUTES.max;
 
   function remove(tr: string) {
@@ -111,8 +114,16 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
       )}
       <div className="pt-track-add">
         <label htmlFor={`${id}-t`}>Track</label>
-        <input id={`${id}-t`} list={`${id}-known`} value={track} onChange={(e) => setTrack(e.target.value)} size={4} autoComplete="off" />
-        <datalist id={`${id}-known`}>{knownTracks.map((k) => <option key={k} value={k} />)}</datalist>
+        {free.length > 0 ? (
+          // The station's tracks from Entur, minus those that already have a walk.
+          <select id={`${id}-t`} className={track ? undefined : 'pt-placeholder'} value={track} onChange={(e) => setTrack(e.target.value)}>
+            <option value="">Choose</option>
+            {free.map((k) => <option key={k} value={k}>Track {k}</option>)}
+          </select>
+        ) : (
+          // Tracks unknown (offline, or a station without track numbers): type one.
+          <input id={`${id}-t`} value={track} onChange={(e) => setTrack(e.target.value)} size={4} autoComplete="off" />
+        )}
         <label htmlFor={`${id}-m`}>Walk</label>
         <input id={`${id}-m`} type="number" inputMode="numeric" min={1} max={60} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
         <span className="pt-muted">min</span>
@@ -122,12 +133,12 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
           setMinutes('');
         }}>Add</button>
       </div>
-      {entries.length > 0 && (
+      {allTracks.length > 0 && (
         <div className="pt-field">
           <label htmlFor={`${id}-near`}>Closest track</label>
           <select id={`${id}-near`} value={s.nearHomeTrack ?? ''} onChange={(e) => update({ nearHomeTrack: e.target.value || null })}>
             <option value="">None</option>
-            {entries.map(([tr]) => <option key={tr} value={tr}>Track {tr}</option>)}
+            {allTracks.map((tr) => <option key={tr} value={tr}>Track {tr}</option>)}
           </select>
         </div>
       )}

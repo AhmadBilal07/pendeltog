@@ -145,6 +145,23 @@ export class DisplayController {
     return { departures: demo ? null : this.departures.feed?.fetchedAt ?? null, weather: demo ? null : this.weather.feed?.fetchedAt ?? null, demo };
   }
 
+  /** Tracks per station, fetched once per visit (the station register rarely changes). */
+  private readonly trackCache = new Map<string, Promise<string[]>>();
+
+  /** All tracks of a station, from Entur; [] when they cannot be fetched (offline): Settings then lets you type one. */
+  stationTracks(stopPlaceId: string): Promise<string[]> {
+    let p = this.trackCache.get(stopPlaceId);
+    if (!p) {
+      p = this.entur.tracks(stopPlaceId, this.clock()).catch((e) => {
+        console.warn('Could not fetch the station tracks', e);
+        this.trackCache.delete(stopPlaceId); // try again next time
+        return [];
+      });
+      this.trackCache.set(stopPlaceId, p);
+    }
+    return p;
+  }
+
   /** Tracks seen in the current departures, for suggestions in Settings ("1", "2", … in natural order). */
   knownTracks(): string[] {
     const tracks = new Set<string>();

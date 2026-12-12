@@ -1,7 +1,7 @@
 import type { SolarDay } from '../core/solar.ts';
 import { Oslo, type Duration, type Instant, type LocalDate } from '../core/time.ts';
 import type { WeatherFeed } from '../core/weather.ts';
-import { DEPARTURES_QUERY, parseDepartures, type EnturResult } from './entur.ts';
+import { DEPARTURES_QUERY, parseDepartures, parseTracks, TRACKS_QUERY, type EnturResult } from './entur.ts';
 import { httpDate } from './errors.ts';
 import { fetchJson, type Fetch } from './http.ts';
 import { parseForecast, parseSun } from './met.ts';
@@ -21,6 +21,16 @@ export class EnturClient {
       body,
     }, 'Entur', now);
     return parseDepartures(json, destinationIds);
+  }
+
+  /** The station's tracks ("1" … "6"), from Entur's stop place register. */
+  async tracks(stopPlaceId: string, now: Instant): Promise<string[]> {
+    const { json } = await fetchJson(this.fetchFn, this.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'ET-Client-Name': this.clientName },
+      body: JSON.stringify({ query: TRACKS_QUERY, variables: { id: stopPlaceId } }),
+    }, 'Entur', now);
+    return parseTracks(json);
   }
 }
 

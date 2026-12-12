@@ -152,3 +152,22 @@ function situationText(s: JsonObject): string | null {
   };
   return pick(arr(s, 'summary')) ?? pick(arr(s, 'description'));
 }
+
+/** The tracks (quays) of a stop place: their public codes. */
+export const TRACKS_QUERY = `
+query Tracks($id: String!) {
+  stopPlace(id: $id) { quays { publicCode } }
+}`;
+
+/** "1", "2", … "10" in natural order; quays without a public code (bus stops and the like) are left out. */
+export function parseTracks(root: unknown): string[] {
+  const data = isObject(root) ? obj(root, 'data') : null;
+  const sp = data ? obj(data, 'stopPlace') : null;
+  const quays = sp ? arr(sp, 'quays') ?? [] : [];
+  const codes = new Set<string>();
+  for (const q of quays) {
+    const code = isObject(q) ? str(q, 'publicCode')?.trim() : undefined;
+    if (code) codes.add(code);
+  }
+  return [...codes].sort((a, b) => a.localeCompare(b, 'no', { numeric: true }));
+}

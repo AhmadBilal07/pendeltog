@@ -85,3 +85,14 @@ describe('Entur parsing', () => {
     expect(d.status).toBe('SCHEDULED_ONLY');
   });
 });
+
+describe('station tracks', () => {
+  it('lists the public codes in natural order, without quays that have none', async () => {
+    const { parseTracks } = await import('../src/data/entur.ts');
+    const root = { data: { stopPlace: { quays: [
+      { publicCode: '6' }, { publicCode: '10' }, { publicCode: '2' }, { publicCode: null }, { publicCode: ' 2 ' }, {},
+    ] } } };
+    expect(parseTracks(root)).toEqual(['2', '6', '10']);
+    expect(parseTracks({ data: { stopPlace: null } })).toEqual([]);
+  });
+});

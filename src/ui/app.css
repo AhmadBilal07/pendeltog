@@ -147,6 +147,10 @@
 .pt-panel input[list]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
 .pt-panel .pt-track-add input { text-align: center; }
 
+/* Placeholders ("Choose", empty boxes) in a light grey, so they do not read as a value. */
+.pt-panel select.pt-placeholder { color: #7d8b9b; }
+.pt-panel input::placeholder { color: #7d8b9b; opacity: 1; }
+
 @media (max-width: 620px) {
   .pt-route { grid-template-columns: 1fr; }
   .pt-route .pt-swap { padding-top: 0; justify-content: flex-start; }
