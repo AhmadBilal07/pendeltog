@@ -120,25 +120,27 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
       )}
       {/* Every track of the station has a walk: nothing left to add. */}
       {!(knownTracks.length > 0 && free.length === 0) && <div className="pt-track-add">
-        <label htmlFor={`${id}-t`}>Track</label>
+        <label htmlFor={`${id}-t`} className="pt-sr">Track</label>
         {free.length > 0 ? (
           // The station's tracks from Entur, minus those that already have a walk.
           <select id={`${id}-t`} className={track ? undefined : 'pt-placeholder'} value={track} onChange={(e) => setTrack(e.target.value)}>
-            <option value="">Choose</option>
+            <option value="">Track</option>
             {free.map((k) => <option key={k} value={k}>Track {k}</option>)}
           </select>
         ) : (
           // Tracks unknown (offline, or a station without track numbers): type one.
-          <input id={`${id}-t`} value={track} onChange={(e) => setTrack(e.target.value)} size={4} autoComplete="off" />
+          <input id={`${id}-t`} value={track} placeholder="Track" onChange={(e) => setTrack(e.target.value)} size={4} autoComplete="off" />
         )}
-        <label htmlFor={`${id}-m`}>Walk</label>
-        <input id={`${id}-m`} type="number" inputMode="numeric" min={1} max={60} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+        <label htmlFor={`${id}-m`} className="pt-sr">Walk, minutes</label>
+        <input id={`${id}-m`} placeholder="Walk" type="number" inputMode="numeric" min={1} max={60} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
         <span className="pt-muted">min</span>
-        <button type="button" className="pt-secondary" disabled={!canAdd} onClick={() => {
+        <button type="button" className="pt-secondary pt-add" disabled={!canAdd} aria-label="Add track walk" title="Add" onClick={() => {
           update({ trackWalkMinutes: { ...s.trackWalkMinutes, [t]: m } });
           setTrack('');
           setMinutes('');
-        }}>Add</button>
+        }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
       </div>}
     </details>
   );
@@ -217,7 +219,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
           <div className="pt-route">
             <StationPicker label="From" value={route.from} otherId={route.to.id} search={search} onChange={(st) => setRoute(st, route.to)} />
             <div className="pt-swap">
-              <button type="button" className="pt-secondary" onClick={() => setRoute(route.to, route.from)} aria-label="Swap From and To" title="Swap From and To">⇄</button>
+              <button type="button" className="pt-secondary" onClick={() => setRoute(route.to, route.from)} aria-label="Swap From and To" title="Swap From and To"><span className="pt-swap-h">⇄</span><span className="pt-swap-v">⇅</span></button>
             </div>
             <StationPicker label="To" value={route.to} otherId={route.from.id} search={search} onChange={(st) => setRoute(route.from, st)} />
           </div>
@@ -250,14 +252,14 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
           )}
         </section>
 
+        {/* The credits end the content; the bar below holds only the buttons, as slim as the header. */}
+        <p className="pt-hint pt-credits">{creditsText(fetched)}</p>
+
         <footer className="pt-panel-foot">
           <div className="pt-foot-actions">
             <button type="button" className="pt-secondary" onClick={() => setConfirmReset(true)}>Reset</button>
             <button type="button" onClick={onClose}>{firstRun ? 'Start' : 'Done'}</button>
           </div>
-          <p className="pt-hint pt-credits">
-            {creditsText(fetched)}
-          </p>
         </footer>
         {confirmReset && (
           <ConfirmReset
