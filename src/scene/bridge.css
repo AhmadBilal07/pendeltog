@@ -132,3 +132,5 @@ body.display #following .following-line{display:contents}
 body.display #following .f-line{margin-left:0}
 body.display #following .f-track{justify-self:end}
 body.display #following .following-empty{grid-column:1/-1;font-size:1.05cqw;opacity:.8}
+/* With motion reduced the scene is paused: birds would hang in the sky, so they are left out. */
+.stage[data-reduced=true] #birds{display:none}

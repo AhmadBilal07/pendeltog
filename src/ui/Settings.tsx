@@ -235,7 +235,6 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
               <TimeField label="Until" value={s.dimEndMinute} onChange={(m) => update({ dimEndMinute: m })} />
             </div>
           )}
-          <Toggle label="Reduce motion" hint="Less animation; also follows the device setting." checked={s.motion === 'REDUCED'} onChange={(v) => update({ motion: v ? 'REDUCED' : 'FULL' })} />
         </section>
 
         <section aria-label="Reset">

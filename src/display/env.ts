@@ -14,7 +14,8 @@ export function buildEnv(s: AppSettings, minuteOfDay: number, now: Instant, plan
   const shift = burnInOffset(now);
   return {
     dim: isDimmed(s, minuteOfDay),
-    motion: s.motion === 'REDUCED' || systemReducedMotion ? 'reduced' : 'full',
+    // Only the device's own reduce-motion setting calms the scene (an old saved 'REDUCED' is ignored).
+    motion: systemReducedMotion ? 'reduced' : 'full',
     fps: clamp(s.maxFps, SettingsLimits.FPS),
     density: clamp(s.particleDensity, SettingsLimits.DENSITY),
     trainLength: primary?.length === 'SHORT' ? 'short' : primary?.length === 'NORMAL' ? 'normal' : 'unknown',
