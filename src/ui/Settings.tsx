@@ -236,7 +236,6 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
             </div>
           )}
           <Toggle label="Reduce motion" hint="Less animation; also follows the device setting." checked={s.motion === 'REDUCED'} onChange={(v) => update({ motion: v ? 'REDUCED' : 'FULL' })} />
-          <Toggle label="Shift the picture slightly over time" hint="Protects always-on screens from burn-in." checked={s.burnInShift} onChange={(v) => update({ burnInShift: v })} />
         </section>
 
         <section aria-label="Reset">

@@ -43,7 +43,6 @@ export interface AppSettings {
   particleDensity: number;
   refreshSeconds: number;
   staleAfterMinutes: number;
-  burnInShift: boolean;
   includeReplacementBus: boolean;
   dataMode: DataMode;
 }
@@ -64,7 +63,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   particleDensity: 1,
   refreshSeconds: 30,
   staleAfterMinutes: 3,
-  burnInShift: true,
   includeReplacementBus: true,
   dataMode: 'LIVE',
 };

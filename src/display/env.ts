@@ -8,10 +8,10 @@ import type { EnvView, TrainScene } from './state.ts';
 /** The train runs while a departure is due within this long; otherwise it rests. */
 const SCENE_LEAD = 30 * MINUTE;
 
-/** Scene settings: dimming, motion, frame rate, which vehicle to draw, and the burn-in shift. */
+/** Scene settings: dimming, motion, frame rate, which vehicle to draw, and the burn-in shift (always on: too small to see). */
 export function buildEnv(s: AppSettings, minuteOfDay: number, now: Instant, plan: Plan | null, systemReducedMotion: boolean, direction: TravelDirection = 'ltr', offline = false): EnvView {
   const primary = plan?.primary ?? null;
-  const shift = s.burnInShift ? burnInOffset(now) : [0, 0] as [number, number];
+  const shift = burnInOffset(now);
   return {
     dim: isDimmed(s, minuteOfDay),
     motion: s.motion === 'REDUCED' || systemReducedMotion ? 'reduced' : 'full',
