@@ -151,6 +151,21 @@
 .pt-panel select.pt-placeholder { color: #7d8b9b; }
 .pt-panel input::placeholder { color: #7d8b9b; opacity: 1; }
 
+/* Accordion (Walk per track): a row like the others, with a chevron that turns when open. */
+.pt-accordion { padding: 2px 0 4px; }
+.pt-accordion > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 6px 0; cursor: pointer; border-radius: 8px; }
+.pt-accordion > summary::-webkit-details-marker { display: none; }
+.pt-accordion > summary::after {
+  content: ''; width: 12px; height: 8px; flex: none; transition: transform .2s;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23eec381' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 12px 8px;
+}
+.pt-accordion[open] > summary::after { transform: rotate(180deg); }
+.pt-accordion > summary > span:first-child { flex: 1; }
+.pt-accordion .pt-summary { font-size: 14px; }
+.pt-accordion > summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pt-accordion[open] > summary { margin-bottom: 2px; }
+.pt-accordion[open] > :not(summary) { margin-left: 14px; }
+
 @media (max-width: 620px) {
   .pt-route { grid-template-columns: 1fr; }
   .pt-route .pt-swap { padding-top: 0; justify-content: flex-start; }
