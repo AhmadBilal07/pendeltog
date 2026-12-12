@@ -693,7 +693,10 @@
       paintFlag(performance.now());
     }
     stage.classList.toggle('train-rtl', e.direction === 'rtl');
-    orientFlag();
+    // Measuring the flag restyles the whole scene at once (slow just after a change such as dimming), so only when
+    // something that turns it changed; the frame loop rechecks twice a second anyway (orientFlag).
+    var orientKey = e.scene + '|' + e.direction + '|' + bus + '|' + label;
+    if (orientKey !== lastOrientKey) { lastOrientKey = orientKey; orientFlag(); }
     stage.style.setProperty('--shift-x', (e.shift ? e.shift[0] : 0) + 'cqw');
     stage.style.setProperty('--shift-y', (e.shift ? e.shift[1] : 0) + 'cqw');
   }
@@ -828,7 +831,7 @@
    * origin 0 0, like an SVG transform attribute. Mirroring about the text's own box (fill-box) put it in the
    * wrong place in WebKit (Safari, and Chrome on iPhone): the flag text beside the flag, the VY logos shifted.
    */
-  var lastFlagFlip = null, lastOrient = 0;
+  var lastFlagFlip = null, lastOrient = 0, lastOrientKey = '';
   /*
    * The flag faces either way depending on the direction, the cancelled pose and the train's mirroring. Measure
    * it, once the scene classes are applied, and turn the lettering back only if it would read backwards.
@@ -965,10 +968,16 @@
     measureCtx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     return -measureCtx.measureText(ch).actualBoundingBoxLeft;
   }
+  var alignedChars = '';
   function alignClock() {
     var clock = $('clock'), date = $('date');
     var c = clock.textContent.charAt(0), d = date.textContent.charAt(0);
     if (!c || !d || !measureCtx) return;
+    // Reading the computed style makes the browser restyle the whole scene at once, which is slow just after a
+    // change such as dimming (about 120 ms on a phone). Sizes change only on resize and when fonts arrive, and both
+    // clear alignedKey, so with the same first characters there is nothing to read.
+    if (alignedKey && c + d === alignedChars) return;
+    alignedChars = c + d;
     var key = c + d + getComputedStyle(clock).fontSize + getComputedStyle(date).fontSize;
     if (key === alignedKey) return;
     alignedKey = key;
