@@ -261,3 +261,8 @@ body.display .board{backdrop-filter:none;-webkit-backdrop-filter:none;background
 body.display #traininfo .linebadge{display:inline-block;line-height:1.25;padding:.06em .42em;border-radius:.3em;font-weight:600}
 /* "After that": each train's line in the same badge as the card's and the detailed schedule's. */
 body.display #following .f-line{border:1px solid #ffffff38;padding:.06em .42em;border-radius:.3em;line-height:1.25;opacity:1}
+/* Upright, the weather detail's parts (Feels −8°, Wind 2 m/s) one per line, without the dot. */
+@media (orientation:portrait){
+  body.display .detail .d-part{display:block}
+  body.display .detail .d-sep{display:none}
+}

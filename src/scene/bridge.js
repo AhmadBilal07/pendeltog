@@ -419,7 +419,12 @@
   // Shows the native weather text, or nothing before the first state (never the prototype's fixtures).
   function writeWeatherText() {
     var w = S && S.weather;
-    setText('temp', w ? w.temp : ''); setText('condition', w ? w.condition : ''); setText('detail', w ? w.detail : '');
+    setText('temp', w ? w.temp : ''); setText('condition', w ? w.condition : ''); // The detail's parts (Feels −8°, Wind 2 m/s) as pieces: one line each when upright (bridge.css).
+    var det = $('detail'); det.replaceChildren();
+    (w && w.detail ? w.detail.split(' · ') : []).forEach(function (part, i) {
+      if (i) det.append(el('span', 'd-sep', ' · '));
+      det.append(el('span', 'd-part', part));
+    });
   }
   resetParticles = function () {
     P.resetParticles();
