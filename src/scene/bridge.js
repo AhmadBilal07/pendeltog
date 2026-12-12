@@ -717,6 +717,15 @@
     for (var k in attrs) el.setAttribute(k, attrs[k]);
     return el;
   }
+  /*
+   * The VY lettering: on the carriage the prototype puts it against the door (x 61-80); here it is centred under
+   * the two windows beside it (x 9-48). On the locomotive, centred under its two side windows (x 45-83).
+   */
+  (function centreLogos() {
+    var car = document.querySelector('#car text'), loco = document.querySelector('#trainDrawing text');
+    if (car) car.setAttribute('x', '28.5');
+    if (loco) loco.setAttribute('x', '64');
+  })();
   initBirds();
   initBus();
   initFlag();
