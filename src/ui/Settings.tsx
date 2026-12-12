@@ -187,11 +187,10 @@ function ConfirmReset({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
   );
 }
 
-/** "at 2:41 PM", with the day when it was not today. */
-function fetchedText(at: Instant | null, now: Instant): string {
-  if (at === null) return 'not yet';
-  const sameDay = Oslo.date(at) === Oslo.date(now);
-  return `at ${Oslo.time12(at)}${sameDay ? '' : ', ' + Oslo.dateLine(at)}`;
+/** The data credits and when departures were last fetched: "Entur · MET Norway · Last updated 11:37 PM". */
+function creditsText(fetched: Props['fetched']): string {
+  if (fetched.demo) return 'Entur · MET Norway · Demo data';
+  return `Entur · MET Norway${fetched.departures === null ? '' : ` · Last updated ${Oslo.time12(fetched.departures)}`}`;
 }
 
 export function Settings({ settings: s, route, knownTracks, wakeStatus, search, firstRun, onSettings, onRoute, onClose, fetched }: Props) {
@@ -257,9 +256,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
             <button type="button" onClick={onClose}>{firstRun ? 'Start' : 'Done'}</button>
           </div>
           <p className="pt-hint pt-credits">
-            {fetched.demo ? 'Demo data · departures from Entur and weather from MET Norway when live' : (
-              <>Departures from Entur, last fetched {fetchedText(fetched.departures, Date.now())} · Weather from MET Norway, last fetched {fetchedText(fetched.weather, Date.now())}</>
-            )}
+            {creditsText(fetched)}
           </p>
         </footer>
         {confirmReset && (
