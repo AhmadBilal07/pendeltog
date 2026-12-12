@@ -102,6 +102,6 @@ body.display .vehicle-bus .train-wrap{animation-duration:40s}
 body.display .following-line{align-items:baseline}
 body.display .following-line .f-when{display:flex;align-items:baseline;gap:.3cqw}
 body.display .following-line .f-time{font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-body.display .following-line .f-period{font-weight:650;opacity:1} /* AM/PM in the time's own style */
+body.display .following-line .f-period{font-size:.75em;font-weight:650;opacity:1;margin-left:-.1cqw} /* AM/PM: the time's style, smaller */
 body.display .following-line .f-line{margin-left:.35cqw;font-size:.8em;font-weight:600;opacity:.6;letter-spacing:.02em}
 body.display .following-line .f-track{font-size:.9em;opacity:.65}
