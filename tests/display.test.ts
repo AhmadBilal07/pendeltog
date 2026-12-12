@@ -61,6 +61,7 @@ describe('display state', () => {
     expect(s.card.leaveUrgent).toBe(false);
     expect(s.env.delayFlag).toBe(4);
     expect(s.board.featureTime).toBe('9:26 AM');
+    expect(s.board.featureDetails).toBe('R11 · Track 3 · +4 min'); // line, track, delay: nothing else
     // The walking-time label must never appear on the home display.
     expect(JSON.stringify(s)).not.toContain('min walk');
   });
