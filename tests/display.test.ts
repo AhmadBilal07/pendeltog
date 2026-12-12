@@ -54,7 +54,7 @@ describe('display state', () => {
     expect(s.card.time).toBe('9:26'); // the expected departure, delay included
     expect(s.card.period).toBe('AM');
     expect(s.card.info).toBe('R11');
-    expect(s.card.delay).toBe('Delayed 4min');
+    expect(s.card.delay).toBe('+4 min');
     expect(s.card.track).toBe('Track 3');
     expect(s.card.leave).toBe('Leave in 5 min');
     expect(s.board.progress).toBeCloseTo(0.25, 9);
@@ -131,7 +131,7 @@ describe('display state', () => {
     const sched = now + minutes(10);
     const s = state([train('a', sched, { expected: sched + minutes(27), track: '12' })]);
     expect(s.card.track).toBe('Track 12');
-    expect(s.card.delay).toBe('Delayed 27min');
+    expect(s.card.delay).toBe('+27 min');
     expect(s.env.delayFlag).toBe(27);
   });
 
@@ -165,6 +165,13 @@ describe('display state', () => {
     expect(byTime[0]).toEqual(['Too late to catch', false]); // 4 min: under the run floor
     expect(byTime[1]).toEqual(['Run now', true]); // 8 min with a 9-minute walk: the card's train, only by running
     expect(s.board.rows.filter((r) => r.next)).toHaveLength(1);
+  });
+
+  it('later trains show the time they actually leave, with the delay beside them', () => {
+    const late = train('b', oslo(2026, 12, 8, 9, 40), { expected: oslo(2026, 12, 8, 9, 43) });
+    const s = state([train('a', now + minutes(20)), late]);
+    expect(s.following[0]).toMatchObject({ time: '9:43', period: 'AM', delay: '(+3 min)' });
+    expect(s.board.rows.find((r) => r.line === late.line && r.status.includes('late'))?.time).toBe('9:43 AM');
   });
 
   it('with no internet the times stay, the card says so and the train stops', () => {
@@ -271,7 +278,7 @@ describe('display state contract with the scene', () => {
 
   it('rows, tags and following use the bridge field names', () => {
     const s = full();
-    expect(Object.keys(s.following[0]!).sort()).toEqual(['line', 'period', 'right', 'time']);
+    expect(Object.keys(s.following[0]!).sort()).toEqual(['delay', 'line', 'period', 'right', 'time']);
     expect(new Set(Object.keys(s.board.rows[0]!))).toEqual(new Set(['time', 'line', 'dest', 'status', 'statusClass', 'track', 'cancelled', 'next']));
     expect(s.env.shift).toHaveLength(2);
   });

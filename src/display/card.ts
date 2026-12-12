@@ -18,7 +18,7 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
 
   const label = plan.skipReason !== null ? `Next catchable to ${routeLabel}` : `Next to ${routeLabel}`;
   const leave = offline ? { text: 'No internet', urgent: true } : leaveText(plan);
-  const delay = delayMinutes(p) > 0 ? `Delayed ${delayMinutes(p)}min` : null;
+  const delay = delayMinutes(p) > 0 ? `+${delayMinutes(p)} min` : null; // shown in red after the line
   const tags: Tag[] = feedTags(feed, offline);
   if (p.status === 'UNCERTAIN') tags.push({ text: 'Estimate uncertain', kind: 'alert' });
   if (p.status === 'REPLACEMENT_BUS') tags.push({ text: p.boardingLocation ? `Bus from ${p.boardingLocation}` : 'Bus stop not announced', kind: 'alert' });

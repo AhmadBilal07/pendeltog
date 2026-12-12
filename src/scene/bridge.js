@@ -536,7 +536,9 @@
     // Time as on the card (bold, small AM/PM), then the line as a quiet label, the track on the right.
     S.following.forEach(function (r) {
       var row = el('div', 'following-line'), when = el('span', 'f-when');
-      when.append(el('strong', 'f-time', r.time), el('span', 'f-period', r.period), el('span', 'f-line', r.line));
+      when.append(el('strong', 'f-time', r.time), el('span', 'f-period', r.period));
+      if (r.delay) when.append(el('span', 'f-delay', r.delay));
+      when.append(el('span', 'f-line', r.line));
       row.append(when, el('span', 'f-track', r.right));
       f.append(row);
     });

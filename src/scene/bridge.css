@@ -123,3 +123,5 @@ body.display .board{width:44%}
 body.display .stage.board-open .bottom{right:48.5%}
 /* The train on the main card, highlighted in the list. */
 body.display #board .departure.next-row{background:rgba(232,179,94,.1);box-shadow:inset .25cqw 0 0 #eec381;border-radius:.4cqw}
+/* A late train's delay in the "After that" rows, in red like the card's. */
+body.display .following-line .f-delay{font-size:.8em;font-weight:650;color:var(--red,#ff9b8e)}
