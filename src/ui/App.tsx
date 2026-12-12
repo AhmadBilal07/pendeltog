@@ -138,6 +138,7 @@ export function App({ display, prefs, search, wake, firstRun: initialFirstRun, d
           onSettings={changeSettings}
           onRoute={changeRoute}
           onClose={close}
+          fetched={display.lastFetched()}
         />
       )}
     </>

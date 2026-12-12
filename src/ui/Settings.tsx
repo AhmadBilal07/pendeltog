@@ -3,6 +3,7 @@ import { DEFAULT_ROUTE, type Route, type Station } from '../core/route.ts';
 import { DEFAULT_SETTINGS, SettingsLimits, sanitized, type AppSettings } from '../core/settings.ts';
 import type { StationSearch } from '../data/stations.ts';
 import { isAppleMobile, isInstalled, type WakeStatus } from '../app/wakelock.ts';
+import { Oslo, type Instant } from '../core/time.ts';
 import { StationPicker } from './StationPicker.tsx';
 
 interface Props {
@@ -16,6 +17,8 @@ interface Props {
   onSettings: (s: AppSettings) => void;
   onRoute: (r: Route) => void;
   onClose: () => void;
+  /** When departures and weather were last fetched. */
+  fetched: { departures: Instant | null; weather: Instant | null; demo: boolean };
 }
 
 interface Range { min: number; max: number }
@@ -177,7 +180,14 @@ function ConfirmReset({ onCancel, onConfirm }: { onCancel: () => void; onConfirm
   );
 }
 
-export function Settings({ settings: s, route, knownTracks, wakeStatus, search, firstRun, onSettings, onRoute, onClose }: Props) {
+/** "at 2:41 PM", with the day when it was not today. */
+function fetchedText(at: Instant | null, now: Instant): string {
+  if (at === null) return 'not yet';
+  const sameDay = Oslo.date(at) === Oslo.date(now);
+  return `at ${Oslo.time12(at)}${sameDay ? '' : ', ' + Oslo.dateLine(at)}`;
+}
+
+export function Settings({ settings: s, route, knownTracks, wakeStatus, search, firstRun, onSettings, onRoute, onClose, fetched }: Props) {
   const update = (p: Partial<AppSettings>) => onSettings(sanitized({ ...s, ...p }));
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -237,16 +247,16 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
           )}
         </section>
 
-        <section aria-label="Reset">
-          <div className="pt-field">
-            <span>Reset walking, train and display settings</span>
-            <button type="button" className="pt-secondary" onClick={() => setConfirmReset(true)}>Reset</button>
-          </div>
-        </section>
-
         <footer className="pt-panel-foot">
-          <span className="pt-hint">Departures from Entur, weather from MET Norway.</span>
-          <button type="button" onClick={onClose}>{firstRun ? 'Start' : 'Done'}</button>
+          <div className="pt-foot-actions">
+            <button type="button" className="pt-secondary" onClick={() => setConfirmReset(true)}>Reset</button>
+            <button type="button" onClick={onClose}>{firstRun ? 'Start' : 'Done'}</button>
+          </div>
+          <p className="pt-hint pt-credits">
+            {fetched.demo ? 'Demo data · departures from Entur and weather from MET Norway when live' : (
+              <>Departures from Entur, last fetched {fetchedText(fetched.departures, Date.now())} · Weather from MET Norway, last fetched {fetchedText(fetched.weather, Date.now())}</>
+            )}
+          </p>
         </footer>
         {confirmReset && (
           <ConfirmReset

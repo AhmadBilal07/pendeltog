@@ -139,6 +139,12 @@ export class DisplayController {
     }
   }
 
+  /** When departures and weather were last fetched, for Settings (null: not yet, or demo data). */
+  lastFetched(): { departures: Instant | null; weather: Instant | null; demo: boolean } {
+    const demo = this.settings.dataMode === 'DEMO';
+    return { departures: demo ? null : this.departures.feed?.fetchedAt ?? null, weather: demo ? null : this.weather.feed?.fetchedAt ?? null, demo };
+  }
+
   /** Tracks seen in the current departures, for suggestions in Settings ("1", "2", … in natural order). */
   knownTracks(): string[] {
     const tracks = new Set<string>();

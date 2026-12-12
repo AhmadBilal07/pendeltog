@@ -121,7 +121,9 @@
 .pt-grid > h2, .pt-grid > .pt-span { grid-column: 1 / -1; }
 .pt-panel footer { margin-top: 8px; padding-top: 8px; }
 /* Done sits at the bottom, always in view while the panel scrolls. */
-.pt-panel footer.pt-panel-foot { position: sticky; bottom: -14px; background: #121a25; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 6px; padding: 10px 0 4px; z-index: 2; }
+.pt-panel footer.pt-panel-foot { position: sticky; bottom: -14px; background: #121a25; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 6px; padding: 10px 0 4px; z-index: 2; }
+.pt-foot-actions { display: flex; gap: 8px; }
+.pt-panel footer .pt-credits { margin: 0; align-self: stretch; text-align: right; font-size: 12px; }
 .pt-panel footer.pt-panel-foot button, .pt-panel .pt-field button, .pt-panel .pt-track-add button { min-height: 32px; padding: 4px 14px; font-size: 14px; font-weight: 600; border-radius: 8px; }
 
 /* The reset warning, over the settings panel. */
