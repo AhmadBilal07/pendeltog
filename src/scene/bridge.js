@@ -915,12 +915,22 @@
   landscape.after(trainLayer);
   trainLayer.after(fogLayer);
   var fitted = '';
+  /*
+   * Portrait (phones held upright): the scene is drawn wider than the screen (bridge.css: .landscape and the
+   * layers at 1610/700 of its width), so its middle, the town, bridge and train, fills the screen
+   * about twice as large. Its width is then the drawing's width, and the boxes stand at the bottom: where they
+   * start is measured instead of taken from CARDS_TOP.
+   */
+  var portraitMq = window.matchMedia ? matchMedia('(orientation: portrait)') : null;
   function fitScene() {
-    var w = frameEl.clientWidth, h = frameEl.clientHeight;
+    var h = frameEl.clientHeight, portrait = !!(portraitMq && portraitMq.matches);
+    var w = portrait ? landscape.getBoundingClientRect().width : frameEl.clientWidth;
     if (!w || !h) return;
     var extra = Math.max(0, Math.round(SCENE_W * h / w) - SCENE_H);
-    // Scene y where the boxes start is -top + CARDS_TOP * (SCENE_H + extra); keep it below the bridge.
-    var clear = Math.floor(CARDS_TOP * (SCENE_H + extra) - BRIDGE_BOTTOM - BRIDGE_GAP);
+    var bottomEl = document.querySelector('.bottom');
+    var cardsTop = portrait && bottomEl && bottomEl.offsetTop > 0 ? bottomEl.offsetTop / h : CARDS_TOP;
+    // Scene y where the boxes start is -top + cardsTop * (SCENE_H + extra); keep it below the bridge.
+    var clear = Math.floor(cardsTop * (SCENE_H + extra) - BRIDGE_BOTTOM - BRIDGE_GAP);
     var top = Math.min(Math.round(extra * 0.6), clear), bottom = extra - top, key = top + '/' + bottom;
     if (key === fitted) return;
     fitted = key;

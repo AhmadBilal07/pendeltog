@@ -153,3 +153,51 @@ button,input,select,textarea{font-family:inherit}
    next train matches. */
 body.display #nextCard .minutes,body.display #nextCard .track-main,body.display #nextCard .leave-main{font-weight:500}
 body.display .feature-track,body.display .feature-leave{font-weight:500}
+
+/*
+ * Portrait (phones held upright). The landscape layout is sized from the screen's width, which left a thin strip of
+ * scene, a 40 px train and tiny boxes on a tall, narrow phone. Here:
+ *   - the scene is zoomed in: drawn 1610/700 times the screen's width, showing 700 of its 1610 units, x 680-1380
+ *     eastbound and 230-930 westbound, where a cancelled train parks with its conductor in front; the train
+ *     layers come along, so its journey is unchanged;
+ *   - the clock, date, weather and boxes are sized for a narrow screen (--u: 1% of its width, at most .5% of its height);
+ *   - the two boxes stack at the bottom, full width, starting at a fixed height so the scene above never jumps
+ *     (bridge.js fitScene measures where they start and keeps the bridge above them).
+ */
+@media (orientation:portrait){
+  /* One size unit: 1% of the width, but no more than half a percent of the height (tablets, short phones). */
+  body.display .stage{--u:min(1vw,.5vh)}
+  body.display .landscape,body.display .train-layer,body.display .fog-layer{width:calc(100% * 1610 / 700);left:calc(-100% * 680 / 700);right:auto}
+  body.display .train-rtl .landscape,body.display .train-rtl .train-layer,body.display .train-rtl .fog-layer{left:calc(-100% * 230 / 700)}
+  body.display .clockbox{top:4.5%;left:5.5%}
+  body.display .date{font-size:calc(3.9 * var(--u))}
+  body.display .clock{font-size:calc(21 * var(--u));margin-left:calc(-1 * var(--u))}
+  body.display .clock .period{font-size:.28em}
+  body.display .weatherbox{top:5%;right:5.5%;max-width:34%}
+  body.display .temp{font-size:calc(11 * var(--u))}
+  body.display .condition{font-size:calc(4.2 * var(--u));margin-top:calc(1 * var(--u))}
+  body.display .detail{font-size:calc(3.1 * var(--u));margin-top:calc(.8 * var(--u));line-height:1.35}
+  body.display .bottom{left:4.5%;right:4.5%;top:calc(96% - calc(86 * var(--u)));bottom:auto;flex-direction:column;gap:calc(2.5 * var(--u))}
+  body.display .glass{border-radius:calc(4.5 * var(--u))}
+  body.display .next{flex:none;padding:calc(3.8 * var(--u)) calc(4.5 * var(--u));gap:calc(4 * var(--u))}
+  body.display .mainline{gap:0 calc(2.5 * var(--u));margin-top:calc(1.4 * var(--u));flex-wrap:wrap}
+  body.display .label{font-size:calc(2.9 * var(--u))}
+  body.display .minutes{font-size:calc(11.5 * var(--u))}
+  body.display .minunit{font-size:calc(4.4 * var(--u))}
+  body.display .traininfo{font-size:calc(3.5 * var(--u))}
+  body.display .metadata{font-size:calc(3.3 * var(--u));gap:calc(1.6 * var(--u));margin-top:calc(1.2 * var(--u));min-height:0}
+  body.display .tag{font-size:calc(3 * var(--u));border-radius:calc(1.3 * var(--u));padding:calc(.2 * var(--u)) calc(1.5 * var(--u));gap:calc(1 * var(--u))}
+  body.display .leave{min-width:0;padding-left:calc(4 * var(--u));gap:calc(1.2 * var(--u))}
+  body.display .track-main,body.display .leave-main{font-size:calc(5.4 * var(--u))}
+  body.display .leave-sub{font-size:calc(3.4 * var(--u))}
+  body.display .following{flex:none;padding:calc(3.6 * var(--u)) calc(4.5 * var(--u));gap:calc(2 * var(--u))}
+  body.display #following{column-gap:calc(3 * var(--u));row-gap:calc(1.8 * var(--u))}
+  body.display .following-line{font-size:calc(4.1 * var(--u))}
+  body.display .following-line .f-when{gap:calc(1 * var(--u))}
+  body.display #following .following-empty{font-size:calc(3.6 * var(--u))}
+  /* The detailed schedule covers the screen; the boxes and weather wait behind it. */
+  body.display .board{left:4%;right:4%;top:4%;bottom:4%;width:auto;border-radius:calc(4.5 * var(--u));padding:calc(5 * var(--u)) calc(4.5 * var(--u));gap:calc(3 * var(--u))}
+  body.display .stage.board-open .bottom,body.display .stage.board-open .weatherbox{visibility:hidden}
+  body.display #board .tablehead{font-size:calc(2.6 * var(--u));border-radius:calc(2 * var(--u));padding-top:calc(1.6 * var(--u));padding-bottom:calc(1.6 * var(--u))}
+  body.display .departure{padding:calc(2.2 * var(--u)) 0;font-size:calc(3.6 * var(--u))}
+}
