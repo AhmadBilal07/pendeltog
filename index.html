@@ -202,7 +202,9 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
   body.display .track-main,body.display .leave-main{font-size:calc(5.4 * var(--u))}
   body.display .leave-sub{font-size:calc(3.4 * var(--u))}
   body.display .following{flex:none;padding:calc(3.6 * var(--u)) calc(4.5 * var(--u));gap:calc(2 * var(--u))}
-  body.display #following{column-gap:calc(3 * var(--u));row-gap:calc(1.8 * var(--u))}
+  /* "After that" as three even columns across the box: time on the left, line in the middle, track on the right. */
+  body.display #following{grid-template-columns:repeat(3,minmax(max-content,1fr));column-gap:calc(3 * var(--u));row-gap:calc(1.8 * var(--u))}
+  body.display #following .f-line{justify-self:center}
   body.display .following-line{font-size:calc(4.1 * var(--u))}
   body.display .following-line .f-when{gap:calc(1 * var(--u))}
   body.display #following .following-empty{font-size:calc(3.6 * var(--u))}
