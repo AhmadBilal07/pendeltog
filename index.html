@@ -128,7 +128,9 @@ body.display #board .departure.next-row{background:rgba(232,179,94,.1);box-shado
 body.display .following-line .f-delay{font-size:.8em;font-weight:650;color:var(--red,#ff9b8e)}
 /* "After that" as three shared columns: time (with any delay), line, track. A delay widens the time column for
    every row, so the line and track stay lined up. */
-body.display #following{display:grid;grid-template-columns:max-content max-content 1fr;column-gap:.7cqw;row-gap:.38cqw;align-items:baseline}
+body.display #following{display:grid;grid-template-columns:repeat(3,minmax(max-content,1fr));column-gap:.7cqw;row-gap:.38cqw;align-items:baseline}
+/* Three even columns across the box: time on the left, line in the middle, track on the right. */
+body.display #following .f-line{justify-self:center}
 body.display #following .following-line{display:contents}
 body.display #following .f-line{margin-left:0}
 body.display #following .f-track{justify-self:end}
@@ -203,9 +205,7 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
   body.display .track-main,body.display .leave-main{font-size:calc(5.4 * var(--u))}
   body.display .leave-sub{font-size:calc(3.4 * var(--u))}
   body.display .following{flex:none;padding:calc(3.6 * var(--u)) calc(4.5 * var(--u));gap:calc(2 * var(--u))}
-  /* "After that" as three even columns across the box: time on the left, line in the middle, track on the right. */
-  body.display #following{grid-template-columns:repeat(3,minmax(max-content,1fr));column-gap:calc(3 * var(--u));row-gap:calc(1.8 * var(--u))}
-  body.display #following .f-line{justify-self:center}
+  body.display #following{column-gap:calc(3 * var(--u));row-gap:calc(1.8 * var(--u))}
   body.display .following-line{font-size:calc(4.1 * var(--u))}
   body.display .following-line .f-when{gap:calc(1 * var(--u))}
   body.display #following .following-empty{font-size:calc(3.6 * var(--u))}
