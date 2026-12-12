@@ -96,13 +96,11 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
     update({ trackWalkMinutes: rest });
   }
 
-  // Collapsed by default; the summary shows what is set, so it needs opening only to change it.
-  const summary = entries.length ? entries.map(([tr, mins]) => `Track ${tr} · ${mins} min`).join(', ') : 'Same for every track';
+  // Collapsed by default; opened to see or change the walks.
   return (
     <details className="pt-accordion pt-tracks">
       <summary>
         <span>Walk per track</span>
-        <span className="pt-muted pt-summary">{summary}</span>
       </summary>
       <p className="pt-hint">If a track takes longer or shorter to reach, add your walk from home to that track's platform.</p>
       {entries.length > 0 && (
