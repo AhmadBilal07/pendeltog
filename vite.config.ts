@@ -106,11 +106,10 @@ export default defineConfig({
         background_color: '#0E2A33',
         theme_color: '#0E2A33',
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          // Android's launch screen draws the icon about 720 px wide on sharp screens: a bigger one keeps it crisp.
+          // Only big icons: Android takes the closest size and enlarges it for its launch screen (about 720 px wide on
+          // sharp screens), which blurred a 192 px icon; from 512 or 1024 px it only ever shrinks.
           { src: '/icons/icon-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
           { src: '/icons/maskable-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'maskable' },
         ],
