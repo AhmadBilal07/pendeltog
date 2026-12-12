@@ -495,6 +495,11 @@
     // A throw inside the prototype's frame would end its requestAnimationFrame chain and freeze the scene.
     try { P.draw(t); } catch (e) { requestAnimationFrame(draw); }
     try { tickFlag(t); } catch (e) { /* decorative only */ }
+    // Twice a second: keep the flag's lettering reading the right way round (the conductor turns with a
+    // transition, and the direction can change).
+    try {
+      if (!(t - lastOrient < 500)) { lastOrient = t; orientFlag(); }
+    } catch (e) { /* decorative only */ }
     if (ownSnow) { try { drawSnow(t, kind); } catch (e) { /* keep the frame chain alive */ } }
   };
 
@@ -608,6 +613,7 @@
       paintFlag(performance.now());
     }
     stage.classList.toggle('train-rtl', e.direction === 'rtl');
+    orientFlag();
     stage.style.setProperty('--shift-x', (e.shift ? e.shift[0] : 0) + 'cqw');
     stage.style.setProperty('--shift-y', (e.shift ? e.shift[1] : 0) + 'cqw');
   }
@@ -624,6 +630,7 @@
     stage.classList.toggle('scene-idle', next === 'idle');
     stage.classList.toggle('scene-cancelled', next === 'cancelled');
     stage.classList.toggle('scene-stopped', next === 'stopped');
+    orientFlag();
     // From 'stopped' the train simply moves on from where it halted; from resting or parked it starts over.
     if (next === 'running' && was !== 'running' && was !== 'stopped') {
       var wrap = $('trainWrap');
@@ -735,6 +742,41 @@
    * The VY lettering: on the carriage the prototype puts it against the door (x 61-80); here it is centred under
    * the two windows beside it (x 9-48). On the locomotive, centred under its two side windows (x 45-83).
    */
+  /*
+   * Lettering on the mirrored train is turned back to read normally. It is mirrored about a fixed point, the
+   * x it is centred on (all of it is text-anchor middle), in its own coordinates: transform-box view-box with
+   * origin 0 0, like an SVG transform attribute. Mirroring about the text's own box (fill-box) put it in the
+   * wrong place in WebKit (Safari, and Chrome on iPhone): the flag text beside the flag, the VY logos shifted.
+   */
+  var lastFlagFlip = null, lastOrient = 0;
+  /*
+   * The flag faces either way depending on the direction, the cancelled pose and the train's mirroring. Measure
+   * it, once the scene classes are applied, and turn the lettering back only if it would read backwards.
+   */
+  function orientFlag() {
+    var flag = $('flagtext');
+    if (!flag || !flag.getScreenCTM) return;
+    setMirror(flag, 'none');
+    var ctm = flag.getScreenCTM();
+    var flipCss = ctm && ctm.a < 0 ? mirrorAbout(flag) : 'none';
+    if (flipCss !== 'none') setMirror(flag, flipCss);
+    if (flipCss !== lastFlagFlip) { lastFlagFlip = flipCss; flag.removeAttribute('dy'); if (typeof paintFlag === 'function') paintFlag(performance.now()); }
+  }
+  function mirrorAbout(t) {
+    return 'translate(' + 2 * Number(t.getAttribute('x') || 0) + 'px, 0px) scale(-1, 1)';
+  }
+  function setMirror(t, transform) {
+    t.style.transformBox = 'view-box';
+    t.style.transformOrigin = '0px 0px';
+    t.style.transform = transform;
+  }
+  // The train's own lettering (VY, the bus's destination sign): mirrored unless the train runs westbound, which
+  // sets --train-text-flip: none. A variable, so the <use> copies of the carriage follow it too.
+  function unmirrorTrainText() {
+    document.querySelectorAll('#car text, #trainWrap text:not(#flagtext)').forEach(function (t) {
+      setMirror(t, 'var(--train-text-flip, ' + mirrorAbout(t) + ')');
+    });
+  }
   (function centreLogos() {
     var car = document.querySelector('#car text'), loco = document.querySelector('#trainDrawing text');
     if (car) car.setAttribute('x', '28.5');
@@ -743,6 +785,7 @@
   initBirds();
   initBus();
   initFlag();
+  unmirrorTrainText(); // after initBus: the bus's sign is lettering too
   var skyRect = landscape.querySelector('rect[fill="url(#sky)"]');
   var riverRect = landscape.querySelector('rect[fill="url(#river)"]');
   var veilRect = $('veil');

@@ -21,7 +21,7 @@ body.display .feature-progress i,body.display .timerline i{transition:width 1s l
 /* ...and undo the mirroring for lettering on the train (VY branding, delay flag, rail-replacement label). */
 /* A variable, not a selector, switches this off for westbound trains: the extra carriages are <use> copies of #car,
    and copies inherit variables but are not matched by selectors that depend on their surroundings. */
-#trainWrap text,#car text{transform-box:fill-box;transform-origin:center;transform:var(--train-text-flip,scaleX(-1))}
+/* The lettering itself is turned back in bridge.js (mirrorAbout), about its own centre x: fill-box was unreliable in WebKit. */
 /* Westbound routes (destination west of the origin, e.g. Oslo S → Drammen): the train runs right to left, as the
    prototype drew it, with its lettering unmirrored. A parked (cancelled) train stands at the mirrored spot, and the
    conductor's mirrored flag text is turned back to read normally. */
@@ -29,7 +29,6 @@ body.display .feature-progress i,body.display .timerline i{transition:width 1s l
 body.display .train-rtl .train-wrap{animation-name:crossRtl}
 body.display .train-rtl{--train-text-flip:none}
 body.display .train-rtl.scene-cancelled #trainWrap{transform:translateX(430px)}
-body.display .train-rtl.scene-cancelled #flagtext{transform:scaleX(-1)}
 /* No train soon (after the last train of the day until 30 minutes before the first): the train fades out and rests. */
 body.display #trainWrap{transition:opacity 2s ease}
 body.display .scene-idle #trainWrap{opacity:0;animation-play-state:paused}
@@ -42,7 +41,6 @@ body.display .scene-stopped #trainWrap{animation-play-state:paused}
    The conductor is mirrored back (-.77) so the flag points away from the train and its text reads normally. */
 body.display .scene-cancelled #trainWrap{animation:none;transform:translateX(1180px) scaleX(-1)}
 body.display .scene-cancelled #conductor{transform:translate(-70px,41px) scale(-.77,.77)} /* feet on the rails, not the deck's front edge */
-body.display .scene-cancelled #flagtext{transform:none}
 /* The card's amber border marks it while the board is open. Touch screens keep :hover after a tap, which left it
    lit after the board closed, so hover is ignored here and the highlight follows the board instead. */
 body.display .next{transition:border-color .3s ease}
