@@ -43,8 +43,22 @@ function dep(
  * so 14 min to departure and "Leave in 5 min" with a 9-minute walk.
  */
 /** ?demo=<name>: delayed, on-time, cancelled, too-tight, bus, uncertain, track-changed, none. Unknown names: null. */
-export function parseDemoScenario(value: string | null): DemoScenario | null {
+/**
+ * ?demo=cycle: a tour for leaving on screen. Every TOUR_STEP the next situation and the next weather, so in time
+ * every combination comes round.
+ */
+export const DEMO_CYCLE = 'CYCLE';
+export const TOUR_STEP = 5 * 60_000;
+const TOUR_SCENARIOS: DemoScenario[] = ['DELAYED', 'CANCELLED_FIRST', 'TOO_TIGHT', 'BUS', 'UNCERTAIN', 'TRACK_CHANGED', 'ON_TIME', 'NONE'];
+const TOUR_WEATHER: WeatherKind[] = ['CLEAR', 'LIGHT_SNOW', 'PARTLY', 'RAIN', 'FOG', 'HEAVY_SNOW', 'CLOUDY', 'THUNDER', 'SLEET', 'SHOWERS'];
+export function tourStep(now: Instant): { step: number; scenario: DemoScenario; weather: WeatherKind } {
+  const step = Math.floor(now / TOUR_STEP);
+  return { step, scenario: TOUR_SCENARIOS[step % TOUR_SCENARIOS.length]!, weather: TOUR_WEATHER[step % TOUR_WEATHER.length]! };
+}
+
+export function parseDemoScenario(value: string | null): DemoScenario | typeof DEMO_CYCLE | null {
   if (!value) return null;
+  if (value.trim().toLowerCase() === 'cycle') return DEMO_CYCLE;
   const key = value.trim().toUpperCase().replace(/-/g, '_');
   const name = key === 'CANCELLED' ? 'CANCELLED_FIRST' : key;
   const all: DemoScenario[] = ['DELAYED', 'ON_TIME', 'CANCELLED_FIRST', 'TOO_TIGHT', 'BUS', 'UNCERTAIN', 'TRACK_CHANGED', 'NONE'];

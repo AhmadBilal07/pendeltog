@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycleWeather, demoWeather, parseDemoScenario, parseDemoWeather, WEATHER_CYCLE } from '../src/core/demo.ts';
+import { cycleWeather, DEMO_CYCLE, demoWeather, parseDemoScenario, parseDemoWeather, TOUR_STEP, tourStep, WEATHER_CYCLE } from '../src/core/demo.ts';
 import { weatherKind } from '../src/core/weather.ts';
 
 describe('?demo=<scenario>', () => {
@@ -32,5 +32,18 @@ describe('&weather=cycle', () => {
     expect(cycleWeather(60)).toBe('CLEAR');
     expect(cycleWeather(12 * 60)).toBe('CLEAR');
     expect(cycleWeather(23 * 60)).toBe('CLEAR');
+  });
+});
+
+describe('?demo=cycle', () => {
+  it('moves to the next situation and weather every five minutes, and reaches them all', () => {
+    expect(parseDemoScenario('cycle')).toBe(DEMO_CYCLE);
+    const a = tourStep(10 * TOUR_STEP), b = tourStep(11 * TOUR_STEP - 1), c = tourStep(11 * TOUR_STEP);
+    expect(b).toEqual(a);
+    expect(c.scenario).not.toBe(a.scenario);
+    expect(c.weather).not.toBe(a.weather);
+    const steps = Array.from({ length: 40 }, (_, i) => tourStep(i * TOUR_STEP));
+    expect(new Set(steps.map((s) => s.scenario)).size).toBe(8);
+    expect(new Set(steps.map((s) => s.weather)).size).toBe(10);
   });
 });

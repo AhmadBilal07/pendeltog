@@ -1,5 +1,5 @@
 import { config } from '../config.ts';
-import { cycleWeather, demoDepartures, demoWeather, WEATHER_CYCLE, type DemoScenario, type DemoWeather } from '../core/demo.ts';
+import { cycleWeather, DEMO_CYCLE, demoDepartures, demoWeather, tourStep, WEATHER_CYCLE, type DemoScenario, type DemoWeather } from '../core/demo.ts';
 import { effective, type DepartureFeed } from '../core/departure.ts';
 import { DEFAULT_ROUTE, shortName, travelDirection, type Route } from '../core/route.ts';
 import { DEFAULT_SETTINGS, type AppSettings } from '../core/settings.ts';
@@ -26,7 +26,7 @@ export interface ControllerDeps {
   /** Whether the device has a network (navigator.onLine in the app). Default: always online. */
   online?: () => boolean;
   /** Which sample situation demo mode shows (?demo=cancelled and so on). Default DELAYED. */
-  demoScenario?: DemoScenario;
+  demoScenario?: DemoScenario | typeof DEMO_CYCLE;
   /** Which sample weather demo mode shows (&weather=heavy-snow and so on; cycle: all of them through the day). Default CLEAR. */
   demoWeather?: DemoWeather;
 }
@@ -57,6 +57,7 @@ export class DisplayController {
   private readonly met: MetClient;
   private board: BoardState = BOARD_CLOSED;
   private demoAnchor: Instant;
+  private tourStepShown = -1;
   private running: AbortController | null = null;
   private wakeDepartures: AbortController | null = null;
   private readonly departureBackoff = new Backoff();
@@ -238,7 +239,7 @@ export class DisplayController {
         now,
         departures: demo ? this.demoFeed(now) : this.departures.feed,
         departureError: demo ? null : this.departures.error,
-        weather: demo ? demoWeather(this.demoAnchor, this.deps.demoWeather === WEATHER_CYCLE ? cycleWeather(Oslo.minuteOfDay(now)) : this.deps.demoWeather) : this.weather.feed,
+        weather: demo ? demoWeather(this.demoAnchor, this.demoWeatherKind(now)) : this.weather.feed,
         solar: this.solar.day,
         place: this.route.from,
         settings: this.settings,
@@ -254,12 +255,28 @@ export class DisplayController {
     }
   }
 
+  private demoWeatherKind(now: Instant) {
+    const w = this.deps.demoWeather;
+    if (w === WEATHER_CYCLE) return cycleWeather(Oslo.minuteOfDay(now));
+    if (w === undefined && this.deps.demoScenario === DEMO_CYCLE) return tourStep(now).weather;
+    return w;
+  }
+
   /** Demo departures; re-anchored to now once they have all left, so the demo never runs dry. */
   private demoFeed(now: Instant): DepartureFeed {
-    let deps = demoDepartures(this.demoAnchor, this.deps.demoScenario);
-    if (deps.every((d) => effective(d) < now)) {
+    let scenario: DemoScenario | undefined;
+    if (this.deps.demoScenario === DEMO_CYCLE) {
+      // The tour: a new situation every few minutes, its trains counted from when it starts.
+      const tour = tourStep(now);
+      scenario = tour.scenario;
+      if (tour.step !== this.tourStepShown) { this.tourStepShown = tour.step; this.demoAnchor = floorToMinute(now); }
+    } else {
+      scenario = this.deps.demoScenario;
+    }
+    let deps = demoDepartures(this.demoAnchor, scenario);
+    if (scenario !== 'NONE' && deps.every((d) => effective(d) < now)) {
       this.demoAnchor = floorToMinute(now);
-      deps = demoDepartures(this.demoAnchor, this.deps.demoScenario);
+      deps = demoDepartures(this.demoAnchor, scenario);
     }
     return { departures: deps, fetchedAt: now, demo: true };
   }
