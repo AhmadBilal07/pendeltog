@@ -7,6 +7,11 @@ import { arr, bool, instant, isObject, obj, str, type JsonObject } from './json.
  * journey's remaining calls, so we can check it actually stops (and allows alighting) at the
  * destination after the origin. Field names follow the published schema (EstimatedCall,
  * serviceJourneyEstimatedCalls, StopPlace) and were run against the live API.
+ *
+ * Two lists: trains only (estimatedCalls), and the nearest departures of every kind (nearby). A station that is
+ * also a busy metro, tram and bus stop (Nationaltheatret: 4 trains in 40 departures) would otherwise fill the
+ * request with buses and leave one train for the card and none for "After that". Rail replacement buses are
+ * buses, so they come from the second list, which covers the next hour or so even at such a stop.
  */
 export const DEPARTURES_QUERY = `
 query Departures($id: String!, $start: DateTime!, $range: Int!, $n: Int!) {
@@ -14,30 +19,33 @@ query Departures($id: String!, $start: DateTime!, $range: Int!, $n: Int!) {
     id
     name
     estimatedCalls(startTime: $start, timeRange: $range, numberOfDepartures: $n,
-                   arrivalDeparture: departures, includeCancelledTrips: true) {
-      aimedDepartureTime
-      expectedDepartureTime
-      realtime
+                   arrivalDeparture: departures, includeCancelledTrips: true, whiteListedModes: [rail]) { ...call }
+    nearby: estimatedCalls(startTime: $start, timeRange: $range, numberOfDepartures: $n,
+                   arrivalDeparture: departures, includeCancelledTrips: true) { ...call }
+  }
+}
+fragment call on EstimatedCall {
+  aimedDepartureTime
+  expectedDepartureTime
+  realtime
+  cancellation
+  predictionInaccurate
+  forBoarding
+  date
+  quay { id publicCode name }
+  scheduledQuay { id publicCode name }
+  destinationDisplay { frontText }
+  situations { id summary { value language } description { value language } }
+  serviceJourney {
+    id
+    transportSubmode
+    line { id publicCode name transportMode transportSubmode operator { id name } }
+  }
+  serviceJourneyEstimatedCalls {
+    next {
+      forAlighting
       cancellation
-      predictionInaccurate
-      forBoarding
-      date
-      quay { id publicCode name }
-      scheduledQuay { id publicCode name }
-      destinationDisplay { frontText }
-      situations { id summary { value language } description { value language } }
-      serviceJourney {
-        id
-        transportSubmode
-        line { id publicCode name transportMode transportSubmode operator { id name } }
-      }
-      serviceJourneyEstimatedCalls {
-        next {
-          forAlighting
-          cancellation
-          quay { id stopPlace { id parent { id } } }
-        }
-      }
+      quay { id stopPlace { id parent { id } } }
     }
   }
 }`.trim();
@@ -66,12 +74,15 @@ export function parseDepartures(root: unknown, destinationStopIds: ReadonlySet<s
   if (!stop) throw new EnturFormatError('Stop place not found');
   const calls = arr(stop, 'estimatedCalls');
   if (!calls) throw new EnturFormatError('Missing estimatedCalls');
+  // The trains, then the nearest departures of every kind (for rail replacement buses); a train in both is kept once.
+  const all = [...calls, ...(arr(stop, 'nearby') ?? [])];
   let ignored = 0;
   const departures: Departure[] = [];
-  for (const el of calls) {
+  const seen = new Set<string>();
+  for (const el of all) {
     const d = isObject(el) ? parseCall(el, destinationStopIds) : null;
     if (d === null) ignored++;
-    else departures.push(d);
+    else if (!seen.has(d.id)) { seen.add(d.id); departures.push(d); }
   }
   return { stopPlaceName: str(stop, 'name'), departures, ignored };
 }

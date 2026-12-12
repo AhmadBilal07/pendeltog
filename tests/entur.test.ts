@@ -96,3 +96,22 @@ describe('station tracks', () => {
     expect(parseTracks({ data: { stopPlace: null } })).toEqual([]);
   });
 });
+
+describe('trains list and nearby list', () => {
+  const call = (id: string, time: string, mode: string, submode: string) => ({
+    aimedDepartureTime: time, expectedDepartureTime: time, realtime: true, cancellation: false, predictionInaccurate: false,
+    forBoarding: true, date: '2026-12-08', quay: { id: 'q', publicCode: '1', name: 'x' }, scheduledQuay: { id: 'q', publicCode: '1', name: 'x' },
+    destinationDisplay: { frontText: 'Drammen' }, situations: [],
+    serviceJourney: { id, transportSubmode: submode, line: { id: 'L', publicCode: 'R13', name: 'x', transportMode: mode, transportSubmode: submode, operator: null } },
+    serviceJourneyEstimatedCalls: { next: [{ forAlighting: true, cancellation: false, quay: { id: 'q', stopPlace: { id: 'NSR:StopPlace:59952', parent: null } } }] },
+  });
+  it('keeps a train found in both lists once, and takes rail replacement buses from the nearby list', () => {
+    const train = call('T1', '2026-12-08T09:00:00+01:00', 'rail', 'regionalRail');
+    const later = call('T2', '2026-12-08T09:30:00+01:00', 'rail', 'regionalRail');
+    const bus = call('B1', '2026-12-08T09:10:00+01:00', 'bus', 'railReplacementBus');
+    const cityBus = call('B2', '2026-12-08T09:05:00+01:00', 'bus', 'localBus');
+    const root = { data: { stopPlace: { id: 'NSR:StopPlace:58404', name: 'Nationaltheatret', estimatedCalls: [train, later], nearby: [cityBus, train, bus] } } };
+    const r = parseDepartures(root, new Set(['NSR:StopPlace:59952']));
+    expect(r.departures.map((d) => d.id.split('|')[0]).sort()).toEqual(['B1', 'T1', 'T2']);
+  });
+});
