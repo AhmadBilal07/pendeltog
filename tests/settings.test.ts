@@ -17,29 +17,29 @@ describe('settings', () => {
     expect(isDimmed(s, 3 * 60)).toBe(false);
   });
 
-  it('the bad-weather walk applies in heavy snow and sleet only', () => {
-    expect(defaultWalk(appSettings(), 'HEAVY_SNOW') / MINUTE).toBe(12);
-    expect(defaultWalk(appSettings(), 'SLEET') / MINUTE).toBe(12);
+  it('the bad-weather extra (+4 min) applies in heavy snow and sleet only', () => {
+    expect(defaultWalk(appSettings(), 'HEAVY_SNOW') / MINUTE).toBe(13);
+    expect(defaultWalk(appSettings(), 'SLEET') / MINUTE).toBe(13);
     expect(defaultWalk(appSettings(), 'CLEAR') / MINUTE).toBe(9);
     expect(defaultWalk(appSettings(), 'LIGHT_SNOW') / MINUTE).toBe(9);
-    // Set equal to the usual walk, it changes nothing.
-    expect(defaultWalk(appSettings({ badWeatherWalkMinutes: 9 }), 'HEAVY_SNOW') / MINUTE).toBe(9);
+    // Set to 0, it changes nothing.
+    expect(defaultWalk(appSettings({ badWeatherExtraMinutes: 0 }), 'HEAVY_SNOW') / MINUTE).toBe(9);
   });
 
-  it('bad weather can never shorten the walk', () => {
-    const s = appSettings({ walkMinutes: 9, badWeatherWalkMinutes: 5, trackWalkMinutes: { '6': 7 } });
-    expect(defaultWalk(s, 'HEAVY_SNOW') / MINUTE).toBe(9);
-    // The track-6 override gets the same (zero) extra time, not a negative one.
-    expect(plannerFor(s, 'HEAVY_SNOW').trackWalk['6']! / MINUTE).toBe(7);
+  it('the extra is added to every track walk too', () => {
+    const s = appSettings({ walkMinutes: 9, badWeatherExtraMinutes: 4, trackWalkMinutes: { '1': 10, '6': 7 } });
+    expect(plannerFor(s, 'HEAVY_SNOW').trackWalk['1']! / MINUTE).toBe(14);
+    expect(plannerFor(s, 'HEAVY_SNOW').trackWalk['6']! / MINUTE).toBe(11);
+    expect(plannerFor(s, 'CLEAR').trackWalk['6']! / MINUTE).toBe(7);
   });
 
   it('sanitized clamps every numeric setting', () => {
     const wild = sanitized(appSettings({
-      walkMinutes: 0, badWeatherWalkMinutes: 500, dimStartMinute: -5, dimEndMinute: 5000,
+      walkMinutes: 0, badWeatherExtraMinutes: 500, dimStartMinute: -5, dimEndMinute: 5000,
       maxFps: 1000, particleDensity: 7, refreshSeconds: 1, staleAfterMinutes: 0,
     }));
     expect(wild.walkMinutes).toBe(SettingsLimits.WALK_MINUTES.min);
-    expect(wild.badWeatherWalkMinutes).toBe(SettingsLimits.WALK_MINUTES.max);
+    expect(wild.badWeatherExtraMinutes).toBe(SettingsLimits.EXTRA_MINUTES.max);
     expect(wild.dimStartMinute).toBe(0);
     expect(wild.dimEndMinute).toBe(SettingsLimits.MINUTE_OF_DAY.max);
     expect(wild.maxFps).toBe(SettingsLimits.FPS.max);

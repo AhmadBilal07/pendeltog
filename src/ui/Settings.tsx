@@ -224,8 +224,8 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
           <h2 id="sec-walk">Walking to the station</h2>
           <div className="pt-pair">
             <NumberField label="Walk from home to platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
-            {/* Used in heavy snow or sleet; never shorter than the usual walk. */}
-            <NumberField label="Walk in bad weather" value={s.badWeatherWalkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ badWeatherWalkMinutes: v })} />
+            {/* Added to every walk (usual and per track) in heavy snow or sleet. */}
+            <NumberField label="Bad weather buffer" value={s.badWeatherExtraMinutes} range={SettingsLimits.EXTRA_MINUTES} unit="min" onChange={(v) => update({ badWeatherExtraMinutes: v })} />
           </div>
           <TrackWalks s={s} knownTracks={knownTracks} update={update} />
         </section>

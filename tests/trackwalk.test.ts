@@ -45,8 +45,8 @@ describe('walk per track', () => {
 
   it('bad weather adds the same extra time to the track override', () => {
     const s = plannerFor(appSettings({ trackWalkMinutes: { '6': 7 } }), 'HEAVY_SNOW');
-    expect(s.walk / MINUTE).toBe(12);
-    expect(s.trackWalk['6']! / MINUTE).toBe(10);
+    expect(s.walk / MINUTE).toBe(13); // 9 + 4
+    expect(s.trackWalk['6']! / MINUTE).toBe(11); // 7 + 4
   });
 
   it('the display uses the track walk for leave and board', () => {

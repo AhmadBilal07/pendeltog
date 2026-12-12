@@ -10,6 +10,7 @@ interface Range { min: number; max: number }
 /** Valid range of every numeric setting; shared by the settings screen, storage and the display builder. */
 export const SettingsLimits = {
   WALK_MINUTES: { min: 1, max: 60 },
+  EXTRA_MINUTES: { min: 0, max: 30 },
   STALE_MINUTES: { min: 1, max: 30 },
   REFRESH_SECONDS: { min: 30, max: 120 },
   FPS: { min: 10, max: 60 },
@@ -26,7 +27,8 @@ export interface AppSettings {
   /** Track -> walk minutes. Unknown tracks use walkMinutes. */
   trackWalkMinutes: Readonly<Record<string, number>>;
   /** Optional: use a longer walk in heavy snow / sleet (the prototype used 12 min). Off by default. */
-  badWeatherWalkMinutes: number;
+  /** Minutes added to every walk (usual and per track) in heavy snow or sleet. */
+  badWeatherExtraMinutes: number;
   keepScreenOn: boolean;
   /** Dims between dimStartMinute and dimEndMinute; equal values mean never. */
   dimEnabled: boolean;
@@ -45,7 +47,7 @@ export interface AppSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   walkMinutes: 9,
   trackWalkMinutes: {}, // none built in: every station's tracks differ
-  badWeatherWalkMinutes: 12,
+  badWeatherExtraMinutes: 4,
   keepScreenOn: true,
   dimEnabled: true,
   dimStartMinute: 23 * 60,
@@ -61,16 +63,20 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 export const appSettings = (overrides: Partial<AppSettings> = {}): AppSettings => ({ ...DEFAULT_SETTINGS, ...overrides });
 
-/** Default walk for the current weather. Bad weather can only lengthen the walk, never shorten it. */
+/** Extra minutes for the current weather: the bad-weather extra in heavy snow or sleet, else none. */
+export function weatherExtra(s: AppSettings, weather: WeatherKind | null): number {
+  return weather === 'HEAVY_SNOW' || weather === 'SLEET' ? s.badWeatherExtraMinutes : 0;
+}
+
+/** Default walk for the current weather. */
 export function defaultWalk(s: AppSettings, weather: WeatherKind | null): Duration {
-  const bad = weather === 'HEAVY_SNOW' || weather === 'SLEET';
-  return (bad ? Math.max(s.badWeatherWalkMinutes, s.walkMinutes) : s.walkMinutes) * MINUTE;
+  return (s.walkMinutes + weatherExtra(s, weather)) * MINUTE;
 }
 
 export function plannerFor(s: AppSettings, weather: WeatherKind | null): PlannerSettings {
   const walk = defaultWalk(s, weather);
-  // In bad weather each track override gets the same extra time as the default walk.
-  const extra = walk / MINUTE - s.walkMinutes;
+  // In bad weather each track walk gets the same extra time as the usual walk.
+  const extra = weatherExtra(s, weather);
   const trackWalk: Record<string, Duration> = {};
   for (const [track, m] of Object.entries(s.trackWalkMinutes)) trackWalk[track] = (m + extra) * MINUTE;
   return {
@@ -99,7 +105,7 @@ export function sanitized(s: AppSettings): AppSettings {
     ...s,
     walkMinutes: clamp(s.walkMinutes, SettingsLimits.WALK_MINUTES),
     trackWalkMinutes,
-    badWeatherWalkMinutes: clamp(s.badWeatherWalkMinutes, SettingsLimits.WALK_MINUTES),
+    badWeatherExtraMinutes: clamp(s.badWeatherExtraMinutes, SettingsLimits.EXTRA_MINUTES),
     dimStartMinute: clamp(s.dimStartMinute, SettingsLimits.MINUTE_OF_DAY),
     dimEndMinute: clamp(s.dimEndMinute, SettingsLimits.MINUTE_OF_DAY),
     maxFps: clamp(s.maxFps, SettingsLimits.FPS),
