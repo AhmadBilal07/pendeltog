@@ -722,12 +722,7 @@
     if (shown) return;
     shown = true;
     requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        document.body.classList.add('ready');
-        call('painted');
-        // The loading screen (src/scene/loader.html) is gone once faded out, so its animations stop too.
-        setTimeout(function () { var l = $('loader'); if (l) l.remove(); }, 700);
-      });
+      requestAnimationFrame(function () { document.body.classList.add('ready'); call('painted'); });
     });
   }
 
@@ -917,116 +912,8 @@
   trainLayer.id = 'trainLayer';
   trainLayer.appendChild($('trainWrap').parentNode);
   fogLayer.appendChild($('fog'));
-  /*
-   * The rest of the scene is split the same way, so what moves (the drifting clouds, the shimmering water) is redrawn
-   * on its own instead of making the browser redraw every hill, tree and house each frame: the sky stays in the
-   * scene's own <svg>, then come the clouds, the ground (hills, trees, town, river), the water's movement, the
-   * bridge (with the film grain) and the birds, each an <svg> with the same viewBox, stacked in that order and kept
-   * on the GPU (bridge.css .scene-layer). Gradients, filters and shapes in the scene's <defs> work across them.
-   */
-  var parts = Array.prototype.slice.call(landscape.children);
-  function from(id, toId) {
-    var a = parts.indexOf($(id)), b = toId ? parts.indexOf($(toId)) : parts.length;
-    return a < 0 || b < 0 ? [] : parts.slice(a, b);
-  }
-  function splitLayer(name, nodes) {
-    var l = sceneLayer('scene-layer ' + name);
-    nodes.forEach(function (n) { l.appendChild(n); });
-    return l;
-  }
-  // Taken before anything is moved, as the water's group, the ground's end, is taken apart below.
-  var groundNodes = from('v3Terrain', 'waterDetail');
-  var bridgeNodes = from('bridge').filter(function (n) { return n !== $('birds'); });
-  /*
-   * The water's shimmer is three bands of ripples drifting to and fro and fading, and the town's lights on the water
-   * brightening and dimming. Redrawn every frame they were most of the scene's cost, so each band gets a layer of
-   * its own, and it is that layer that drifts and fades, as the train's does: the GPU moves a finished picture
-   * (bridge.css .flow-layer, .glow-layer). Each band keeps a copy of #waterDetail's attributes (strokes, the drop).
-   */
-  var waterDetail = $('waterDetail');
-  var flowLayers = Array.prototype.slice.call(waterDetail.querySelectorAll('.waterFlow')).map(function (g) {
-    var wrap = waterDetail.cloneNode(false);
-    wrap.removeAttribute('id');
-    wrap.appendChild(g);
-    return splitLayer('water-layer flow-layer ' + ((g.getAttribute('class') || '').match(/flow\d/) || [''])[0], [wrap]);
-  });
-  var glowLayer = splitLayer('water-layer glow-layer', [$('cityReflections')]);
-  waterDetail.remove();
-  /*
-   * The clouds the same way: each drifts slowly to and fro (46 to 72 s), and redrawn every frame they kept the
-   * browser repainting. So each cloud gets a layer that drifts as a whole (bridge.css .cloud-layer), by the
-   * prototype's distance times the cloud's own width scale. #clouds and #extraClouds stay, empty, where they were:
-   * the prototype sets the weather's cloud cover on them (opacity), and that is copied to the copies around each cloud.
-   */
-  var cloudsG = $('clouds'), extraG = $('extraClouds'), cloudCopies = { clouds: [], extraClouds: [] };
-  function copyOf(g) {
-    var c = g.cloneNode(false);
-    c.removeAttribute('id');
-    cloudCopies[g.id].push(c);
-    return c;
-  }
-  var cloudLayers = Array.prototype.slice.call(cloudsG.querySelectorAll('.cloud')).map(function (cloud) {
-    var placed = cloud.parentNode, outer = copyOf(cloudsG), holder = outer;
-    var scale = /scale\(\s*([\d.]+)/.exec(placed.getAttribute('transform') || '');
-    if (extraG && extraG.contains(cloud)) { holder = copyOf(extraG); outer.appendChild(holder); }
-    holder.appendChild(placed);
-    var speed = cloud.classList.contains('c2') ? 'c2' : cloud.classList.contains('c3') ? 'c3' : 'c1';
-    var l = splitLayer('cloud-layer ' + speed, [outer]);
-    l.style.setProperty('--cloud-scale', scale ? scale[1] : '1');
-    return l;
-  });
-  [cloudsG, extraG].forEach(function (g) {
-    if (!g) return;
-    function copy() {
-      var v = g.getAttribute('opacity');
-      cloudCopies[g.id].forEach(function (c) { if (v === null) c.removeAttribute('opacity'); else c.setAttribute('opacity', v); });
-    }
-    copy();
-    new MutationObserver(copy).observe(g, { attributes: true, attributeFilter: ['opacity'] });
-  });
-  var birdLayer = splitLayer('bird-layer', [$('birds')]);
-  var splitLayers = cloudLayers.concat([splitLayer('ground-layer', groundNodes)], flowLayers, [glowLayer],
-    [splitLayer('bridge-layer', bridgeNodes), birdLayer]);
-  var lastLayer = landscape;
-  splitLayers.concat([trainLayer, fogLayer]).forEach(function (l) { lastLayer.after(l); lastLayer = l; });
-  var allLayers = splitLayers.concat([trainLayer, fogLayer]);
-  /*
-   * The birds' wing beats are SMIL animations, which go on while the weather hides the birds (opacity 0) and kept
-   * their layer redrawing: they are paused with them. (Their glide across the sky is CSS, paused in bridge.css.)
-   */
-  /*
-   * The fog's four bands drift to and fro under one blur (#mist), redrawn and blurred again every frame. Each band
-   * gets a layer of its own that drifts as a whole (bridge.css .band-layer), with the blur done once. The bands are
-   * blurred one by one now, so the blur's area is fixed to the one the group had (its box plus 10%: y 379-632), which
-   * also clips the softest edges as before. #fog stays, empty: the prototype sets the fog's density on it (opacity).
-   */
-  var fogG = $('fog'), fogDefs = document.querySelector('.landscape defs'), fogCopies = [];
-  fogDefs.appendChild(svgEl('filter', { id: 'mistBand', filterUnits: 'userSpaceOnUse', x: -600, y: 379, width: 2810, height: 253 }))
-    .appendChild(svgEl('feGaussianBlur', { stdDeviation: 16 }));
-  var bandLayers = Array.prototype.slice.call(fogG.querySelectorAll('.fogband')).map(function (band, i) {
-    var copy = fogG.cloneNode(false);
-    copy.removeAttribute('id');
-    copy.setAttribute('filter', 'url(#mistBand)');
-    copy.appendChild(band);
-    fogCopies.push(copy);
-    var l = sceneLayer('fog-layer band-layer ' + (i % 2 ? 'band-even' : 'band-odd'));
-    l.appendChild(copy);
-    return l;
-  });
-  function fogDensity() {
-    var v = fogG.getAttribute('opacity');
-    fogCopies.forEach(function (c) { if (v === null) c.removeAttribute('opacity'); else c.setAttribute('opacity', v); });
-  }
-  fogDensity();
-  new MutationObserver(fogDensity).observe(fogG, { attributes: true, attributeFilter: ['opacity'] });
-  var lastBand = fogLayer;
-  bandLayers.forEach(function (l) { lastBand.after(l); lastBand = l; allLayers.push(l); });
-  var birdsG = $('birds');
-  function birdsBeat() {
-    if (birdsG.getAttribute('opacity') === '0') birdLayer.pauseAnimations(); else birdLayer.unpauseAnimations();
-  }
-  birdsBeat();
-  new MutationObserver(birdsBeat).observe(birdsG, { attributes: true, attributeFilter: ['opacity'] });
+  landscape.after(trainLayer);
+  trainLayer.after(fogLayer);
   var fitted = '';
   /*
    * Portrait (phones held upright): the scene is drawn wider than the screen (bridge.css: .landscape and the
@@ -1048,7 +935,8 @@
     if (key === fitted) return;
     fitted = key;
     landscape.setAttribute('viewBox', '0 ' + (-top) + ' ' + SCENE_W + ' ' + (SCENE_H + extra));
-    allLayers.forEach(function (l) { l.setAttribute('viewBox', landscape.getAttribute('viewBox')); });
+    trainLayer.setAttribute('viewBox', landscape.getAttribute('viewBox'));
+    fogLayer.setAttribute('viewBox', landscape.getAttribute('viewBox'));
     skyExt.setAttribute('y', -top - 1); skyExt.setAttribute('height', top > 0 ? top + 2 : 0);
     waterExt.setAttribute('height', bottom > 0 ? bottom + 1 : 0);
     veilRect.setAttribute('y', Math.min(0, -top)); veilRect.setAttribute('height', 570 + Math.max(0, top));
