@@ -134,3 +134,5 @@ body.display #following .f-track{justify-self:end}
 body.display #following .following-empty{grid-column:1/-1;font-size:1.05cqw;opacity:.8}
 /* With motion reduced the scene is paused: birds would hang in the sky, so they are left out. */
 .stage[data-reduced=true] #birds{display:none}
+/* Dimmed at night: the info boxes are left out; only the clock, weather and the dark scene remain. */
+body.display .stage[data-night=true] .bottom{visibility:hidden;opacity:0}
