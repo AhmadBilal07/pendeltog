@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   keepScreenOn: true,
   dimEnabled: true,
   dimStartMinute: 23 * 60,
-  dimEndMinute: 6 * 60,
+  dimEndMinute: 5 * 60,
   motion: 'FULL',
   maxFps: 30,
   particleDensity: 1,

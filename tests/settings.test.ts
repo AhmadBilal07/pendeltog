@@ -63,3 +63,12 @@ describe('defaults', () => {
     expect(DEFAULT_SETTINGS.trackWalkMinutes).toEqual({});
   });
 });
+
+describe('dim defaults', () => {
+  it('dims from 11 PM until 5 AM', async () => {
+    const { isDimmed, appSettings } = await import('../src/core/settings.ts');
+    const s = appSettings();
+    expect(isDimmed(s, 4 * 60 + 59)).toBe(true);
+    expect(isDimmed(s, 5 * 60)).toBe(false);
+  });
+});
