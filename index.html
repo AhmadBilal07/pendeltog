@@ -99,6 +99,11 @@ body.display #board .rows:focus-visible{outline:2px solid #eec381;outline-offset
 /* The headings stay in place as the table scrolls; they are dimmed by colour, not opacity, so their background
    stays solid and the rows pass underneath unseen. */
 body.display #board .tablehead{position:sticky;top:0;z-index:1;background:rgb(10,16,28);box-shadow:0 -4px 0 rgb(10,16,28);opacity:1;color:rgba(233,237,242,.6)}
+/* Header and rows share a side inset (in line with the boxes above), so the columns line up and the table does
+   not start at the very edge. The header is a quiet rounded band (opaque, as it stays put over the rows). */
+body.display #board .tablehead,body.display #board .departure{padding-left:1cqw;padding-right:1cqw}
+body.display #board .tablehead{background:rgb(21,29,42);border-radius:.6cqw;padding-top:.5cqw;padding-bottom:.5cqw;
+  font-size:.68cqw;font-weight:600;letter-spacing:.12em;color:rgba(233,237,242,.55);border-bottom:1px solid rgba(255,255,255,.08)}
 
 
 /* The flag's pole only sways a little; the cloth itself ripples (see initFlag in bridge.js). */
