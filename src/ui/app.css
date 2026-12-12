@@ -77,8 +77,11 @@
 /* Appears briefly when a mouse moves or a remote key is pressed; never on screen for long (burn-in). */
 .pt-gear {
   position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
-  width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
-  font-size: 26px; line-height: 1; color: #e9edf2; background: rgba(18, 26, 37, .78);
+  width: 52px; height: 52px; border-radius: 50%; cursor: pointer;
+  font-size: 26px; line-height: 1; color: #e9edf2;
+  /* Translucent glass: the scene shows through, softened. */
+  background: rgba(18, 26, 37, .32); border: 1px solid rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
   opacity: 0; pointer-events: none; transition: opacity .3s;
 }
 #app-root > .pt-gear { pointer-events: none; }
