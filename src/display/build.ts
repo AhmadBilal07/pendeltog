@@ -1,4 +1,4 @@
-import { delayMinutes } from '../core/departure.ts';
+import { delayMinutes, effective } from '../core/departure.ts';
 import { moonView } from '../core/moon.ts';
 import { plan as makePlan } from '../core/planner.ts';
 import { monthFraction } from '../core/season.ts';
@@ -47,8 +47,9 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
     weather: weatherView(forecast, kind),
     card: buildCard(plan, feed, problem, i.destinationName),
     following: (plan?.following ?? []).map((d) => {
-      // The timetable time with the delay in red right after it: "12:34 PM (+2 min)".
-      const [t, p] = Oslo.clockParts(d.scheduled);
+      // When it leaves (delays included), as on the card above, with the delay in red right after it:
+      // "12:36 PM (+2 min)". The timetable time made a late train look out of order (9:47 PM below 10:17 PM).
+      const [t, p] = Oslo.clockParts(effective(d));
       return { time: t, period: p, line: lineName(d), delay: delayMinutes(d) > 0 ? `(+${delayMinutes(d)} min)` : '', right: trackShort(d) };
     }),
     followingEmpty: problem ?? (feed === null ? 'Waiting for departures' : 'No later departures'),

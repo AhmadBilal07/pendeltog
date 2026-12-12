@@ -6,11 +6,11 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden;-webkit-user-sele
 body>main,#app-root{transition:opacity .5s ease}
 body:not(.ready)>main,body:not(.ready) #app-root{opacity:0}
 body.display .shell{max-width:none;margin:0;padding:0}
-body.display .stage{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:size;background:#000}
+body.display .stage{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0;box-shadow:none;container-type:size;background:#000}
 /* Full height on every screen. On screens taller than the 1610×720 scene (laptops, tablets, TVs) bridge.js
    extends the sky upwards and the water downwards to fill it, so nothing is stretched, cropped or letterboxed.
    Screens wider than the scene keep narrow side bars. */
-body.display .stage .frame{inset:auto;width:min(100vw,calc(100vh * 1610 / 720));height:100%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;overflow:hidden}
+body.display .stage .frame{inset:auto;width:min(100vw,calc(100vh * 1610 / 720));width:min(100vw,calc(100dvh * 1610 / 720));height:100%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);container-type:inline-size;overflow:hidden}
 /* OLED burn-in mitigation: tiny periodic shift of the overlay text, driven natively. */
 body.display .clockbox,body.display .weatherbox,body.display .bottom{translate:var(--shift-x,0) var(--shift-y,0);transition:translate 2s ease}
 /* Progress bars get a new width once a second from the native state; ease between the steps. */
@@ -169,7 +169,7 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
  */
 @media (orientation:portrait){
   /* One size unit: 1% of the width, but no more than half a percent of the height (tablets, short phones). */
-  body.display .stage{--u:min(1vw,.5vh)}
+  body.display .stage{--u:min(1vw,.5vh);--u:min(1vw,.5dvh)}
   body.display .landscape,body.display .train-layer,body.display .fog-layer{width:calc(100% * 1610 / 700);left:calc(-100% * 680 / 700);right:auto}
   body.display .train-rtl .landscape,body.display .train-rtl .train-layer,body.display .train-rtl .fog-layer{left:calc(-100% * 230 / 700)}
   body.display .clockbox{top:4.5%;left:5.5%}
@@ -232,6 +232,10 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
  */
 body.display .board{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,16,28,.96);will-change:transform}
 /*
+ * 100dvh (above): the visible height. 100vh in Safari is the height with its toolbars hidden, so with the toolbar
+ * showing, the bottom of the scene (the boxes, upright) was behind it. 100vh stays as the fallback.
+ */
+/*
  * The scene fills the whole screen (viewport-fit=cover, tools/build-scene.mjs), behind the iPhone's camera cutout,
  * rounded corners and status bar; the text and boxes keep clear of them: their distance from each edge is the
  * design's plus the space iOS reports there (0 on other screens).
@@ -242,7 +246,8 @@ body.display .board{backdrop-filter:none;-webkit-backdrop-filter:none;background
   body.display .weatherbox{right:calc(4% + var(--safe-r))}
   body.display .stage.board-open .weatherbox{left:calc(4% + var(--safe-l))}
   body.display .bottom{left:calc(4% + var(--safe-l));right:calc(4% + var(--safe-r))}
-  body.display .stage.board-open .bottom{right:48.5%}
+  /* With the schedule open the next-train box ends 2% before it, both moved in from the cutout on the right. */
+  body.display .stage.board-open .bottom{right:calc(48.5% + var(--safe-r))}
   body.display .board{right:calc(2.5% + var(--safe-r))}
 }
 @media (orientation:portrait){

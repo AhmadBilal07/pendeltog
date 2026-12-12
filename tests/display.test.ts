@@ -167,10 +167,10 @@ describe('display state', () => {
     expect(s.board.rows.filter((r) => r.next)).toHaveLength(1);
   });
 
-  it('later trains show the timetable time, with the delay beside them', () => {
+  it('later trains show when they leave, with the delay beside them; the board keeps the timetable time', () => {
     const late = train('b', oslo(2026, 12, 8, 9, 40), { expected: oslo(2026, 12, 8, 9, 43) });
     const s = state([train('a', now + minutes(20)), late]);
-    expect(s.following[0]).toMatchObject({ time: '9:40', period: 'AM', delay: '(+3 min)' });
+    expect(s.following[0]).toMatchObject({ time: '9:43', period: 'AM', delay: '(+3 min)' });
     expect(s.board.rows.find((r) => r.line === late.line && r.status.includes('late'))?.time).toBe('9:40 AM');
   });
 
