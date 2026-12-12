@@ -17,7 +17,6 @@ body.display .feature-progress i,body.display .timerline i{transition:width 1s l
 /* The scene train runs left to right with its nose on the right (the prototype runs it right to left).
    scaleX(-1) mirrors the train about its own origin, so it occupies [t-W, t] on screen (W up to ~615px):
    it starts fully off-screen at the left (t<=0) and ends fully off-screen at the right (t>=1610+W). */
-@keyframes cross{0%{transform:translateX(-130px) scaleX(-1)}100%{transform:translateX(2250px) scaleX(-1)}}
 /* ...and undo the mirroring for lettering on the train (VY branding, delay flag, rail-replacement label). */
 /* A variable, not a selector, switches this off for westbound trains: the extra carriages are <use> copies of #car,
    and copies inherit variables but are not matched by selectors that depend on their surroundings. */
@@ -25,21 +24,14 @@ body.display .feature-progress i,body.display .timerline i{transition:width 1s l
 /* Westbound routes (destination west of the origin, e.g. Oslo S → Drammen): the train runs right to left, as the
    prototype drew it, with its lettering unmirrored. A parked (cancelled) train stands at the mirrored spot, and the
    conductor's mirrored flag text is turned back to read normally. */
-@keyframes crossRtl{0%{transform:translateX(1700px)}100%{transform:translateX(-680px)}}
-body.display .train-rtl .train-wrap{animation-name:crossRtl}
 body.display .train-rtl{--train-text-flip:none}
-body.display .train-rtl.scene-cancelled #trainWrap{transform:translateX(430px)}
 /* No train soon (after the last train of the day until 30 minutes before the first): the train fades out and rests. */
-body.display #trainWrap{transition:opacity 2s ease}
-body.display .scene-idle #trainWrap{opacity:0;animation-play-state:paused}
 /* ...and so do the two text boxes: nothing to catch, so nothing to show until the train starts again. */
 body.display .bottom{transition:translate 2s ease,opacity 2s ease,visibility 0s}
 body.display .scene-idle .bottom{opacity:0;visibility:hidden;pointer-events:none;transition:translate 2s ease,opacity 2s ease,visibility 0s 2s}
 /* No internet: the train stops where it is, and moves on when the connection is back. */
-body.display .scene-stopped #trainWrap{animation-play-state:paused}
 /* A cancelled train stands parked, with the conductor in front of it holding a "Cancelled" flag.
    The conductor is mirrored back (-.77) so the flag points away from the train and its text reads normally. */
-body.display .scene-cancelled #trainWrap{animation:none;transform:translateX(1180px) scaleX(-1)}
 body.display .scene-cancelled #conductor{transform:translate(-70px,41px) scale(-.77,.77)} /* feet on the rails, not the deck's front edge */
 /* The card's amber border marks it while the board is open. Touch screens keep :hover after a tap, which left it
    lit after the board closed, so hover is ignored here and the highlight follows the board instead. */
@@ -98,7 +90,6 @@ body.display .flag{animation:flagsway 4s ease-in-out infinite alternate}
 @keyframes flagsway{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
 
 /* A replacement bus drives slower than the train crosses. */
-body.display .vehicle-bus .train-wrap{animation-duration:40s}
 
 /* "After that" rows: the time (with its AM/PM) bold and tabular, the line as a quiet label,
    the track on the right. */
@@ -134,3 +125,24 @@ body.display #following .following-empty{grid-column:1/-1;font-size:1.05cqw;opac
 .stage[data-reduced=true] #birds{display:none}
 /* Dimmed at night: the info boxes are left out; only the clock, weather and the dark scene remain. */
 body.display .stage[data-night=true] .bottom{visibility:hidden;opacity:0}
+/*
+ * The train's own layer (bridge.js sceneLayer): an <svg> over the scene, slid across as a whole, which the GPU
+ * does without repainting the scene. Distances are scene units as a share of the layer's width (1610 units).
+ * Eastbound the train inside is mirrored (nose to the right); westbound it runs as the prototype drew it.
+ * Cancelled: parked at a fixed spot. No train soon: faded out and resting. No internet: halted where it is.
+ */
+@keyframes crossLayer{0%{transform:translateX(calc(-130 / 1610 * 100%))}100%{transform:translateX(calc(2250 / 1610 * 100%))}}
+@keyframes crossLayerRtl{0%{transform:translateX(calc(1700 / 1610 * 100%))}100%{transform:translateX(calc(-680 / 1610 * 100%))}}
+body.display .train-layer,body.display .fog-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body.display .train-layer{overflow:visible;will-change:transform;animation:crossLayer 22s linear infinite;animation-delay:-5.5s;transition:opacity 2s ease}
+body.display .fog-layer{overflow:hidden}
+body.display #trainWrap{animation:none !important;transform:scaleX(-1)}
+body.display .train-rtl #trainWrap{transform:none}
+body.display .train-rtl .train-layer{animation-name:crossLayerRtl}
+body.display .vehicle-bus .train-layer{animation-duration:40s}
+body.display .scene-idle .train-layer{opacity:0;animation-play-state:paused}
+body.display .scene-stopped .train-layer{animation-play-state:paused}
+body.display .scene-cancelled .train-layer{animation:none;transform:translateX(calc(1180 / 1610 * 100%))}
+body.display .train-rtl.scene-cancelled .train-layer{transform:translateX(calc(430 / 1610 * 100%))}
+body.display .stage[data-night=true] .train-layer,body.display .stage[data-night=true] .fog-layer{filter:brightness(.35)}
+body.display .stage[data-reduced=true] .train-layer{animation-play-state:paused}

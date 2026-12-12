@@ -240,6 +240,7 @@
     if (pole) pole.after(svgEl('circle', { cx: 17, cy: -97, r: 3, fill: '#d8cfbd' }));
     paintFlag(0);
   }
+  var flagLettersKey = '', flagLetterXs = [];
   function paintFlag(t) {
     if (!flagCloth) return;
     if (flagStill) t = 0;
@@ -251,16 +252,25 @@
     flagFoldGrad.setAttribute('gradientTransform', 'translate(' + ((t / FLAG.period * FLAG.wave) % FLAG.wave).toFixed(2) + ' 0)');
     // Letters: each lifted with the cloth at its centre. The lettering may be mirrored back (CSS) to
     // read normally on a mirrored train; then a letter sits over the mirrored spot of the cloth.
-    var chars = flagText.getNumberOfChars();
-    if (!chars) return;
+    // Where each letter sits along the cloth is measured once per label and way round (measuring forces the
+    // browser to lay the text out, which was costly 30 times a second on phones); the ripple only moves it up and down.
     var flipped = (flagText.getCTM().a < 0) !== (flagCloth.getCTM().a < 0);
+    var key = flagText.textContent + '|' + flagText.getAttribute('textLength') + '|' + flipped + '|' + flagText.getAttribute('x');
+    if (key !== flagLettersKey) {
+      flagLettersKey = key; flagLetterXs = [];
+      var chars = flagText.getNumberOfChars();
+      var box = flagText.getBBox(), mid = box.x + box.width / 2;
+      for (i = 0; i < chars; i++) {
+        var c = flagText.getExtentOfChar(i), cx = c.x + c.width / 2;
+        flagLetterXs.push(flipped ? 2 * mid - cx : cx);
+      }
+    }
+    if (!flagLetterXs.length) return;
     // Relative shifts (dy), not absolute y: an absolute y would start a new text chunk at every letter and
     // break the centring and the fitted length.
-    var box = flagText.getBBox(), mid = box.x + box.width / 2, dys = [], prev = 0;
-    for (i = 0; i < chars; i++) {
-      var c = flagText.getExtentOfChar(i), cx = c.x + c.width / 2;
-      x = flipped ? 2 * mid - cx : cx;
-      var off = flagOffset(x, t);
+    var dys = [], prev = 0;
+    for (i = 0; i < flagLetterXs.length; i++) {
+      var off = flagOffset(flagLetterXs[i], t);
       dys.push((off - prev).toFixed(2)); prev = off;
     }
     flagText.setAttribute('dy', dys.join(' '));
@@ -273,6 +283,7 @@
   function fitFlagText() {
     var t = $('flagtext');
     if (!t) return;
+    flagLettersKey = ''; // measure the letters again
     t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
     var w = 0;
     try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
@@ -280,9 +291,10 @@
   }
   // Fonts can arrive after the first label is set: measure again once they are in.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitFlagText(); if (typeof paintFlag === 'function') paintFlag(performance.now()); });
-  // Called from the frame loop; only while the conductor is out, and at most ~30 times a second.
+  // Called from the frame loop; only while the conductor is out, and at most 20 times a second (smooth enough for
+  // a slow ripple, and lighter for phones).
   function tickFlag(t) {
-    if (!flagCloth || flagStill || t - flagLast < 33) return;
+    if (!flagCloth || flagStill || t - flagLast < 50) return;
     var conductor = $('conductor');
     if (!conductor || conductor.getAttribute('opacity') === '0') return;
     flagLast = t;
@@ -485,6 +497,15 @@
     }
     ctx.globalAlpha = 1;
   }
+  // Phones: the weather canvas at 1x (the prototype sizes it up to 1.5x); it is redrawn every frame. This observer
+  // is registered after the prototype's, so it runs after it on every resize.
+  function phoneCanvas() {
+    if (Math.min(innerWidth, innerHeight) >= 600 || devicePixelRatio <= 1) return;
+    var r = canvas.getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  }
+  if (window.ResizeObserver) new ResizeObserver(phoneCanvas).observe(canvas);
+  phoneCanvas();
   draw = function (t) {
     if (display() && S && S.env && S.env.fps) {
       if (t - lastDraw < 1000 / S.env.fps - 2) { requestAnimationFrame(draw); return; }
@@ -633,7 +654,7 @@
     orientFlag();
     // From 'stopped' the train simply moves on from where it halted; from resting or parked it starts over.
     if (next === 'running' && was !== 'running' && was !== 'stopped') {
-      var wrap = $('trainWrap');
+      var wrap = $('trainLayer') || $('trainWrap');
       wrap.style.animation = 'none'; void wrap.getBoundingClientRect();
       wrap.style.animation = ''; wrap.style.animationDelay = '0s';
     }
@@ -825,6 +846,22 @@
   skyRect.after(skyExt);
   $('stars').after(starsExt);
   riverRect.after(waterExt);
+  /*
+   * Layers, for phones: the scene is one large drawing, and anything moving inside it made the browser repaint all
+   * of it (hills, town, trees, filters) every frame, which made the train jerky on phones. So the train (with the
+   * conductor and flag) gets its own layer, an <svg> over the scene that is slid across as a whole on the GPU
+   * (bridge.css .train-layer), and the fog, drawn over the train, gets one above it. Same viewBox as the scene.
+   */
+  function sceneLayer(cls) {
+    var l = svgEl('svg', { 'class': cls, viewBox: landscape.getAttribute('viewBox'), preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    return l;
+  }
+  var trainLayer = sceneLayer('train-layer'), fogLayer = sceneLayer('fog-layer');
+  trainLayer.id = 'trainLayer';
+  trainLayer.appendChild($('trainWrap').parentNode);
+  fogLayer.appendChild($('fog'));
+  landscape.after(trainLayer);
+  trainLayer.after(fogLayer);
   var fitted = '';
   function fitScene() {
     var w = frameEl.clientWidth, h = frameEl.clientHeight;
@@ -836,6 +873,8 @@
     if (key === fitted) return;
     fitted = key;
     landscape.setAttribute('viewBox', '0 ' + (-top) + ' ' + SCENE_W + ' ' + (SCENE_H + extra));
+    trainLayer.setAttribute('viewBox', landscape.getAttribute('viewBox'));
+    fogLayer.setAttribute('viewBox', landscape.getAttribute('viewBox'));
     skyExt.setAttribute('y', -top - 1); skyExt.setAttribute('height', top > 0 ? top + 2 : 0);
     waterExt.setAttribute('height', bottom > 0 ? bottom + 1 : 0);
     veilRect.setAttribute('y', Math.min(0, -top)); veilRect.setAttribute('height', 570 + Math.max(0, top));
