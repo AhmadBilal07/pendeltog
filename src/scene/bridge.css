@@ -140,6 +140,9 @@ body.display .train-layer,body.display .fog-layer,body.display .scene-layer{posi
 /* The scene's layers (bridge.js, splitLayer): each kept on the GPU, so one moving part redraws only its own layer. */
 body.display .landscape,body.display .scene-layer{will-change:transform}
 body.display .scene-layer{overflow:hidden}
+/* Layers that drift as a whole (clouds, the water's bands, the fog's bands) are not cut at their own edges, which
+   move with them: a cloud near the side would be cut off as its layer drifts in. The stage clips them instead. */
+body.display .cloud-layer,body.display .flow-layer,body.display .band-layer{overflow:visible}
 /* Parts of the scene the weather has hidden (opacity 0: birds when it is not clear, fog, clouds) stand still, so
    they do not redraw their layer every frame for nothing. */
 body.display .stage [opacity="0"] *{animation-play-state:paused}
