@@ -97,11 +97,11 @@ body.display .flag{animation:flagsway 4s ease-in-out infinite alternate}
 /* A replacement bus drives slower than the train crosses. */
 body.display .vehicle-bus .train-wrap{animation-duration:40s}
 
-/* "After that" rows: the time styled like the card's (bold, tabular, small AM/PM), the line as a quiet label,
+/* "After that" rows: the time (with its AM/PM) bold and tabular, the line as a quiet label,
    the track on the right. */
 body.display .following-line{align-items:baseline}
 body.display .following-line .f-when{display:flex;align-items:baseline;gap:.3cqw}
 body.display .following-line .f-time{font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-body.display .following-line .f-period{font-size:.72em;font-weight:600;opacity:.75;margin-left:-.12cqw}
+body.display .following-line .f-period{font-weight:650;opacity:1} /* AM/PM in the time's own style */
 body.display .following-line .f-line{margin-left:.35cqw;font-size:.8em;font-weight:600;opacity:.6;letter-spacing:.02em}
 body.display .following-line .f-track{font-size:.9em;opacity:.65}
