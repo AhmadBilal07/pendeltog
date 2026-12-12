@@ -19,13 +19,13 @@ describe('saved settings', () => {
   });
 
   it('keeps good values and drops wrong types, unknown choices and unknown keys', () => {
-    const s = decodeSettings({ walkMinutes: 12, bufferMinutes: '3', motion: 'WILD', dataMode: 'DEMO', dimEnabled: 'yes', extra: 1, nearHomeTrack: null });
+    const s = decodeSettings({ walkMinutes: 12, bufferMinutes: '3', motion: 'WILD', dataMode: 'DEMO', dimEnabled: 'yes', extra: 1, nearHomeTrack: '6' });
     expect(s.walkMinutes).toBe(12);
     expect('bufferMinutes' in s).toBe(false); // a setting that no longer exists is dropped
     expect(s.motion).toBe('FULL');
     expect(s.dataMode).toBe('DEMO');
     expect(s.dimEnabled).toBe(true);
-    expect(s.nearHomeTrack).toBeNull();
+    expect('nearHomeTrack' in s).toBe(false); // the closest-track setting no longer exists
     expect(s).not.toHaveProperty('extra');
   });
 
@@ -40,7 +40,7 @@ describe('saved settings', () => {
     const storage = new MemoryStorage();
     const prefs = new Preferences(storage);
     expect(prefs.loadRoute()).toBeNull();
-    const s = appSettings({ walkMinutes: 11, trackWalkMinutes: { '1': 5 }, nearHomeTrack: '1', motion: 'REDUCED' });
+    const s = appSettings({ walkMinutes: 11, trackWalkMinutes: { '1': 5 }, motion: 'REDUCED' });
     prefs.saveSettings(s);
     prefs.saveRoute(DEFAULT_ROUTE);
     const again = new Preferences(storage);

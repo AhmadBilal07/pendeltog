@@ -8,11 +8,6 @@ export interface PlannerSettings {
   trackWalk: Readonly<Record<string, Duration>>;
   buffer: Duration;
   includeReplacementBus: boolean;
-  /**
-   * The track close to home, if any: it uses its own walk time and may be caught on foot below the running
-   * floor. Null means every track needs the running floor.
-   */
-  nearHomeTrack: string | null;
 }
 
 export const DEFAULT_PLANNER: PlannerSettings = {
@@ -20,7 +15,6 @@ export const DEFAULT_PLANNER: PlannerSettings = {
   trackWalk: {},
   buffer: 0,
   includeReplacementBus: true,
-  nearHomeTrack: '6',
 };
 
 export const plannerSettings = (overrides: Partial<PlannerSettings> = {}): PlannerSettings => ({ ...DEFAULT_PLANNER, ...overrides });
@@ -104,8 +98,8 @@ export function plan(all: readonly Departure[], now: Instant, s: PlannerSettings
   const remaining = (d: Departure) => effective(d) - now;
   const walkReachable = (d: Departure) => remaining(d) >= reachBy(s, d);
   const runReachable = (d: Departure) => remaining(d) >= RUN_FLOOR;
-  const nearHome = (d: Departure) => s.nearHomeTrack !== null && d.track?.trim() === s.nearHomeTrack;
-  const reachable = (d: Departure) => runReachable(d) || (nearHome(d) && walkReachable(d));
+  // Catchable by running (at least RUN_FLOOR away), or on foot when the walk to its track is short enough.
+  const reachable = (d: Departure) => runReachable(d) || walkReachable(d);
   const tooLate = (d: Departure) => !reachable(d) && remaining(d) >= TOO_LATE_UNTIL;
 
   // The soonest train that can be caught, or that is too late but still close enough to keep showing.

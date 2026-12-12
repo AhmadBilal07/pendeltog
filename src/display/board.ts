@@ -79,7 +79,7 @@ function notices(i: DisplayInputs, plan: Plan | null, feed: DepartureFeed | null
           out.push(`${at} leaves too soon for a ${Math.floor(walkFor(planner, skipped) / MINUTE)}-minute walk${skipped.track !== null ? ` to track ${skipped.track}` : ''}.`);
           break;
         case 'RUN_TOO_SOON':
-          out.push(`${at} is under ${clock(RUN_FLOOR)} away${planner.nearHomeTrack !== null ? ` and not on track ${planner.nearHomeTrack}` : ''}. The next catchable train is on the main screen.`);
+          out.push(`${at} is under ${clock(RUN_FLOOR)} away, too soon to walk${skipped.track !== null ? ` to track ${skipped.track}` : ''}. The next catchable train is on the main screen.`);
           break;
         default:
           break;

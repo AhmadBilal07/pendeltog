@@ -54,7 +54,7 @@ tools/build-scene.mjs Builds index.html from the prototype and bridge
 tests/                Vitest unit tests
 ```
 
-The train rules are unchanged from the Android app: the same tests, ported case by case. See the Android README on `main` for the full rules (walk per track, the 6:30 running floor, "Too late now" until 5:00). One change: the "closest track" (track 6 by default) is now a setting, ready for the station picker.
+The train rules are unchanged from the Android app: the same tests, ported case by case. See the Android README on `main` for the full rules (walk per track, the 6:30 running floor, "Too late now" until 5:00). One change: the "near-home track" exception is gone; any train whose track you can walk to in time counts as catchable, even under the 6:30 running floor.
 
 The scene, the departure card and the departure board are the prototype's own markup, written by `bridge.js` from one display state object the app sends once a second. All text is set with `textContent`. React draws only the app's own screens on top (settings, station picker), so the approved artwork and animation are never re-implemented.
 

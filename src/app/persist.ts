@@ -43,8 +43,6 @@ export function decodeSettings(raw: unknown): AppSettings {
       const fallback = DEFAULT_SETTINGS[key];
       if (key === 'trackWalkMinutes') {
         if (isRecord(value)) s[key] = Object.fromEntries(Object.entries(value).filter(([, m]) => typeof m === 'number'));
-      } else if (key === 'nearHomeTrack') {
-        if (value === null || (typeof value === 'string' && value.trim() !== '')) s[key] = value;
       } else if (CHOICES[key]) {
         if (CHOICES[key].includes(value)) s[key] = value;
       } else if (typeof value === typeof fallback && (typeof value !== 'number' || Number.isFinite(value))) {

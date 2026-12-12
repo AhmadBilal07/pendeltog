@@ -79,7 +79,7 @@ function TimeField({ label, value, onChange }: { label: string; value: number; o
   );
 }
 
-/** Walking times for single tracks, and the closest track. */
+/** Walking times for single tracks. */
 function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: string[]; update: (p: Partial<AppSettings>) => void }) {
   const id = useId();
   const [track, setTrack] = useState('');
@@ -88,14 +88,12 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
   const m = Number(minutes);
   const t = track.trim();
   const free = knownTracks.filter((k) => !(k in s.trackWalkMinutes));
-  // Closest track: any track of the station, plus any with a walk set (they may not be in Entur's list).
-  const allTracks = [...new Set([...knownTracks, ...entries.map(([tr]) => tr)])].sort((a, b) => a.localeCompare(b, 'no', { numeric: true }));
   const canAdd = t !== '' && t.length <= 8 && Number.isInteger(m) && m >= SettingsLimits.WALK_MINUTES.min && m <= SettingsLimits.WALK_MINUTES.max;
 
   function remove(tr: string) {
     const rest = { ...s.trackWalkMinutes };
     delete rest[tr];
-    update({ trackWalkMinutes: rest, ...(s.nearHomeTrack === tr ? { nearHomeTrack: null } : {}) });
+    update({ trackWalkMinutes: rest });
   }
 
   return (
@@ -133,15 +131,6 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
           setMinutes('');
         }}>Add</button>
       </div>
-      {allTracks.length > 0 && (
-        <div className="pt-field">
-          <label htmlFor={`${id}-near`}>Closest track</label>
-          <select id={`${id}-near`} value={s.nearHomeTrack ?? ''} onChange={(e) => update({ nearHomeTrack: e.target.value || null })}>
-            <option value="">None</option>
-            {allTracks.map((tr) => <option key={tr} value={tr}>Track {tr}</option>)}
-          </select>
-        </div>
-      )}
     </div>
   );
 }
@@ -203,7 +192,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
   function setRoute(from: Station, to: Station) {
     if (from.id === to.id) return;
     // Track walks belong to the station you leave from: a new From station starts without them.
-    if (from.id !== route.from.id) update({ trackWalkMinutes: {}, nearHomeTrack: null });
+    if (from.id !== route.from.id) update({ trackWalkMinutes: {} });
     onRoute({ from, to });
   }
 
@@ -270,7 +259,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
             onConfirm={() => {
               setConfirmReset(false);
               // The built-in track 6 walk is Drammen's; other stations start without track walks.
-              onSettings(route.from.id === DEFAULT_ROUTE.from.id ? DEFAULT_SETTINGS : { ...DEFAULT_SETTINGS, trackWalkMinutes: {}, nearHomeTrack: null });
+              onSettings(route.from.id === DEFAULT_ROUTE.from.id ? DEFAULT_SETTINGS : { ...DEFAULT_SETTINGS, trackWalkMinutes: {} });
             }}
           />
         )}

@@ -25,8 +25,6 @@ export interface AppSettings {
   walkMinutes: number;
   /** Track -> walk minutes. Unknown tracks use walkMinutes. */
   trackWalkMinutes: Readonly<Record<string, number>>;
-  /** The track close to home: its own walk time, and it may be caught on foot below the running floor. */
-  nearHomeTrack: string | null;
   /** Optional: use a longer walk in heavy snow / sleet (the prototype used 12 min). Off by default. */
   badWeatherWalkMinutes: number;
   keepScreenOn: boolean;
@@ -47,7 +45,6 @@ export interface AppSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   walkMinutes: 9,
   trackWalkMinutes: { '6': 7 },
-  nearHomeTrack: '6',
   badWeatherWalkMinutes: 12,
   keepScreenOn: true,
   dimEnabled: true,
@@ -81,7 +78,6 @@ export function plannerFor(s: AppSettings, weather: WeatherKind | null): Planner
     trackWalk,
     buffer: 0, // no extra margin: the walk is the whole lead time (a margin saved by older versions is ignored)
     includeReplacementBus: s.includeReplacementBus,
-    nearHomeTrack: s.nearHomeTrack,
   };
 }
 

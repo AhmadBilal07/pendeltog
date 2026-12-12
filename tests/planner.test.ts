@@ -156,17 +156,17 @@ describe('departure planner', () => {
     expect(plan([train('a', now + minutes(4))], now, walk9).kind).toBe('MAY_MISS');
   });
 
-  it('a short walk on another track still needs the run floor', () => {
-    // A 3-minute walk could reach a train 4:30 out, but only the near-home track may go below the running floor.
+  it('a short walk catches a train below the run floor, on any track', () => {
+    // A 3-minute walk reaches a train 4:30 out: no special track needed (there used to be a "near-home" track).
     const short = plannerSettings({ walk: minutes(3) });
     const tight = train('a', now + seconds(4 * 60 + 30), { track: '3' });
     const next = train('b', now + minutes(20), { track: '3' });
     const p = plan([tight, next], now, short);
-    expect(p.primary!.id).toBe('b');
-    expect(p.skipReason).toBe('RUN_TOO_SOON');
+    expect(p.primary!.id).toBe('a');
+    expect(p.kind).toBe('CATCHABLE');
   });
 
-  it('the near-home track keeps its own short walk below the run floor', () => {
+  it('a track with its own short walk can be caught below the run floor', () => {
     const s = plannerSettings({ walk: minutes(9), trackWalk: { '6': minutes(5) } });
     const p = plan([train('a', now + minutes(6), { track: '6' })], now, s);
     expect(p.kind).toBe('CATCHABLE');
@@ -194,12 +194,13 @@ describe('departure planner', () => {
     expect(p.following.map((d) => d.id)).toEqual(['t2', 't3', 't4']);
   });
 
-  it('without a near-home track, no track may be caught below the run floor', () => {
-    // New with configurable stations: the track-6 exception is a setting, not a rule for everyone.
-    const s = plannerSettings({ walk: minutes(9), trackWalk: { '6': minutes(5) }, nearHomeTrack: null });
-    const tight = train('a', now + minutes(6), { track: '6' });
+  it('below the run floor, a train is still catchable when the walk to its track fits', () => {
+    const s = plannerSettings({ walk: minutes(9), trackWalk: { '6': minutes(5) } });
     const later = train('b', now + minutes(20), { track: '6' });
-    const p = plan([tight, later], now, s);
+    // Track 6: a 5-minute walk, 6 minutes left: catchable on foot.
+    expect(plan([train('a', now + minutes(6), { track: '6' }), later], now, s).kind).toBe('CATCHABLE');
+    // Track 3: the 9-minute walk does not fit and 6 minutes is under the run floor: too late.
+    const p = plan([train('a', now + minutes(6), { track: '3' }), later], now, s);
     expect(p.primary!.id).toBe('a');
     expect(p.kind).toBe('TOO_LATE');
   });
