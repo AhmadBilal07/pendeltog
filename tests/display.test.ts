@@ -51,7 +51,7 @@ describe('display state', () => {
     expect(s.clock).toEqual({ time: '9:12', period: 'AM' });
     expect(s.date).toBe('Tuesday 8 December');
     expect(s.card.label).toBe('Next to Oslo S');
-    expect(s.card.time).toBe('9:26'); // the expected departure, delay included
+    expect(s.card.time).toBe('9:22'); // the timetable time; the delay (+4 min) is shown beside it
     expect(s.card.period).toBe('AM');
     expect(s.card.info).toBe('R11');
     expect(s.card.delay).toBe('+4 min');
@@ -167,11 +167,11 @@ describe('display state', () => {
     expect(s.board.rows.filter((r) => r.next)).toHaveLength(1);
   });
 
-  it('later trains show the time they actually leave, with the delay beside them', () => {
+  it('later trains show the timetable time, with the delay beside them', () => {
     const late = train('b', oslo(2026, 12, 8, 9, 40), { expected: oslo(2026, 12, 8, 9, 43) });
     const s = state([train('a', now + minutes(20)), late]);
-    expect(s.following[0]).toMatchObject({ time: '9:43', period: 'AM', delay: '(+3 min)' });
-    expect(s.board.rows.find((r) => r.line === late.line && r.status.includes('late'))?.time).toBe('9:43 AM');
+    expect(s.following[0]).toMatchObject({ time: '9:40', period: 'AM', delay: '(+3 min)' });
+    expect(s.board.rows.find((r) => r.line === late.line && r.status.includes('late'))?.time).toBe('9:40 AM');
   });
 
   it('with no internet the times stay, the card says so and the train stops', () => {

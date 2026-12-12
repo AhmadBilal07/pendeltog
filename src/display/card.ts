@@ -1,4 +1,4 @@
-import { delayMinutes, effective, type DepartureFeed } from '../core/departure.ts';
+import { delayMinutes, type DepartureFeed } from '../core/departure.ts';
 import type { Plan } from '../core/planner.ts';
 import { Oslo } from '../core/time.ts';
 import { feedTags, leaveText, lineName, minutesText, trackText } from './format.ts';
@@ -31,7 +31,8 @@ export function buildCard(plan: Plan | null, feed: DepartureFeed | null, error: 
   if (plan.skipReason === 'RUN_TOO_SOON') tags.push({ text: 'Earlier train too late to catch', kind: 'alert' });
 
   const minutes = plan.departureMinutes ?? 0;
-  const [time, period] = Oslo.clockParts(effective(p));
+  // The timetable time, with any delay shown beside it in red ("12:10 PM · +4 min"): never time and delay added up.
+  const [time, period] = Oslo.clockParts(p.scheduled);
   const track = trackText(p);
   let a11y = `${label}: ${lineName(p)} at ${Oslo.time12(p.scheduled)}, departs in ${minutesText(minutes)}`;
   if (delay !== null) a11y += `, delayed ${minutesText(delayMinutes(p))}`;

@@ -118,7 +118,7 @@ function rows(plan: Plan | null, planner: PlannerSettings, now: Instant): BoardR
     else if (d.status === 'SCHEDULED_ONLY') [status, tone] = ['Scheduled', 'muted'];
     else [status, tone] = [`Leave by ${Oslo.time12(effective(d) - reachBy(planner, d))}`, 'muted'];
     return {
-      time: Oslo.time12(effective(d)), // when it actually leaves; the status says how late
+      time: Oslo.time12(d.scheduled), // the timetable time; the status says how late
       line: lineName(d),
       dest: d.destination,
       status,
