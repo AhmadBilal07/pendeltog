@@ -166,6 +166,10 @@
 .pt-accordion[open] > summary { margin-bottom: 2px; }
 .pt-accordion[open] > :not(summary) { margin-left: 14px; }
 
+/* Icon-only button (delete a track walk). */
+.pt-panel button.pt-icon { min-height: 0; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; color: #91a0b0; background: none; border-radius: 8px; }
+.pt-panel button.pt-icon:hover { color: #ff9b8e; background: #2a1d22; }
+
 @media (max-width: 620px) {
   .pt-route { grid-template-columns: 1fr; }
   .pt-route .pt-swap { padding-top: 0; justify-content: flex-start; }

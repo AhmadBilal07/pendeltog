@@ -109,7 +109,11 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
             <li key={tr}>
               <span>Track {tr}</span>
               <span>{mins} min</span>
-              <button type="button" className="pt-link" onClick={() => remove(tr)} aria-label={`Remove track ${tr}`}>Remove</button>
+              <button type="button" className="pt-icon" onClick={() => remove(tr)} aria-label={`Delete track ${tr}`} title="Delete">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" />
+                </svg>
+              </button>
             </li>
           ))}
         </ul>
