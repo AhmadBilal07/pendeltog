@@ -136,7 +136,41 @@ body.display .stage[data-night=true] .bottom{visibility:hidden;opacity:0}
  */
 @keyframes crossLayer{0%{transform:translateX(calc(-130 / 1610 * 100%))}100%{transform:translateX(calc(2250 / 1610 * 100%))}}
 @keyframes crossLayerRtl{0%{transform:translateX(calc(1700 / 1610 * 100%))}100%{transform:translateX(calc(-680 / 1610 * 100%))}}
-body.display .train-layer,body.display .fog-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body.display .train-layer,body.display .fog-layer,body.display .scene-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* The scene's layers (bridge.js, splitLayer): each kept on the GPU, so one moving part redraws only its own layer. */
+body.display .landscape,body.display .scene-layer{will-change:transform}
+body.display .scene-layer{overflow:hidden}
+/* Parts of the scene the weather has hidden (opacity 0: birds when it is not clear, fog, clouds) stand still, so
+   they do not redraw their layer every frame for nothing. */
+body.display .stage [opacity="0"] *{animation-play-state:paused}
+/* The water's bands and the town's lights on the water drift and glow as whole layers, on the GPU (bridge.js,
+   flowLayers): the prototype's waterDrift and waterGlow, moved from the groups to their layers. */
+body.display .flow-layer .waterFlow,body.display .glow-layer #cityReflections{animation:none}
+body.display .flow-layer{animation:flowLayer 13s ease-in-out infinite alternate}
+body.display .flow-layer.flow1{animation-duration:19s;animation-direction:alternate-reverse}
+body.display .flow-layer.flow2{animation-duration:27s;animation-delay:-6s}
+@keyframes flowLayer{from{transform:translateX(calc(-4 / 1610 * 100%));opacity:.68}to{transform:translateX(calc(6 / 1610 * 100%));opacity:1}}
+body.display .glow-layer{animation:glowLayer 7s ease-in-out infinite alternate}
+@keyframes glowLayer{from{filter:brightness(.8)}to{filter:brightness(1.16)}}
+/* At night every layer is dimmed to 35% (filter), which the glow's own filter replaces: so it is dimmed in it. */
+body.display .stage[data-night=true] .glow-layer{animation-name:glowLayerNight}
+@keyframes glowLayerNight{from{filter:brightness(.28)}to{filter:brightness(.406)}}
+/* Each cloud drifts as a whole layer (bridge.js, cloudLayers): the prototype's drift (-58 to 72 units, alternate,
+   linear), times the cloud's width scale; its speeds as before. */
+body.display .cloud-layer .cloud{animation:none}
+body.display .cloud-layer{animation:cloudLayer 46s linear infinite alternate}
+body.display .cloud-layer.c2{animation-duration:72s;animation-delay:-25s}
+body.display .cloud-layer.c3{animation-duration:61s;animation-delay:-18s}
+@keyframes cloudLayer{from{transform:translateX(calc(-58 * var(--cloud-scale) / 1610 * 100%))}to{transform:translateX(calc(72 * var(--cloud-scale) / 1610 * 100%))}}
+/* The fog's bands drift as whole layers (bridge.js, bandLayers): the prototype's fog (±130 units; the even ones
+   slower and the other way). */
+body.display .band-layer .fogband{animation:none}
+body.display .band-layer{will-change:transform;animation:bandLayer 18s ease-in-out infinite alternate}
+body.display .band-layer.band-even{animation-duration:27s;animation-direction:alternate-reverse}
+@keyframes bandLayer{from{transform:translateX(calc(-130 / 1610 * 100%))}to{transform:translateX(calc(130 / 1610 * 100%))}}
+body.display .stage.pause .band-layer,body.display .band-layer:has([opacity="0"]),
+body.display .stage.pause .cloud-layer,body.display .cloud-layer:has([opacity="0"]),
+body.display .stage.pause .flow-layer,body.display .stage.pause .glow-layer,body.display .glow-layer:has(>[opacity="0"]){animation-play-state:paused}
 body.display .train-layer{overflow:visible;will-change:transform;animation:crossLayer 22s linear infinite;animation-delay:-5.5s;transition:opacity 2s ease}
 body.display .fog-layer{overflow:hidden}
 body.display #trainWrap{animation:none !important;transform:scaleX(-1)}
@@ -147,7 +181,7 @@ body.display .scene-idle .train-layer{opacity:0;animation-play-state:paused}
 body.display .scene-stopped .train-layer{animation-play-state:paused}
 body.display .scene-cancelled .train-layer{animation:none;transform:translateX(calc(1180 / 1610 * 100%))}
 body.display .train-rtl.scene-cancelled .train-layer{transform:translateX(calc(430 / 1610 * 100%))}
-body.display .stage[data-night=true] .train-layer,body.display .stage[data-night=true] .fog-layer{filter:brightness(.35)}
+body.display .stage[data-night=true] .train-layer,body.display .stage[data-night=true] .fog-layer,body.display .stage[data-night=true] .scene-layer{filter:brightness(.35)}
 body.display .stage[data-reduced=true] .train-layer{animation-play-state:paused}
 /* Open Sans for all text (its @font-face is in src/ui/app.css); form controls take it too. */
 body{font-family:'Open Sans Variable','Open Sans',system-ui,sans-serif}
@@ -170,8 +204,8 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
 @media (orientation:portrait){
   /* One size unit: 1% of the width, but no more than half a percent of the height (tablets, short phones). */
   body.display .stage{--u:min(1vw,.5vh)}
-  body.display .landscape,body.display .train-layer,body.display .fog-layer{width:calc(100% * 1610 / 700);left:calc(-100% * 680 / 700);right:auto}
-  body.display .train-rtl .landscape,body.display .train-rtl .train-layer,body.display .train-rtl .fog-layer{left:calc(-100% * 230 / 700)}
+  body.display .landscape,body.display .train-layer,body.display .fog-layer,body.display .scene-layer{width:calc(100% * 1610 / 700);left:calc(-100% * 680 / 700);right:auto}
+  body.display .train-rtl .landscape,body.display .train-rtl .train-layer,body.display .train-rtl .fog-layer,body.display .train-rtl .scene-layer{left:calc(-100% * 230 / 700)}
   body.display .clockbox{top:4.5%;left:5.5%}
   body.display .date{font-size:calc(3.9 * var(--u))}
   body.display .clock{font-size:calc(21 * var(--u));margin-left:calc(-1 * var(--u))}
