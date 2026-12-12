@@ -2,6 +2,7 @@ import { parseDemoScenario, parseDemoWeather } from './core/demo.ts';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { App } from './ui/App.tsx';
 import { DisplayController, safeLocalStorage } from './app/controller.ts';
 import { Preferences } from './app/persist.ts';
@@ -74,7 +75,9 @@ if (!root) throw new Error('index.html has no #app-root; run npm run build:scene
 createRoot(root).render(
   <StrictMode>
     <App display={display} prefs={prefs} search={search} wake={wake} firstRun={savedRoute === null && !params.has('preview')} demoVisit={demoVisit} />
-    {/* Vercel Web Analytics: page views, no cookies. Sends only once deployed on Vercel. */}
+    {/* Vercel Web Analytics (page views, no cookies) and Speed Insights (real users' load and responsiveness
+        timings). Both send only once deployed on Vercel, with each enabled for the project. */}
     <Analytics />
+    <SpeedInsights />
   </StrictMode>,
 );
