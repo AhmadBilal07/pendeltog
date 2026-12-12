@@ -176,17 +176,21 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
 
         <section aria-labelledby="sec-route">
           <h2 id="sec-route">Route</h2>
-          <StationPicker label="From" value={route.from} otherId={route.to.id} search={search} onChange={(st) => setRoute(st, route.to)} />
-          <div className="pt-swap">
-            <button type="button" className="pt-secondary" onClick={() => setRoute(route.to, route.from)} aria-label="Swap From and To">⇅ Swap</button>
+          <div className="pt-route">
+            <StationPicker label="From" value={route.from} otherId={route.to.id} search={search} onChange={(st) => setRoute(st, route.to)} />
+            <div className="pt-swap">
+              <button type="button" className="pt-secondary" onClick={() => setRoute(route.to, route.from)} aria-label="Swap From and To" title="Swap From and To">⇄</button>
+            </div>
+            <StationPicker label="To" value={route.to} otherId={route.from.id} search={search} onChange={(st) => setRoute(route.from, st)} />
           </div>
-          <StationPicker label="To" value={route.to} otherId={route.from.id} search={search} onChange={(st) => setRoute(route.from, st)} />
         </section>
 
         <section aria-labelledby="sec-walk">
           <h2 id="sec-walk">Walking to the station</h2>
-          <NumberField label="Usual walk to the platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
-          <NumberField label="Extra margin" value={s.bufferMinutes} range={SettingsLimits.BUFFER_MINUTES} unit="min" onChange={(v) => update({ bufferMinutes: v })} />
+          <div className="pt-pair">
+            <NumberField label="Usual walk to the platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
+            <NumberField label="Extra margin" value={s.bufferMinutes} range={SettingsLimits.BUFFER_MINUTES} unit="min" onChange={(v) => update({ bufferMinutes: v })} />
+          </div>
           <TrackWalks s={s} knownTracks={knownTracks} update={update} />
           <Toggle label="Longer walk in heavy snow or sleet" checked={s.badWeatherWalkEnabled} onChange={(v) => update({ badWeatherWalkEnabled: v })} />
           {s.badWeatherWalkEnabled && (
@@ -199,12 +203,12 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
           <Toggle label="Include replacement buses" checked={s.includeReplacementBus} onChange={(v) => update({ includeReplacementBus: v })} />
         </section>
 
-        <section aria-labelledby="sec-display">
+        <section aria-labelledby="sec-display" className="pt-grid">
           <h2 id="sec-display">Display</h2>
           <Toggle label="Keep the screen on" hint={wakeHint(wakeStatus)} checked={s.keepScreenOn} onChange={(v) => update({ keepScreenOn: v })} />
           <Toggle label="Dim at night" checked={s.dimEnabled} onChange={(v) => update({ dimEnabled: v })} />
           {s.dimEnabled && (
-            <div className="pt-pair">
+            <div className="pt-pair pt-span">
               <TimeField label="From" value={s.dimStartMinute} onChange={(m) => update({ dimStartMinute: m })} />
               <TimeField label="Until" value={s.dimEndMinute} onChange={(m) => update({ dimEndMinute: m })} />
             </div>
