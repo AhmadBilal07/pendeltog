@@ -476,27 +476,76 @@
       }
     });
   }
+  /*
+   * The far and middle flakes (800 in heavy snow) are too small for their own flutter to show, so they are drawn
+   * once onto transparent sheets the size of the canvas, and each frame the sheets slide down and with the wind
+   * (wrapping round): a few large draws instead of hundreds of small ones, which phones could not keep up with.
+   * Each layer is split over SHEETS_PER_LAYER sheets with a little different speed, so the snow keeps its depth.
+   * The few large soft flakes close by are still drawn one by one, fluttering.
+   */
+  var SHEETS_PER_LAYER = 3, sheets = [], sheetsKey = '';
+  function bakeSheets(kind, w, h) {
+    var density = S && S.env && typeof S.env.density === 'number' ? Math.min(1, S.env.density) : 1;
+    var unit = w / 1610;
+    sheets = [];
+    SNOW_LAYERS[kind].forEach(function (L) {
+      if (L[7]) return; // soft flakes are drawn one by one
+      var n = Math.round(L[0] * density);
+      for (var k = 0; k < SHEETS_PER_LAYER; k++) {
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var g = c.getContext('2d'), u = (k + 0.5) / SHEETS_PER_LAYER;
+        for (var i = k; i < n; i += SHEETS_PER_LAYER) {
+          var sz = L[1] + (L[2] - L[1]) * Math.random(), r = sz * unit * 1.6;
+          var x = Math.random() * w, y = Math.random() * h;
+          g.globalAlpha = L[3] + (L[4] - L[3]) * Math.random();
+          // drawn again across the edges it touches, so the sheet wraps without a seam
+          for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) {
+            var px = x + dx * w, py = y + dy * h;
+            if (px + r < 0 || px - r > w || py + r < 0 || py - r > h) continue;
+            g.drawImage(FLAKE, px - r, py - r, 2 * r, 2 * r);
+          }
+        }
+        sheets.push({ c: c, fall: L[5] + (L[6] - L[5]) * u, depth: L[5] / 0.23, ox: Math.random() * w, oy: Math.random() * h });
+      }
+    });
+  }
   function drawSnow(t, kind) {
     var key = kind + '|' + (S && S.env ? S.env.density : '');
     if (key !== flakesKey) { flakesKey = key; makeFlakes(kind); }
     var dt = Math.min(0.05, (t - lastSnowT) / 1000 || 0.016); lastSnowT = t;
-    var frozen = $('pause').checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var frozen = $('pause').checked || reducedMotion();
     var w = canvas.width, h = canvas.height, unit = w / 1610;
     var wind = kind === 'heavySnow' ? 0.05 : 0.018; // widths per second, at the nearest depth
+    var sk = key + '|' + w + 'x' + h;
+    if (sk !== sheetsKey) { sheetsKey = sk; bakeSheets(kind, w, h); }
+    for (var j = 0; j < sheets.length; j++) {
+      var sh = sheets[j];
+      if (!frozen) {
+        sh.oy = (sh.oy + dt * sh.fall * h) % h;
+        sh.ox = (sh.ox + dt * wind * (0.4 + sh.depth) * w) % w;
+      }
+      var x0 = Math.round(sh.ox), y0 = Math.round(sh.oy);
+      ctx.drawImage(sh.c, x0, y0); ctx.drawImage(sh.c, x0 - w, y0);
+      ctx.drawImage(sh.c, x0, y0 - h); ctx.drawImage(sh.c, x0 - w, y0 - h);
+    }
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
+      if (!f.soft) continue;
       if (!frozen) {
         f.y += dt * f.fall;
         f.x += dt * (wind * (0.4 + f.depth)) + Math.sin(t * 0.001 * f.wob + f.phase) * f.wobAmp * dt * 6;
         if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
         if (f.x > 1.03) f.x = -0.03; else if (f.x < -0.03) f.x = 1.03;
       }
-      var r = f.size * unit * (f.soft ? 2.2 : 1.6);
+      var r = f.size * unit * 2.2;
       ctx.globalAlpha = f.alpha;
-      ctx.drawImage(f.soft ? FLAKE_SOFT : FLAKE, f.x * w - r, f.y * h - r, 2 * r, 2 * r);
+      ctx.drawImage(FLAKE_SOFT, f.x * w - r, f.y * h - r, 2 * r, 2 * r);
     }
     ctx.globalAlpha = 1;
   }
+  // Asked every frame: the answer is kept (it only changes with the system setting).
+  var reducedMq = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reducedMotion() { return !!(reducedMq && reducedMq.matches); }
   // Phones: the weather canvas at 1x (the prototype sizes it up to 1.5x); it is redrawn every frame. This observer
   // is registered after the prototype's, so it runs after it on every resize.
   function phoneCanvas() {
