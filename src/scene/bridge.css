@@ -197,7 +197,27 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
   body.display #following .following-empty{font-size:calc(3.6 * var(--u))}
   /* The detailed schedule covers the screen; the boxes and weather wait behind it. */
   body.display .board{left:4%;right:4%;top:4%;bottom:4%;width:auto;border-radius:calc(4.5 * var(--u));padding:calc(5 * var(--u)) calc(4.5 * var(--u));gap:calc(3 * var(--u))}
-  body.display .stage.board-open .bottom,body.display .stage.board-open .weatherbox{visibility:hidden}
+  body.display .stage.board-open .bottom,body.display .stage.board-open .weatherbox,body.display .stage.board-open .clockbox{visibility:hidden}
+  body.display .board-title{font-size:calc(5.4 * var(--u))}
+  body.display .board-sub{font-size:calc(3.3 * var(--u));margin-top:calc(.6 * var(--u))}
+  body.display .board .close{font-size:calc(5 * var(--u));line-height:1;padding:calc(1.2 * var(--u)) calc(2.8 * var(--u));border-radius:calc(2.2 * var(--u))}
+  body.display #board .notice{font-size:calc(3.1 * var(--u));padding:calc(1.6 * var(--u)) calc(2.6 * var(--u));border-radius:calc(1.6 * var(--u))}
+  /* Rows on two lines for the narrow screen: time, line, destination and track, with the status under the
+     destination. The heading keeps Time, Line, Destination and Track. */
+  body.display #board .tablehead,body.display #board .departure{grid-template-columns:calc(17 * var(--u)) calc(13 * var(--u)) 1fr max-content;
+    column-gap:calc(2.4 * var(--u));padding-left:calc(3 * var(--u));padding-right:calc(3 * var(--u))}
   body.display #board .tablehead{font-size:calc(2.6 * var(--u));border-radius:calc(2 * var(--u));padding-top:calc(1.6 * var(--u));padding-bottom:calc(1.6 * var(--u))}
-  body.display .departure{padding:calc(2.2 * var(--u)) 0;font-size:calc(3.6 * var(--u))}
+  body.display #board .tablehead span:nth-child(4),body.display #board .tablehead span:nth-child(6){display:none}
+  body.display #board .tablehead span:nth-child(5),body.display #board .departure>:nth-child(5){grid-column:4;grid-row:1;justify-self:end}
+  body.display #board .departure{padding-top:calc(2.4 * var(--u));padding-bottom:calc(2.4 * var(--u));font-size:calc(3.7 * var(--u));row-gap:calc(.5 * var(--u));align-items:center}
+  body.display #board .departure>:nth-child(1){grid-column:1;grid-row:1}
+  body.display #board .departure>:nth-child(2){grid-column:2;grid-row:1}
+  body.display #board .departure>:nth-child(3){grid-column:3;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.display #board .departure>:nth-child(4){grid-column:3/5;grid-row:2;font-size:calc(3.1 * var(--u))}
+  body.display #board .departure .rowtime{font-size:calc(3.7 * var(--u))}
+  body.display #board .departure .muted{font-size:calc(3.1 * var(--u))}
+  body.display #board .linebadge{font-size:calc(3.1 * var(--u));padding:calc(.3 * var(--u)) calc(1.2 * var(--u));border-radius:calc(1.2 * var(--u))}
+  body.display #board .departure.next-row{box-shadow:inset calc(.9 * var(--u)) 0 0 #eec381;border-radius:calc(1.6 * var(--u))}
+  body.display .board-footer{font-size:calc(3 * var(--u))}
+  body.display .timerline{height:calc(.8 * var(--u))}
 }
