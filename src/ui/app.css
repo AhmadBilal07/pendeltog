@@ -135,6 +135,18 @@
 .pt-panel .pt-confirm button { min-height: 32px; padding: 4px 14px; font-size: 14px; font-weight: 600; border-radius: 8px; }
 .pt-panel .pt-confirm button.pt-danger { background: #e5675a; color: #fff; }
 
+/* Dropdowns drawn like the other inputs: no system arrow, our own chevron with room around it. */
+.pt-panel select {
+  -webkit-appearance: none; appearance: none; cursor: pointer; padding-left: 12px; padding-right: 34px; min-width: 120px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23eec381' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 12px 8px;
+}
+.pt-panel select:hover { border-color: #4a5c72; }
+.pt-panel select option { background: #0b1119; color: #e9edf2; }
+/* The track box suggests known tracks as you type, without the browser's own arrow. */
+.pt-panel input[list]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
+.pt-panel .pt-track-add input { text-align: center; }
+
 @media (max-width: 620px) {
   .pt-route { grid-template-columns: 1fr; }
   .pt-route .pt-swap { padding-top: 0; justify-content: flex-start; }
