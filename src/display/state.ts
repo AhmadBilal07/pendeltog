@@ -47,6 +47,8 @@ export interface BoardRow {
   statusClass: RowTone;
   track: string;
   cancelled: boolean;
+  /** The train on the main screen's card: highlighted. */
+  next: boolean;
 }
 
 export interface BoardView {

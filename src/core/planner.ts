@@ -70,7 +70,7 @@ export interface Plan {
   skipped: Departure | null;
   /** The next FOLLOWING_COUNT running departures after the primary, by effective time. */
   following: Departure[];
-  /** Up to BOARD_ROWS other upcoming departures for the board, including cancelled ones. */
+  /** Up to BOARD_ROWS upcoming departures for the board: the primary, any too late to catch, and cancelled ones. */
   board: Departure[];
   /** The primary train is catchable only by running: closer than the walk, but at or above the running floor. */
   mustRun: boolean;
@@ -127,7 +127,7 @@ export function plan(all: readonly Departure[], now: Instant, s: PlannerSettings
     skipReason,
     skipped,
     following: primary ? running.slice(running.indexOf(primary) + 1, running.indexOf(primary) + 1 + FOLLOWING_COUNT) : [],
-    board: upcoming.filter((d) => d !== primary).slice(0, BOARD_ROWS),
+    board: upcoming.slice(0, BOARD_ROWS),
     mustRun: kind === 'CATCHABLE' && primary !== null && !walkReachable(primary),
   };
 }

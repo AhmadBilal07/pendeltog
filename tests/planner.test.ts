@@ -35,7 +35,7 @@ describe('departure planner', () => {
     expect(p.primary!.id).toBe('b');
     expect(p.skipReason).toBe('EARLIER_TOO_TIGHT');
     expect(p.skipped!.id).toBe('a');
-    expect(p.board.map((d) => d.id)).toEqual(['a']);
+    expect(p.board.map((d) => d.id)).toEqual(['a', 'b']); // the one too late to catch stays listed
   });
 
   it('a cancelled first service is skipped and kept on the board', () => {
@@ -113,10 +113,10 @@ describe('departure planner', () => {
     const d = train('a', now + minutes(15));
     const p = plan([d, d], now, walk9);
     expect(p.following).toEqual([]);
-    expect(p.board).toEqual([]);
+    expect(p.board.map((x) => x.id)).toEqual(['a']);
   });
 
-  it('the board holds at most BOARD_ROWS others', () => {
+  it('the board holds at most BOARD_ROWS', () => {
     const list = Array.from({ length: BOARD_ROWS + 5 }, (_, i) => train(`t${i + 1}`, now + minutes(10 + (i + 1) * 5)));
     const p = plan(list, now, walk9);
     expect(p.board).toHaveLength(BOARD_ROWS);

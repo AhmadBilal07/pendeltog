@@ -121,3 +121,5 @@ body.display #board .feature{display:none}
 /* A narrower board (the table needs no more), and the card beside it widens to match. */
 body.display .board{width:44%}
 body.display .stage.board-open .bottom{right:48.5%}
+/* The train on the main card, highlighted in the list. */
+body.display #board .departure.next-row{background:rgba(232,179,94,.1);box-shadow:inset .25cqw 0 0 #eec381;border-radius:.4cqw}

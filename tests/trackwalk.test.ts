@@ -57,7 +57,9 @@ describe('walk per track', () => {
       originName: 'Drammen', destinationName: 'Oslo S', travelDirection: 'ltr', systemReducedMotion: false,
     });
     expect(st.card.leave).toBe('Leave in 3 min');
-    expect(st.board.rows).toHaveLength(1);
-    expect(st.board.rows[0]!.status).toBe('Leave by 9:35 AM');
+    expect(st.board.rows).toHaveLength(2); // the card's train, highlighted, then the next
+    expect(st.board.rows[0]!.next).toBe(true);
+    expect(st.board.rows[0]!.status).toBe('Leave by 9:15 AM');
+    expect(st.board.rows[1]!.status).toBe('Leave by 9:35 AM');
   });
 });

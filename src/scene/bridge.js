@@ -556,7 +556,7 @@
     n.classList.toggle('visible', (b.notices || []).length > 0);
     var rows = $('departureRows'); rows.replaceChildren();
     (b.rows || []).forEach(function (r) {
-      var row = el('div', 'departure' + (r.cancelled ? ' cancelled' : ''));
+      var row = el('div', 'departure' + (r.cancelled ? ' cancelled' : '') + (r.next ? ' next-row' : ''));
       row.append(el('span', 'rowtime', r.time), el('span', 'linebadge', r.line), el('span', null, r.dest),
         el('span', r.statusClass, r.status), el('span', null, r.track));
       rows.append(row);

@@ -159,6 +159,14 @@ describe('display state', () => {
     expect(s.board.notices.some((n) => n.startsWith('Live updates unavailable'))).toBe(true);
   });
 
+  it('the board lists the card\'s train (highlighted) and trains too late to catch', () => {
+    const s = state([train('a', now + minutes(4)), train('b', now + minutes(8)), train('c', now + minutes(20))]);
+    const byTime = s.board.rows.map((r) => [r.status, r.next]);
+    expect(byTime[0]).toEqual(['Too late to catch', false]); // 4 min: under the run floor
+    expect(byTime[1]).toEqual(['Run now', true]); // 8 min with a 9-minute walk: the card's train, only by running
+    expect(s.board.rows.filter((r) => r.next)).toHaveLength(1);
+  });
+
   it('with no internet the times stay, the card says so and the train stops', () => {
     const s = state([train('a', now + minutes(20)), train('b', now + minutes(40))], { online: false });
     expect(s.card.time).not.toBe('—'); // the last known times still help as a timetable
@@ -199,15 +207,17 @@ describe('display state', () => {
     expect(s.card.tags.some((t) => t.text === 'Estimate uncertain')).toBe(true);
   });
 
-  it('a track change shows the new track and is only named in the board status', () => {
+  it('a track change just shows the new track, with no tag, notice or status', () => {
     // The card shows the new track but no tag; the detailed schedule has no notice either.
     const s = state(demoDepartures(now, 'TRACK_CHANGED'));
     expect(s.card.track).toBe('Track 4');
     expect(s.card.tags.some((t) => t.text.startsWith('Track changed'))).toBe(false);
     expect(s.board.notices.some((n) => n.includes('departs from track'))).toBe(false);
-    // Another departure whose track changed says so in its board status, and only there.
+    // On the board the track column has the new track; the status says nothing about the change.
     const deps = [train('a', now + minutes(20)), train('b', now + minutes(30), { track: '4', scheduledTrack: '3' })];
-    expect(state(deps).board.rows[0]!.status).toBe('Track changed');
+    const row = state(deps).board.rows[1]!; // row 0 is the card's train
+    expect(row.track).toBe('4');
+    expect(row.status).not.toBe('Track changed');
   });
 
   it('board timer', () => {
@@ -262,7 +272,7 @@ describe('display state contract with the scene', () => {
   it('rows, tags and following use the bridge field names', () => {
     const s = full();
     expect(Object.keys(s.following[0]!).sort()).toEqual(['line', 'period', 'right', 'time']);
-    expect(new Set(Object.keys(s.board.rows[0]!))).toEqual(new Set(['time', 'line', 'dest', 'status', 'statusClass', 'track', 'cancelled']));
+    expect(new Set(Object.keys(s.board.rows[0]!))).toEqual(new Set(['time', 'line', 'dest', 'status', 'statusClass', 'track', 'cancelled', 'next']));
     expect(s.env.shift).toHaveLength(2);
   });
 

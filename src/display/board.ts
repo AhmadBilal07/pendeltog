@@ -1,6 +1,6 @@
-import { delayMinutes, effective, trackChanged, type DepartureFeed } from '../core/departure.ts';
+import { delayMinutes, effective, type DepartureFeed } from '../core/departure.ts';
 import { reachBy, RUN_FLOOR, TOO_LATE_UNTIL, walkFor, type Plan, type PlannerSettings } from '../core/planner.ts';
-import { MINUTE, Oslo, SECOND, type Duration } from '../core/time.ts';
+import { MINUTE, Oslo, SECOND, type Duration, type Instant } from '../core/time.ts';
 import { leaveText, lineName, trackText, type LeaveText } from './format.ts';
 import { BOARD_TIMEOUT, type DisplayInputs } from './inputs.ts';
 import type { BoardRow, BoardView, RowTone } from './state.ts';
@@ -38,7 +38,7 @@ export function buildBoard(i: DisplayInputs, plan: Plan | null, feed: DepartureF
     footer: footer(i, feed),
     rowsEmpty: feed === null ? '' : 'No other departures in the loaded window',
     notices: notices(i, plan, feed, stale, planner),
-    rows: rows(plan, planner),
+    rows: rows(plan, planner, now),
   };
 }
 
@@ -104,15 +104,17 @@ function notices(i: DisplayInputs, plan: Plan | null, feed: DepartureFeed | null
   return [...new Set(out)].slice(0, MAX_NOTICES);
 }
 
-function rows(plan: Plan | null, planner: PlannerSettings): BoardRow[] {
+function rows(plan: Plan | null, planner: PlannerSettings, now: Instant): BoardRow[] {
   return (plan?.board ?? []).map((d) => {
     let status: string;
     let tone: RowTone;
+    const leaveBy = effective(d) - reachBy(planner, d);
     if (d.cancelled) [status, tone] = ['Cancelled', 'late'];
     else if (d.replacementBus) [status, tone] = ['Bus replacement', 'late'];
+    // Past its leave-by time: catchable only by running, or not at all.
+    else if (leaveBy < now) [status, tone] = effective(d) - now >= RUN_FLOOR ? ['Run now', 'late'] : ['Too late to catch', 'late'];
     else if (d.status === 'UNCERTAIN') [status, tone] = ['Uncertain', 'late'];
     else if (delayMinutes(d) > 0) [status, tone] = [`+${delayMinutes(d)} min late`, 'late'];
-    else if (trackChanged(d)) [status, tone] = ['Track changed', 'late'];
     else if (d.status === 'SCHEDULED_ONLY') [status, tone] = ['Scheduled', 'muted'];
     else [status, tone] = [`Leave by ${Oslo.time12(effective(d) - reachBy(planner, d))}`, 'muted'];
     return {
@@ -123,6 +125,7 @@ function rows(plan: Plan | null, planner: PlannerSettings): BoardRow[] {
       statusClass: tone,
       track: d.cancelled || d.replacementBus ? '—' : d.track ?? '—',
       cancelled: d.cancelled,
+      next: d === plan?.primary,
     };
   });
 }
