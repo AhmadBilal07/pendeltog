@@ -210,7 +210,7 @@
    * wave displaces it up and down, nothing at the pole and growing towards the free end, with light and dark
    * folds moving in step. Still when reduced motion is asked for.
    */
-  var FLAG_WAVE = 56, FLAG_WAVE_S = '1.3s';
+  var FLAG_WAVE = 64, FLAG_WAVE_S = '2.6s'; // a gentle, slow ripple
   function svgImage(w, h, body) {
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' + body + '</svg>');
   }
@@ -237,11 +237,11 @@
     f.appendChild(svgEl('feComposite', { in: 'wave', in2: 'ramp', operator: 'arithmetic', k1: 1, k2: 0, k3: -0.5, k4: 0.5, result: 'rawMap' }));
     // Smoothed, so the displaced edges and letters stay clean instead of stepping.
     f.appendChild(svgEl('feGaussianBlur', { in: 'rawMap', stdDeviation: 2, result: 'map' }));
-    f.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 9, xChannelSelector: 'R', yChannelSelector: 'G' }));
+    f.appendChild(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'map', scale: 4.5, xChannelSelector: 'R', yChannelSelector: 'G' }));
     defs.appendChild(f);
     // Folds: light where the cloth faces up, dark where it faces down, moving with the wave.
     var folds = svgEl('linearGradient', { id: 'flagFolds', gradientUnits: 'userSpaceOnUse', x1: X0, y1: 0, x2: X0 + FLAG_WAVE, y2: 0, spreadMethod: 'repeat' });
-    [[0, '#fff', 0.16], [0.25, '#000', 0], [0.5, '#000', 0.3], [0.75, '#000', 0], [1, '#fff', 0.16]].forEach(function (st) {
+    [[0, '#fff', 0.1], [0.25, '#000', 0], [0.5, '#000', 0.18], [0.75, '#000', 0], [1, '#fff', 0.1]].forEach(function (st) {
       folds.appendChild(svgEl('stop', { offset: st[0], 'stop-color': st[1], 'stop-opacity': st[2] }));
     });
     if (!still) folds.appendChild(svgEl('animateTransform', { attributeName: 'gradientTransform', type: 'translate', values: '-' + FLAG_WAVE + ' 0;0 0', dur: FLAG_WAVE_S, repeatCount: 'indefinite' }));
