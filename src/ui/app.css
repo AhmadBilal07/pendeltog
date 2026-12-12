@@ -189,7 +189,7 @@
 @media (max-width: 620px) {
   .pt-route { grid-template-columns: 1fr; }
   .pt-route { gap: 0; }
-  .pt-route .pt-swap { padding-top: 0; justify-content: center; margin: 2px 0 -10px; position: relative; z-index: 1; }
+  .pt-route .pt-swap { padding-top: 0; justify-content: center; margin: 6px 0; }
   .pt-panel .pt-route .pt-swap button { width: 34px; height: 30px; min-height: 30px; font-size: 16px; }
   .pt-swap-h { display: none; }
   .pt-swap-v { display: inline !important; }
