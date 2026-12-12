@@ -280,6 +280,14 @@
    * destination display says "Buss for tog". A yellow "Buss for tog" sign on a post stands on the bridge while
    * a bus replaces the train.
    */
+  /* The "Buss for tog" sign stands at the end the bus starts from (the left when it drives left to right), its
+     arrow pointing down the way the bus goes. */
+  function placeBusSign(rtl) {
+    var sign = $('busSign'), arrow = $('busSignArrow');
+    if (!sign) return;
+    sign.setAttribute('transform', 'translate(' + (rtl ? 1450 : 160) + ' 548)');
+    if (arrow) arrow.setAttribute('transform', rtl ? 'scale(-1 1)' : '');
+  }
   function initBus() {
     var bus = $('busDrawing');
     if (!bus) return;
@@ -327,15 +335,18 @@
     label.textContent = 'Buss for tog';
     lifted.appendChild(label);
 
-    // The sign on the bridge (scene units; the bridge group is lowered with the rest).
-    var sign = svgEl('g', { id: 'busSign', opacity: 0, transform: 'translate(1450 548)' });
+    // The sign on the bridge (scene units; the bridge group is lowered with the rest), at the end the bus starts
+    // from: placed by placeBusSign as the direction changes.
+    var sign = svgEl('g', { id: 'busSign', opacity: 0, transform: 'translate(160 548)' });
     sign.appendChild(svgEl('path', { d: 'M0 0V-44', stroke: '#3a4248', 'stroke-width': 2.2 }));
     sign.appendChild(svgEl('rect', { x: -19, y: -86, width: 38, height: 44, rx: 1.5, fill: '#f3c623' }));
     var t1 = svgEl('text', { x: -15, y: -75, 'font-size': 9, 'font-weight': 700, fill: '#2c2433' }); t1.textContent = 'Buss';
     var t2 = svgEl('text', { x: -15, y: -66, 'font-size': 9, 'font-weight': 700, fill: '#2c2433' }); t2.textContent = 'for tog';
     sign.append(t1, t2);
     sign.appendChild(svgEl('circle', { cx: 0, cy: -53, r: 7, fill: '#2c2433' }));
-    sign.appendChild(svgEl('path', { d: 'M-2.6 -56.4L2.4 -51.4M2.4 -55V-51.4H-1.2', stroke: '#f3c623', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    var arrow = svgEl('g', { id: 'busSignArrow' });
+    arrow.appendChild(svgEl('path', { d: 'M-2.6 -56.4L2.4 -51.4M2.4 -55V-51.4H-1.2', stroke: '#f3c623', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    sign.appendChild(arrow);
     var lamps = $('bridgeLamps');
     if (lamps) lamps.before(sign); else $('bridge').appendChild(sign);
   }
@@ -559,6 +570,7 @@
     op('busDrawing', bus ? 1 : 0);
     if ($('busSign')) op('busSign', bus ? 1 : 0);
     stage.classList.toggle('vehicle-bus', bus);
+    placeBusSign(e.direction === 'rtl');
     op('conductor', cancelled || (e.delayFlag > 0 && !bus) ? 1 : 0);
     var flag = $('flagtext'), label = cancelled ? 'Cancelled' : e.delayFlag > 0 ? '+' + e.delayFlag + ' min' : '';
     if (flag.textContent !== label) {
