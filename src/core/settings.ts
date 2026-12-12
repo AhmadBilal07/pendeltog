@@ -28,7 +28,6 @@ export interface AppSettings {
   /** The track close to home: its own walk time, and it may be caught on foot below the running floor. */
   nearHomeTrack: string | null;
   /** Optional: use a longer walk in heavy snow / sleet (the prototype used 12 min). Off by default. */
-  badWeatherWalkEnabled: boolean;
   badWeatherWalkMinutes: number;
   keepScreenOn: boolean;
   /** Dims between dimStartMinute and dimEndMinute; equal values mean never. */
@@ -49,7 +48,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   walkMinutes: 9,
   trackWalkMinutes: { '6': 7 },
   nearHomeTrack: '6',
-  badWeatherWalkEnabled: false,
   badWeatherWalkMinutes: 12,
   keepScreenOn: true,
   dimEnabled: true,
@@ -69,7 +67,7 @@ export const appSettings = (overrides: Partial<AppSettings> = {}): AppSettings =
 /** Default walk for the current weather. Bad weather can only lengthen the walk, never shorten it. */
 export function defaultWalk(s: AppSettings, weather: WeatherKind | null): Duration {
   const bad = weather === 'HEAVY_SNOW' || weather === 'SLEET';
-  return (s.badWeatherWalkEnabled && bad ? Math.max(s.badWeatherWalkMinutes, s.walkMinutes) : s.walkMinutes) * MINUTE;
+  return (bad ? Math.max(s.badWeatherWalkMinutes, s.walkMinutes) : s.walkMinutes) * MINUTE;
 }
 
 export function plannerFor(s: AppSettings, weather: WeatherKind | null): PlannerSettings {

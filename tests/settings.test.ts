@@ -17,14 +17,17 @@ describe('settings', () => {
     expect(isDimmed(s, 3 * 60)).toBe(false);
   });
 
-  it('the bad-weather walk is optional', () => {
-    expect(defaultWalk(appSettings({ badWeatherWalkEnabled: true }), 'HEAVY_SNOW') / MINUTE).toBe(12);
-    expect(defaultWalk(appSettings(), 'HEAVY_SNOW') / MINUTE).toBe(9);
-    expect(defaultWalk(appSettings({ badWeatherWalkEnabled: true }), 'CLEAR') / MINUTE).toBe(9);
+  it('the bad-weather walk applies in heavy snow and sleet only', () => {
+    expect(defaultWalk(appSettings(), 'HEAVY_SNOW') / MINUTE).toBe(12);
+    expect(defaultWalk(appSettings(), 'SLEET') / MINUTE).toBe(12);
+    expect(defaultWalk(appSettings(), 'CLEAR') / MINUTE).toBe(9);
+    expect(defaultWalk(appSettings(), 'LIGHT_SNOW') / MINUTE).toBe(9);
+    // Set equal to the usual walk, it changes nothing.
+    expect(defaultWalk(appSettings({ badWeatherWalkMinutes: 9 }), 'HEAVY_SNOW') / MINUTE).toBe(9);
   });
 
   it('bad weather can never shorten the walk', () => {
-    const s = appSettings({ walkMinutes: 9, badWeatherWalkEnabled: true, badWeatherWalkMinutes: 5 });
+    const s = appSettings({ walkMinutes: 9, badWeatherWalkMinutes: 5 });
     expect(defaultWalk(s, 'HEAVY_SNOW') / MINUTE).toBe(9);
     // The track-6 override gets the same (zero) extra time, not a negative one.
     expect(plannerFor(s, 'HEAVY_SNOW').trackWalk['6']! / MINUTE).toBe(7);

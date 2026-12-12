@@ -217,12 +217,12 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
 
         <section aria-labelledby="sec-walk">
           <h2 id="sec-walk">Walking to the station</h2>
-          <NumberField label="Usual walk to the platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
-          <TrackWalks s={s} knownTracks={knownTracks} update={update} />
-          <Toggle label="Longer walk in heavy snow or sleet" checked={s.badWeatherWalkEnabled} onChange={(v) => update({ badWeatherWalkEnabled: v })} />
-          {s.badWeatherWalkEnabled && (
+          <div className="pt-pair">
+            <NumberField label="Usual walk to the platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
+            {/* Used in heavy snow or sleet; never shorter than the usual walk. */}
             <NumberField label="Walk in bad weather" value={s.badWeatherWalkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ badWeatherWalkMinutes: v })} />
-          )}
+          </div>
+          <TrackWalks s={s} knownTracks={knownTracks} update={update} />
         </section>
 
         <section aria-labelledby="sec-trains">
