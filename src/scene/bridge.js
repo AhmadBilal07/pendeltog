@@ -532,14 +532,14 @@
     $('nextCard').setAttribute('aria-label', c.a11y || 'Open departure board');
 
     var f = $('following'); f.replaceChildren();
-    if (!S.following.length) f.append(el('div', 'following-line', S.followingEmpty));
-    // Time as on the card (bold, small AM/PM), then the line as a quiet label, the track on the right.
+    if (!S.following.length) f.append(el('div', 'following-empty', S.followingEmpty));
+    // Three columns (bridge.css): the time (bold, small AM/PM, a delay in red after it), the line, the track.
+    // The columns are shared by all rows, so a delay never shifts the line or the track.
     S.following.forEach(function (r) {
       var row = el('div', 'following-line'), when = el('span', 'f-when');
       when.append(el('strong', 'f-time', r.time), el('span', 'f-period', r.period));
       if (r.delay) when.append(el('span', 'f-delay', r.delay));
-      when.append(el('span', 'f-line', r.line));
-      row.append(when, el('span', 'f-track', r.right));
+      row.append(when, el('span', 'f-line', r.line), el('span', 'f-track', r.right));
       f.append(row);
     });
 

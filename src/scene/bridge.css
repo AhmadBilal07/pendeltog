@@ -125,3 +125,10 @@ body.display .stage.board-open .bottom{right:48.5%}
 body.display #board .departure.next-row{background:rgba(232,179,94,.1);box-shadow:inset .25cqw 0 0 #eec381;border-radius:.4cqw}
 /* A late train's delay in the "After that" rows, in red like the card's. */
 body.display .following-line .f-delay{font-size:.8em;font-weight:650;color:var(--red,#ff9b8e)}
+/* "After that" as three shared columns: time (with any delay), line, track. A delay widens the time column for
+   every row, so the line and track stay lined up. */
+body.display #following{display:grid;grid-template-columns:max-content max-content 1fr;column-gap:.7cqw;row-gap:.38cqw;align-items:baseline}
+body.display #following .following-line{display:contents}
+body.display #following .f-line{margin-left:0}
+body.display #following .f-track{justify-self:end}
+body.display #following .following-empty{grid-column:1/-1;font-size:1.05cqw;opacity:.8}
