@@ -110,3 +110,9 @@ body.display .following-line .f-time{font-weight:650;font-variant-numeric:tabula
 body.display .following-line .f-period{font-size:.75em;font-weight:650;opacity:1;margin-left:-.1cqw} /* AM/PM: the time's style, smaller */
 body.display .following-line .f-line{margin-left:.35cqw;font-size:.8em;font-weight:600;opacity:.6;letter-spacing:.02em}
 body.display .following-line .f-track{font-size:.9em;opacity:.65}
+
+/* Board's next train: the track above the leave text, as on the card. */
+body.display .feature-track{font-size:1.3cqw;font-weight:650;text-align:right;letter-spacing:-.01em;margin-bottom:.15cqw}
+/* The next train's delay on the board, in red like the card's "Delayed". */
+body.display .feature-details .delay-inline{color:var(--red,#ff9b8e);font-weight:600}
+body.display .feature-details .delay-separator{opacity:.65}

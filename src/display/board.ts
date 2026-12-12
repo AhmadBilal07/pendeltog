@@ -18,11 +18,9 @@ export function buildBoard(i: DisplayInputs, plan: Plan | null, feed: DepartureF
   const timerSeconds = Math.ceil(timeLeft / SECOND);
   // Exact seconds to leave-by, not whole minutes, so the bar moves smoothly.
   const leaveSecondsLeft = plan?.leaveBy != null ? Math.trunc(plan.leaveBy - now) / SECOND : 0;
-  // Only what helps catch it: the line, the track and any delay (the leave text already says when to go).
-  const details = p === null || plan === null ? '' : [
-    lineName(p), trackText(p),
-    delayMinutes(p) > 0 ? `+${delayMinutes(p)} min` : null,
-  ].filter((x) => x !== null).join(' · ');
+  // Only what helps catch it: the line, and any delay (shown in red). The track stands above the leave text.
+  const details = p === null || plan === null ? '' : lineName(p);
+  const delay = p !== null && plan !== null && delayMinutes(p) > 0 ? `+${delayMinutes(p)} min` : '';
 
   return {
     open: i.board.open,
@@ -32,6 +30,8 @@ export function buildBoard(i: DisplayInputs, plan: Plan | null, feed: DepartureF
     featureLabel: featureLabel(plan),
     featureTime: p ? Oslo.time12(effective(p)) : '—',
     featureDetails: details,
+    featureDelay: delay,
+    featureTrack: p ? trackText(p) : '',
     featureLeave: leave.text.toUpperCase(),
     featureLeaveUrgent: leave.urgent,
     progress: Math.min(1, Math.max(0, leaveSecondsLeft / LEAVE_BAR_SECONDS)),

@@ -61,7 +61,9 @@ describe('display state', () => {
     expect(s.card.leaveUrgent).toBe(false);
     expect(s.env.delayFlag).toBe(4);
     expect(s.board.featureTime).toBe('9:26 AM');
-    expect(s.board.featureDetails).toBe('R11 · Track 3 · +4 min'); // line, track, delay: nothing else
+    expect(s.board.featureDetails).toBe('R11');
+    expect(s.board.featureDelay).toBe('+4 min'); // shown in red
+    expect(s.board.featureTrack).toBe('Track 3');
     // The walking-time label must never appear on the home display.
     expect(JSON.stringify(s)).not.toContain('min walk');
   });
@@ -252,7 +254,7 @@ describe('display state contract with the scene', () => {
     expect(Object.keys(s.clock).sort()).toEqual(['period', 'time']);
     expect(Object.keys(s.weather).sort()).toEqual(['condition', 'detail', 'kind', 'temp']);
     expect(Object.keys(s.card)).toEqual(expect.arrayContaining(['label', 'time', 'period', 'info', 'track', 'leave', 'leaveUrgent', 'a11y', 'tags']));
-    expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'title', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails',
+    expect(new Set(Object.keys(s.board))).toEqual(new Set(['open', 'title', 'timerLabel', 'timerFraction', 'featureLabel', 'featureTime', 'featureDetails', 'featureDelay', 'featureTrack',
       'featureLeave', 'featureLeaveUrgent', 'progress', 'footer', 'rowsEmpty', 'notices', 'rows']));
     expect(new Set(Object.keys(s.env))).toEqual(new Set(['dim', 'motion', 'fps', 'density', 'trainLength', 'vehicle', 'scene', 'delayFlag', 'direction', 'shift']));
   });

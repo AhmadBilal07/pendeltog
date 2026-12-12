@@ -543,9 +543,14 @@
 
     // The prototype's title is fixed text ("Drammen → Oslo S"); it follows the chosen route instead.
     var title = document.querySelector('#board .board-title'); if (title && title.textContent !== b.title) title.textContent = b.title;
-    setText('featureLabel', b.featureLabel); setText('featureTime', b.featureTime); setText('featureDetails', b.featureDetails);
+    setText('featureLabel', b.featureLabel); setText('featureTime', b.featureTime);
+    var fd = $('featureDetails'); fd.replaceChildren(b.featureDetails);
+    if (b.featureDelay) fd.append(el('span', 'delay-separator', ' · '), el('span', 'delay-inline', b.featureDelay));
     setText('featureLeave', b.featureLeave); $('featureLeave').classList.toggle('urgent', !!b.featureLeaveUrgent);
     setText('featureBy', ''); // one leave instruction only (featureLeave), as on the card
+    var ft = $('featureTrack');
+    if (!ft) { ft = el('div', 'feature-track'); ft.id = 'featureTrack'; $('featureLeave').before(ft); }
+    setText('featureTrack', b.featureTrack);
     var n = $('notice'); n.replaceChildren();
     (b.notices || []).forEach(function (s) { n.append(el('div', 'notice-line', s)); });
     n.classList.toggle('visible', (b.notices || []).length > 0);

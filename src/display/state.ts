@@ -58,6 +58,10 @@ export interface BoardView {
   featureLabel: string;
   featureTime: string;
   featureDetails: string;
+  /** "+4 min" when the next train is late (shown in red), else ''. */
+  featureDelay: string;
+  /** "Track 3", above the leave text. */
+  featureTrack: string;
   featureLeave: string;
   featureLeaveUrgent: boolean;
   progress: number;
