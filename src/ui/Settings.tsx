@@ -100,7 +100,7 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
 
   return (
     <div className="pt-tracks">
-      <p className="pt-hint">Some tracks are closer than others. Add a walking time for a track that differs from the usual walk.</p>
+      <p className="pt-hint">If a track takes longer or shorter to reach, add your walk from home to that track's platform.</p>
       {entries.length > 0 && (
         <ul className="pt-track-list">
           {entries.map(([tr, mins]) => (
@@ -229,7 +229,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
         <section aria-labelledby="sec-walk">
           <h2 id="sec-walk">Walking to the station</h2>
           <div className="pt-pair">
-            <NumberField label="Usual walk to the platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
+            <NumberField label="Walk from home to platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
             {/* Used in heavy snow or sleet; never shorter than the usual walk. */}
             <NumberField label="Walk in bad weather" value={s.badWeatherWalkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ badWeatherWalkMinutes: v })} />
           </div>
