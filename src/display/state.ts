@@ -11,7 +11,8 @@ export type TagKind = '' | 'alert';
 export type RowTone = 'late' | 'muted';
 export type Motion = 'full' | 'reduced';
 /** What the decorative train is doing: crossing the scene, parked for a cancelled train, or away (no trains soon). */
-export type TrainScene = 'running' | 'cancelled' | 'idle';
+/** 'stopped': no internet, the train halts where it is until the connection is back. */
+export type TrainScene = 'running' | 'stopped' | 'cancelled' | 'idle';
 export type Vehicle = 'train' | 'bus';
 export type TrainLengthView = 'short' | 'normal' | 'unknown';
 

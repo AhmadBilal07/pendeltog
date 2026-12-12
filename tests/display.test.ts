@@ -16,6 +16,7 @@ interface InputOptions {
   settings?: AppSettings;
   board?: BoardState;
   demo?: boolean;
+  online?: boolean;
 }
 
 function state(deps: Departure[] | null, o: InputOptions = {}) {
@@ -31,6 +32,7 @@ function state(deps: Departure[] | null, o: InputOptions = {}) {
     destinationName: 'Oslo S',
     travelDirection: 'ltr',
     systemReducedMotion: false,
+    online: o.online ?? true,
   });
 }
 
@@ -151,8 +153,21 @@ describe('display state', () => {
 
   it('stale data is labelled', () => {
     const s = state([train('a', now + minutes(20))], { fetched: now - minutes(10) });
-    expect(s.card.tags.some((t) => t.text.startsWith('Offline · updated'))).toBe(true);
+    expect(s.card.tags.some((t) => /^Times from .* · may have changed$/.test(t.text))).toBe(true);
+    expect(s.card.leave).toBe('No internet');
+    expect(s.env.scene).toBe('stopped');
     expect(s.board.notices.some((n) => n.startsWith('Live updates unavailable'))).toBe(true);
+  });
+
+  it('with no internet the times stay, the card says so and the train stops', () => {
+    const s = state([train('a', now + minutes(20)), train('b', now + minutes(40))], { online: false });
+    expect(s.card.time).not.toBe('—'); // the last known times still help as a timetable
+    expect(s.card.leave).toBe('No internet');
+    expect(s.card.leaveUrgent).toBe(true);
+    expect(s.env.scene).toBe('stopped');
+    expect(state([train('a', now + minutes(20))]).env.scene).toBe('running');
+    expect(state([train('a', now + minutes(20))], { online: false }).followingEmpty).toBe('No internet');
+    expect(state(null, { online: false }).card.leave).toBe('No internet');
   });
 
   it('demo data is labelled', () => {

@@ -9,7 +9,7 @@ import type { EnvView, TrainScene } from './state.ts';
 const SCENE_LEAD = 30 * MINUTE;
 
 /** Scene settings: dimming, motion, frame rate, which vehicle to draw, and the burn-in shift. */
-export function buildEnv(s: AppSettings, minuteOfDay: number, now: Instant, plan: Plan | null, systemReducedMotion: boolean, direction: TravelDirection = 'ltr'): EnvView {
+export function buildEnv(s: AppSettings, minuteOfDay: number, now: Instant, plan: Plan | null, systemReducedMotion: boolean, direction: TravelDirection = 'ltr', offline = false): EnvView {
   const primary = plan?.primary ?? null;
   const shift = s.burnInShift ? burnInOffset(now) : [0, 0] as [number, number];
   return {
@@ -19,7 +19,7 @@ export function buildEnv(s: AppSettings, minuteOfDay: number, now: Instant, plan
     density: clamp(s.particleDensity, SettingsLimits.DENSITY),
     trainLength: primary?.length === 'SHORT' ? 'short' : primary?.length === 'NORMAL' ? 'normal' : 'unknown',
     vehicle: primary?.replacementBus ? 'bus' : 'train',
-    scene: scene(plan, now),
+    scene: offline && scene(plan, now) === 'running' ? 'stopped' : scene(plan, now),
     delayFlag: primary && plan && plan.kind !== 'NONE' && !primary.replacementBus ? delayMinutes(primary) : 0,
     direction,
     shift,

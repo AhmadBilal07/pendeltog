@@ -23,6 +23,8 @@ export interface ControllerDeps {
   /** Receives each new display state (the scene in the app, a spy in tests). */
   render: (state: DisplayState) => void;
   reducedMotion?: () => boolean;
+  /** Whether the device has a network (navigator.onLine in the app). Default: always online. */
+  online?: () => boolean;
   /** Which sample situation demo mode shows (?demo=cancelled and so on). Default DELAYED. */
   demoScenario?: DemoScenario;
   /** Which sample weather demo mode shows (&weather=heavy-snow and so on; cycle: all of them through the day). Default CLEAR. */
@@ -245,6 +247,7 @@ export class DisplayController {
         destinationName: shortName(this.route.to),
         travelDirection: travelDirection(this.route),
         systemReducedMotion: this.deps.reducedMotion?.() ?? false,
+        online: this.deps.online?.() ?? true,
       }));
     } catch (e) {
       console.error('render failed; keeping the last frame', e);

@@ -36,6 +36,8 @@ body.display .scene-idle #trainWrap{opacity:0;animation-play-state:paused}
 /* ...and so do the two text boxes: nothing to catch, so nothing to show until the train starts again. */
 body.display .bottom{transition:translate 2s ease,opacity 2s ease,visibility 0s}
 body.display .scene-idle .bottom{opacity:0;visibility:hidden;pointer-events:none;transition:translate 2s ease,opacity 2s ease,visibility 0s 2s}
+/* No internet: the train stops where it is, and moves on when the connection is back. */
+body.display .scene-stopped #trainWrap{animation-play-state:paused}
 /* A cancelled train stands parked, with the conductor in front of it holding a "Cancelled" flag.
    The conductor is mirrored back (-.77) so the flag points away from the train and its text reads normally. */
 body.display .scene-cancelled #trainWrap{animation:none;transform:translateX(1180px) scaleX(-1)}

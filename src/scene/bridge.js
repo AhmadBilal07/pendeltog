@@ -435,7 +435,8 @@
 
   /*
    * The decorative train: 'running' crosses the scene, 'idle' rests (no train soon: after the last train of the
-   * day until 30 minutes before the first), 'cancelled' stands parked with the conductor holding a flag.
+   * day until 30 minutes before the first), 'cancelled' stands parked with the conductor holding a flag,
+   * 'stopped' (no internet) halts the train where it is.
    * Leaving a resting or parked state restarts the crossing from the left edge.
    */
   function applyScene(next) {
@@ -443,7 +444,9 @@
     var was = scene; scene = next;
     stage.classList.toggle('scene-idle', next === 'idle');
     stage.classList.toggle('scene-cancelled', next === 'cancelled');
-    if (next === 'running' && was !== 'running') {
+    stage.classList.toggle('scene-stopped', next === 'stopped');
+    // From 'stopped' the train simply moves on from where it halted; from resting or parked it starts over.
+    if (next === 'running' && was !== 'running' && was !== 'stopped') {
       var wrap = $('trainWrap');
       wrap.style.animation = 'none'; void wrap.getBoundingClientRect();
       wrap.style.animation = ''; wrap.style.animationDelay = '0s';

@@ -26,6 +26,8 @@ const display = new DisplayController(
     render: pushState, storage, reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
     demoScenario: parseDemoScenario(params.get('demo')) ?? undefined,
     demoWeather: parseDemoWeather(params.get('weather')) ?? undefined,
+    // &offline pretends there is no network, to see the offline screen.
+    online: () => navigator.onLine && !params.has('offline'),
   },
   demoVisit ? { ...saved, dataMode: 'DEMO' } : saved,
   savedRoute ?? DEFAULT_ROUTE,
@@ -58,6 +60,7 @@ const followVisibility = () => {
 };
 document.addEventListener('visibilitychange', followVisibility);
 window.addEventListener('online', () => display.onOnline());
+window.addEventListener('offline', () => display.render());
 followVisibility();
 
 // The original prototype controls (simulated data) open with ?preview, for checking weather,

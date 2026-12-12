@@ -25,7 +25,7 @@ export const minutesText = (n: number) => (n === 1 ? `${n} minute` : `${n} minut
 export function feedTags(feed: DepartureFeed, stale: boolean): Tag[] {
   const tags: Tag[] = [];
   if (feed.demo) tags.push({ text: 'Demo data', kind: 'alert' });
-  if (stale) tags.push({ text: `Offline · updated ${Oslo.time12(feed.fetchedAt)}`, kind: 'alert' });
+  if (stale) tags.push({ text: `Times from ${Oslo.time12(feed.fetchedAt)} · may have changed`, kind: 'alert' });
   return tags;
 }
 

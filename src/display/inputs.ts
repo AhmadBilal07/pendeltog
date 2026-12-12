@@ -33,4 +33,6 @@ export interface DisplayInputs {
   /** Which way the scene's train runs, from the route (see travelDirection). */
   travelDirection: TravelDirection;
   systemReducedMotion: boolean;
+  /** False when the device says it has no network. Optional: assumed online. */
+  online?: boolean;
 }

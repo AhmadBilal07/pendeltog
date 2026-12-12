@@ -25,6 +25,8 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
   const feed = i.departures;
   const plan = feed ? makePlan(feed.departures, now, planner) : null;
   const stale = feed !== null && !feed.demo && now - feed.fetchedAt > s.staleAfterMinutes * MINUTE;
+  // No internet: the device says so, or the departures have not been refreshed for a while.
+  const offline = i.online === false || stale;
   const [time, period] = Oslo.clockParts(now);
   const minute = Oslo.minuteOfDay(now);
 
@@ -36,11 +38,11 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
     date: Oslo.dateLine(now),
     clock: { time, period },
     weather: weatherView(forecast, kind),
-    card: buildCard(plan, feed, i.departureError, stale, i.destinationName),
+    card: buildCard(plan, feed, i.departureError, offline, i.destinationName),
     following: (plan?.following ?? []).map((d) => ({ left: `${Oslo.time12(d.scheduled)} · ${lineName(d)}`, right: trackShort(d) })),
-    followingEmpty: feed === null ? 'Waiting for departures' : 'No later departures',
+    followingEmpty: offline ? 'No internet' : feed === null ? 'Waiting for departures' : 'No later departures',
     board: buildBoard(i, plan, feed, stale, planner),
-    env: buildEnv(s, minute, now, plan, i.systemReducedMotion, i.travelDirection),
+    env: buildEnv(s, minute, now, plan, i.systemReducedMotion, i.travelDirection, offline),
   };
 }
 
