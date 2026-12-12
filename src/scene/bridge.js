@@ -265,6 +265,21 @@
     }
     flagText.setAttribute('dy', dys.join(' '));
   }
+  /*
+   * The lettering must stay on the cloth: measured, not guessed from the number of characters, since phone
+   * fonts are wider than desktop ones. Text wider than the cloth (less a margin) is squeezed to fit.
+   */
+  var FLAG_TEXT_MAX = 90; // the cloth is FLAG.x1 - FLAG.x0 = 106 wide
+  function fitFlagText() {
+    var t = $('flagtext');
+    if (!t) return;
+    t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
+    var w = 0;
+    try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
+    if (w > FLAG_TEXT_MAX) { t.setAttribute('textLength', String(FLAG_TEXT_MAX)); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  }
+  // Fonts can arrive after the first label is set: measure again once they are in.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitFlagText(); if (typeof paintFlag === 'function') paintFlag(performance.now()); });
   // Called from the frame loop; only while the conductor is out, and at most ~30 times a second.
   function tickFlag(t) {
     if (!flagCloth || flagStill || t - flagLast < 33) return;
@@ -588,8 +603,7 @@
     var flag = $('flagtext'), label = cancelled ? 'Cancelled' : e.delayFlag > 0 ? '+' + e.delayFlag + ' min' : '';
     if (flag.textContent !== label) {
       flag.textContent = label;
-      if (label.length > 7) { flag.setAttribute('textLength', '96'); flag.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
-      else { flag.removeAttribute('textLength'); flag.removeAttribute('lengthAdjust'); }
+      fitFlagText();
       flag.removeAttribute('dy');
       paintFlag(performance.now());
     }
