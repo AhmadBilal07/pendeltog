@@ -93,3 +93,6 @@ body.display #board .tablehead{position:sticky;top:0;z-index:1;background:rgb(10
 /* The flag's pole only sways a little; the cloth itself ripples (see initFlag in bridge.js). */
 body.display .flag{animation:flagsway 4s ease-in-out infinite alternate}
 @keyframes flagsway{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg)}}
+
+/* A replacement bus drives slower than the train crosses. */
+body.display .vehicle-bus .train-wrap{animation-duration:40s}

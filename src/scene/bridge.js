@@ -289,11 +289,17 @@
     var glass = svgEl('linearGradient', { id: 'busGlass', x1: 0, y1: 0, x2: 0, y2: 1 });
     [[0, '#2c3a44'], [1, '#151d23']].forEach(function (st) { glass.appendChild(svgEl('stop', { offset: st[0], 'stop-color': st[1] })); });
     defs.append(body, glass);
+    // L: length (front at 0). Wheels sit on the rails, BUS_LIFT above the line the train's underbody reaches.
+    var L = 178, MID = Math.round(L * 0.5), BUS_LIFT = 9.5;
+    var pillars = '';
+    for (var px = 46; px < L - 8; px += 20) if (Math.abs(px - MID - 5) > 8) pillars += 'M' + px + ' 15V29';
+    var wheel = function (cx) { return [['circle', { cx: cx, cy: 44.5, r: 5, fill: '#171d21' }], ['circle', { cx: cx, cy: 44.5, r: 2.1, fill: '#8d969c' }]]; };
     var parts = [
-      // Roof unit, body (front to the left), dark skirt.
-      ['path', { d: 'M44 10.5Q44 8 47 8H76Q79 8 79 10.5V12H44Z', fill: '#9fbf37' }],
-      ['path', { d: 'M3 16Q3 11 9 11H128Q133 11 133 15V44H2Q1 44 1 42V22Q1 17 3 16Z', fill: 'url(#busBody)' }],
-      ['path', { d: 'M2 41.5H133V45Q133 46.5 131.5 46.5H3.5Q2 46.5 2 45Z', fill: '#2a3238' }],
+      // Roof units, body (front to the left), dark skirt.
+      ['path', { d: 'M44 10.5Q44 8 47 8H82Q85 8 85 10.5V12H44Z', fill: '#9fbf37' }],
+      ['path', { d: 'M' + (L - 58) + ' 10.5Q' + (L - 58) + ' 8.6 ' + (L - 55) + ' 8.6H' + (L - 30) + 'Q' + (L - 27) + ' 8.6 ' + (L - 27) + ' 10.5V12H' + (L - 58) + 'Z', fill: '#9fbf37' }],
+      ['path', { d: 'M3 16Q3 11 9 11H' + (L - 5) + 'Q' + L + ' 11 ' + L + ' 15V44H2Q1 44 1 42V22Q1 17 3 16Z', fill: 'url(#busBody)' }],
+      ['path', { d: 'M2 41.5H' + L + 'V45Q' + L + ' 46.5 ' + (L - 1.5) + ' 46.5H3.5Q2 46.5 2 45Z', fill: '#2a3238' }],
       // Black front with the windscreen and the orange destination display.
       ['path', { d: 'M1.5 22Q1.5 15 6 13.5L14 12.5V40H1.5Z', fill: '#1b2227' }],
       ['path', { d: 'M3 23Q3.5 18 7 16.8L13 16.2V33H3Z', fill: 'url(#busGlass)' }],
@@ -301,27 +307,25 @@
       ['rect', { x: 4.8, y: 13.9, width: 7.8, height: 1.2, fill: '#ff8a1e', opacity: 0.9 }],
       ['rect', { x: 2.6, y: 36.5, width: 3.6, height: 1.6, rx: 0.8, fill: '#fff4cf' }],
       // Side windows (warm at night, like the train's), with pillars.
-      ['rect', { x: 26, y: 15, width: 103, height: 14, rx: 1.6, fill: 'url(#busGlass)' }],
-      ['rect', { x: 27, y: 16.5, width: 101, height: 11, rx: 1.2, fill: 'var(--train-window)', opacity: 0.32 }],
-      ['path', { d: 'M46 15V29M66 15V29M84 15V29M104 15V29M118 15V29', stroke: '#1b2227', 'stroke-width': 1.3 }],
+      ['rect', { x: 26, y: 15, width: L - 30, height: 14, rx: 1.6, fill: 'url(#busGlass)' }],
+      ['rect', { x: 27, y: 16.5, width: L - 32, height: 11, rx: 1.2, fill: 'var(--train-window)', opacity: 0.32 }],
+      ['path', { d: pillars, stroke: '#1b2227', 'stroke-width': 1.3 }],
       // Doors: front and middle, glass to the floor.
       ['rect', { x: 15, y: 14.5, width: 9.5, height: 27, rx: 1, fill: 'url(#busGlass)', stroke: '#1b2227', 'stroke-width': 0.8 }],
       ['path', { d: 'M19.75 15V41', stroke: '#0e1316', 'stroke-width': 0.6 }],
-      ['rect', { x: 68, y: 14.5, width: 9.5, height: 27, rx: 1, fill: 'url(#busGlass)', stroke: '#1b2227', 'stroke-width': 0.8 }],
-      ['path', { d: 'M72.75 15V41', stroke: '#0e1316', 'stroke-width': 0.6 }],
-      // Side destination display above the front door's frame.
+      ['rect', { x: MID, y: 14.5, width: 9.5, height: 27, rx: 1, fill: 'url(#busGlass)', stroke: '#1b2227', 'stroke-width': 0.8 }],
+      ['path', { d: 'M' + (MID + 4.75) + ' 15V41', stroke: '#0e1316', 'stroke-width': 0.6 }],
+      // Side destination display.
       ['rect', { x: 30, y: 12.4, width: 14, height: 2.2, rx: 0.5, fill: '#0e1316' }],
       ['rect', { x: 31, y: 13, width: 12, height: 1, fill: '#ff8a1e', opacity: 0.85 }],
-      // Wheels: one at the front, two at the back.
-      ['circle', { cx: 36, cy: 44.5, r: 5, fill: '#171d21' }], ['circle', { cx: 36, cy: 44.5, r: 2.1, fill: '#8d969c' }],
-      ['circle', { cx: 101, cy: 44.5, r: 5, fill: '#171d21' }], ['circle', { cx: 101, cy: 44.5, r: 2.1, fill: '#8d969c' }],
-      ['circle', { cx: 114, cy: 44.5, r: 5, fill: '#171d21' }], ['circle', { cx: 114, cy: 44.5, r: 2.1, fill: '#8d969c' }],
-    ];
+    ].concat(wheel(36), wheel(L - 34), wheel(L - 21));
     bus.replaceChildren();
-    parts.forEach(function (p) { bus.appendChild(svgEl(p[0], p[1])); });
-    var label = svgEl('text', { x: 105, y: 38.5, 'text-anchor': 'middle', 'font-size': 5.6, 'font-weight': 700, fill: '#f4f7ea' });
+    var lifted = svgEl('g', { transform: 'translate(0 ' + -BUS_LIFT + ')' });
+    bus.appendChild(lifted);
+    parts.forEach(function (p) { lifted.appendChild(svgEl(p[0], p[1])); });
+    var label = svgEl('text', { x: Math.round((MID + 18 + L - 36) / 2), y: 38.5, 'text-anchor': 'middle', 'font-size': 5.6, 'font-weight': 700, fill: '#f4f7ea' });
     label.textContent = 'Buss for tog';
-    bus.appendChild(label);
+    lifted.appendChild(label);
 
     // The sign on the bridge (scene units; the bridge group is lowered with the rest).
     var sign = svgEl('g', { id: 'busSign', opacity: 0, transform: 'translate(1450 548)' });
@@ -554,6 +558,7 @@
     op('trainDrawing', bus ? 0 : 1);
     op('busDrawing', bus ? 1 : 0);
     if ($('busSign')) op('busSign', bus ? 1 : 0);
+    stage.classList.toggle('vehicle-bus', bus);
     op('conductor', cancelled || (e.delayFlag > 0 && !bus) ? 1 : 0);
     var flag = $('flagtext'), label = cancelled ? 'Cancelled' : e.delayFlag > 0 ? '+' + e.delayFlag + ' min' : '';
     if (flag.textContent !== label) {
