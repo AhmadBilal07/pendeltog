@@ -38,14 +38,20 @@ function sceneReload(): Plugin {
  * its cached copy, so the dev server's changes never show. Answer its update check with a worker that removes
  * itself and reloads the open pages once; from then on the dev server serves everything.
  */
-/** Dev only: ?at=HH:MM (or YYYY-MM-DDTHH:MM) runs the page at that Oslo time; see tools/test-clock.js. */
+/**
+ * ?at=HH:MM (or YYYY-MM-DDTHH:MM) runs the page at that Oslo time; see tools/test-clock.js. On the dev server
+ * always; in the built app only together with ?demo, so demo links can show a day or the seasons sped up while
+ * real use never runs on a test clock.
+ */
 function testClock(): Plugin {
+  let dev = false;
   return {
     name: 'pendeltog-test-clock',
-    apply: 'serve',
+    configResolved(c) { dev = c.command === 'serve'; },
     transformIndexHtml() {
       // First in <head>, before the scene's scripts read the time.
-      return [{ tag: 'script', children: readFileSync(join(ROOT, 'tools', 'test-clock.js'), 'utf8'), injectTo: 'head-prepend' }];
+      const script = readFileSync(join(ROOT, 'tools', 'test-clock.js'), 'utf8');
+      return [{ tag: 'script', children: `window.__pendeltogDevClock=${dev};\n${script}`, injectTo: 'head-prepend' }];
     },
   };
 }

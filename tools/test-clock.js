@@ -1,5 +1,6 @@
 /*
- * Dev server only (injected by vite.config.ts): run the app at another time, to try departures and scenes.
+ * Injected by vite.config.ts: run the app at another time, to try departures and scenes. On the dev server always;
+ * in the built app only with ?demo (sample data), so real use never runs on a test clock.
  *
  *   ?at=07:30                  today at 07:30, Oslo time
  *   ?at=2026-06-21T23:30       that date and time, Oslo time
@@ -13,6 +14,7 @@
 (function () {
   var q = new URLSearchParams(location.search), at = q.get('at'), speedParam = Number(q.get('speed'));
   if (!at && !(speedParam > 0 && speedParam !== 1)) return;
+  if (!window.__pendeltogDevClock && !q.has('demo')) return;
   var RealDate = Date, realNow = RealDate.now();
   if (!at) {
     var hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new RealDate(realNow));

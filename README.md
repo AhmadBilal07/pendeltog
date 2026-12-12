@@ -1,25 +1,128 @@
 # Pendeltog
 
-An always-on commuter train clock for any screen: iPhone, Android, laptop or smart TV. It shows the time, the weather, the next train you can realistically catch, its track and when to leave home. Behind it runs an animated, seasonal valley scene (the approved V5.6 design).
+**An always-on train clock for commuters.** Leave it on a phone, tablet, laptop or TV by the door, and at a glance it tells you the time, the weather, the next train you can actually catch, its track and when to leave home.
 
-Pendeltog is a web app (PWA). It runs entirely in the browser and gets departures from Entur and weather from MET Norway directly, so there is no server. People install it from the browser ("Add to Home Screen" on iPhone, "Install app" in Chrome), and each device keeps its own settings.
+Behind it runs an animated valley scene with a Vy train that follows the real sun, the season and the weather. Pendeltog is a free web app: nothing to download from a store, no account and no server. Departures come live from Entur and weather from MET Norway.
 
-> **Work in progress.** This branch (`pendeltog-web`) is rewriting the app for the web. The working Android app is on `main` and tagged `android-baseline`.
+**Open it:** [pendeltog.vercel.app](https://pendeltog.vercel.app) · **Try it with sample data:** [demo](https://pendeltog.vercel.app/?demo)
 
-## Status
+---
 
-| Step | State |
+## Features
+
+| | Feature | What it does |
+|---|---|---|
+| 🚆 | **Next catchable train** | Skips trains you can no longer reach, using your walk time to each track |
+| ⏱️ | **When to leave** | "Leave in 4 min", then "Run now" when it gets tight |
+| 📋 | **After that** | The next three departures, with their line and track |
+| 🗒️ | **Detailed schedule** | Tap the next-train box for the full departure board |
+| ⚠️ | **Honest about problems** | Delays, cancellations, replacement buses, track changes and uncertain times |
+| 🌦️ | **Weather** | Temperature, conditions, feels-like and wind from MET Norway |
+| 🌄 | **Living scene** | Day and night follow the real sun; snow, rain, fog and thunder follow the weather |
+| 🌙 | **Night dimming** | Dims to just the clock and weather at night, on your own schedule |
+| 🔆 | **Stays awake** | Keeps the screen on, and shifts slightly over time to protect it from burn-in |
+| 📍 | **Any route in Norway** | Search for your stations, or use your location to find the nearest one |
+| 📴 | **Works offline** | Shows the last departures it fetched, clearly marked, when the internet drops |
+| 📱 | **Installs like an app** | Full screen on iPhone, Android, laptop and TV; settings stay on each device |
+
+---
+
+## Demo links
+
+Demo links run the real app on sample departures, labelled "Demo data", so they work any time of day. A small "Test time" label shows when a link sets the clock.
+
+### ⏩ A whole day in 2 minutes
+
+**[▶ Watch 24 hours, sped up](https://pendeltog.vercel.app/?demo&weather=cycle&at=00:00&speed=720)**
+
+The clock runs 720× faster: from midnight through sunrise, day and sunset to night, with the weather changing through the day.
+
+More to leave running:
+
+| Demo | Link |
 |---|---|
-| 1. Web project: Vite + React + TypeScript, scene page, PWA install and offline cache | Done |
-| 2. Port the Android unit tests and the train logic (planner, time, season, sun, weather, parsers, cache) | Done: 111 tests. The screen runs on labelled demo data until step 3. |
-| 3. Live data from Entur and MET, cache and error states | Done: live trains and weather, offline cache, honest error states. `?demo` shows labelled sample data. |
-| 4. Station picker (search From/To, nearest station) and the settings page | Done: welcome screen on first visit; settings saved on each device. Open with a 2-second press, the S key, or the ⚙ that appears on mouse move or a remote key. |
-| 5. Keep the screen awake, night dimming, burn-in shift | Done: Screen Wake Lock (asked again after the app returns or on the next tap), with an Auto-Lock tip where a browser cannot. |
-| 6. Free static hosting; test on iPhone, Android, laptop and TV | Next |
+| 📅 A year of days: the seasons and the moon, two minutes a day | [open](https://pendeltog.vercel.app/?demo&weather=cycle&at=2026-01-01T00:00&speed=720&skip=37) |
+| 🔁 Tour: a new situation and new weather every 5 minutes | [open](https://pendeltog.vercel.app/?demo=cycle) |
 
-## Develop
+### 🌦️ Every scene
 
-Needs Node 24 (see `.nvmrc`; with nvm run `nvm use`).
+| Scene | Time | Link |
+|---|---|---|
+| ☀️ Clear day | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=clear&at=12:00) |
+| 🌤️ Partly cloudy | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=partly&at=12:00) |
+| ☁️ Cloudy | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=cloudy&at=12:00) |
+| 🌫️ Fog | 09:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=fog&at=09:00) |
+| 🌦️ Showers | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=showers&at=12:00) |
+| 🌧️ Rain, day | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=rain&at=12:00) |
+| 🌧️ Rain, night | 23:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=rain&at=23:00) |
+| 🌨️ Sleet | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=sleet&at=12:00) |
+| ❄️ Light snow, day | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=light-snow&at=12:00) |
+| ❄️ Light snow, night | 23:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=light-snow&at=23:00) |
+| 🌨️ Heavy snow, day | 12:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=heavy-snow&at=12:00) |
+| 🌨️ Heavy snow, night | 23:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=heavy-snow&at=23:00) |
+| ⛈️ Thunder | 20:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=thunder&at=20:00) |
+| 🌅 Sunset | 16:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=clear&at=16:00) |
+| 🌌 Clear night | 23:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=clear&at=23:00) |
+| 🌸 Spring morning | 1 May, 07:30 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=partly&at=2026-05-01T07:30) |
+| 🌞 Midsummer evening | 21 June, 22:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=clear&at=2026-06-21T22:00) |
+| 🍂 Autumn afternoon | 10 October, 15:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=cloudy&at=2026-10-10T15:00) |
+| 🎄 Christmas Eve | 24 December, 16:00 | [open](https://pendeltog.vercel.app/?demo=on-time&weather=light-snow&at=2026-12-24T16:00) |
+
+### 🚦 Every train situation
+
+| Situation | What you see | Link |
+|---|---|---|
+| ✅ On time | "Leave in …" | [open](https://pendeltog.vercel.app/?demo=on-time&weather=clear&at=12:00) |
+| 🕐 Delayed | The delay in red, and the conductor waves a "+4 min" flag | [open](https://pendeltog.vercel.app/?demo=delayed&weather=clear&at=12:00) |
+| ❌ Cancelled | The cancelled train is named, and the next one you can catch is shown | [open](https://pendeltog.vercel.app/?demo=cancelled&weather=clear&at=12:00) |
+| 🏃 Earlier train too tight | The next one you can reach, with a note | [open](https://pendeltog.vercel.app/?demo=too-tight&weather=clear&at=12:00) |
+| 🚌 Replacement bus | A bus crosses the bridge instead, with where to board | [open](https://pendeltog.vercel.app/?demo=bus&weather=clear&at=12:00) |
+| ❔ Uncertain time | Marked "Estimate uncertain" | [open](https://pendeltog.vercel.app/?demo=uncertain&weather=clear&at=12:00) |
+| 🔀 Track changed | The new track | [open](https://pendeltog.vercel.app/?demo=track-changed&weather=clear&at=12:00) |
+| ⏭️ Overtaken | A train overtaken by a later one | [open](https://pendeltog.vercel.app/?demo=overtaken&weather=clear&at=12:00) |
+| 🌉 No trains | An empty bridge | [open](https://pendeltog.vercel.app/?demo=none&weather=clear&at=12:00) |
+| 📴 No internet | The offline screen | [open](https://pendeltog.vercel.app/?demo&offline) |
+
+> **Tip:** tap the next-train box in any demo to open the detailed schedule.
+
+---
+
+## Install it as an app
+
+Installed, Pendeltog opens full screen from your home screen, without the browser's address bar, and works offline. Your route and settings are kept.
+
+### 📱 iPhone and iPad
+
+1. Open **[pendeltog.vercel.app](https://pendeltog.vercel.app)** in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up). If you don't see it, tap **⋯** first.
+3. Scroll down and tap **Add to Home Screen**.
+4. Tap **Add**. Pendeltog now has its own icon on your home screen.
+
+> **Keep it on all day:** an iPhone may still lock the screen. Set **Settings → Display & Brightness → Auto-Lock → Never**, and keep it on a charger.
+
+### 🤖 Android
+
+1. Open **[pendeltog.vercel.app](https://pendeltog.vercel.app)** in **Chrome**.
+2. Tap the **⋮** menu in the top-right corner.
+3. Tap **Add to home screen**, then **Install**. Some phones say **Install app** instead.
+4. Confirm. Pendeltog now has its own icon on your home screen and in your app list.
+
+> Chrome may also offer an **Install** banner by itself; tapping it does the same. In Samsung Internet, use **☰ → Add page to → Home screen**.
+
+### 💻 Laptop and TV
+
+- **Chrome or Edge on a computer:** click the install icon at the right end of the address bar, then **Install**.
+- **Smart TV:** open the address in the TV's browser and leave it running.
+
+### ⚙️ First start
+
+Pick your **From** and **To** stations (or tap the location button to use the nearest one), and you're done. To open settings later, **press and hold anywhere for 2 seconds**, press **S** on a keyboard, or click the **⚙** that appears when you move the mouse.
+
+---
+
+## For developers
+
+Vite, React and TypeScript, with no backend. Needs Node 24 (see `.nvmrc`; with nvm, run `nvm use`).
 
 ```sh
 npm install
@@ -29,37 +132,43 @@ npm run build        # checks the scene page, type-checks and builds the PWA int
 npm run preview      # serve the production build locally
 ```
 
-`index.html` is generated. After changing `design/prototype-v5.6.html`, `src/scene/bridge.js` or `src/scene/bridge.css`, run `npm run build:scene`. The build and a unit test fail if it is out of date.
+- **The scene page is generated.** `index.html` is built from `design/prototype-v5.6.html`, `src/scene/bridge.js`, `src/scene/bridge.css` and `src/scene/loader.html`. After changing any of them, run `npm run build:scene`. The build fails if it's out of date.
+- **Entur client name.** Entur asks every app to name itself: set `VITE_ENTUR_CLIENT_NAME=<yourname>-pendeltog` in `.env.local` (default `private-pendeltog`).
 
-Entur asks every app to name itself: set `VITE_ENTUR_CLIENT_NAME=<yourname>-pendeltog` in `.env.local` (default `private-pendeltog`).
+### Address options
 
-Add `?demo` for clearly labelled sample departures, or `?demo=<situation>` for a particular case: `cancelled`, `too-tight`, `bus`, `uncertain`, `track-changed`, `overtaken`, `on-time`, `none` (default `delayed`). Add `&weather=` for sample weather: `clear`, `partly`, `cloudy`, `fog`, `snow`, `heavy-snow`, `rain`, `sleet`, `thunder`, `showers`, or `cycle` for all of them through the day (try `?demo&weather=cycle&at=2026-12-24T00:00&speed=600`). Add `&offline` to see the no-internet screen. `?demo=cycle` is a tour to leave on screen: the next situation and the next weather every 5 minutes. Add `?preview` to the address to open the original prototype controls (simulated data) for checking weather, seasons and light by hand.
+| Option | Effect |
+|---|---|
+| `?demo` or `?demo=<situation>` | Sample departures: `on-time`, `delayed` (default), `cancelled`, `too-tight`, `bus`, `uncertain`, `track-changed`, `overtaken`, `none`, or `cycle` for a tour |
+| `&weather=<kind>` | Sample weather: `clear`, `partly`, `cloudy`, `fog`, `showers`, `rain`, `sleet`, `light-snow`, `heavy-snow`, `thunder`, or `cycle` for all of them through the day |
+| `&at=07:30` or `&at=2026-06-21T23:30` | Run the app at that Oslo time |
+| `&speed=60` | Make the clock run 60× faster |
+| `&skip=37` | Jump 37 days ahead at every midnight, for the seasons and the moon |
+| `&offline` | Pretend there's no internet |
+| `?preview` | The original design prototype, with its hand controls |
 
-On the dev server (`npm run dev`) only, add `?at=07:30` (today, Oslo time) or `?at=2026-06-21T23:30` to run the whole app at that time, and `&speed=60` to make the clock run faster (on its own, `?speed=60` starts from now). Add `&skip=37` to jump 37 days ahead at every midnight, for the seasons and the moon's phases: `?demo&weather=cycle&at=2026-01-01T00:00&speed=720&skip=37` shows a year of days, two minutes each. Live departures exist only from about today on; for other dates add `&demo`. The weather stays current.
+`at`, `speed` and `skip` work together with `?demo` on the live site, and with anything on the dev server. Real use never runs on a test clock.
 
-## How it fits together
+### How it fits together
 
 ```
 index.html            Generated: the approved prototype scene + bridge (do not edit by hand)
 design/               The approved prototype (never restructured)
-src/core/             Pure logic: time (Oslo, DST), departures, the planner, season, sun (NOAA), weather, settings, demo data
+src/core/             Pure logic: time (Oslo, DST), departures, the planner, season, sun, weather, settings, demo data
 src/display/          Builds the display state the scene shows (card, board, scene settings): one pure function
-src/data/             Entur and MET clients and parsers, refresh rules (retry, backoff, MET's 10-minute floor), the offline cache
-src/app/              Refresh scheduling, the once-a-second display loop and the board timer (pauses while hidden)
-src/scene/            bridge.js and bridge.css (drive the prototype from app state) and the app <-> scene link
-src/ui/               React UI drawn above the scene: settings and the station picker (classes prefixed pt- so the prototype's CSS cannot reach them)
-src/main.tsx          App entry
-public/               Icons and favicon
-tools/build-scene.mjs Builds index.html from the prototype and bridge
+src/data/             Entur and MET clients and parsers, refresh rules, the offline cache
+src/app/              Refresh scheduling, the once-a-second display loop and the board timer
+src/scene/            bridge.js, bridge.css and the loader (drive the prototype from app state)
+src/ui/               React UI above the scene: settings and the station picker
+tools/                The scene builder and the test clock
 tests/                Vitest unit tests
 ```
 
-The train rules are unchanged from the Android app: the same tests, ported case by case. See the Android README on `main` for the full rules (walk per track, the 6:30 running floor, "Too late now" until 5:00). One change: the "near-home track" exception is gone; any train whose track you can walk to in time counts as catchable, even under the 6:30 running floor.
+The scene, the next-train box and the departure board are the prototype's own markup, filled in by `bridge.js` from one display state the app sends once a second. React draws only the app's own screens on top (settings, the station picker), so the artwork and animation are never re-implemented.
 
-The scene, the departure card and the departure board are the prototype's own markup, written by `bridge.js` from one display state object the app sends once a second. All text is set with `textContent`. React draws only the app's own screens on top (settings, station picker), so the approved artwork and animation are never re-implemented.
+---
 
-## Attribution and licensing
+## Credits
 
-- Departures: Entur (NLOD). Weather and sunrise: MET Norway (CC BY 4.0 / NLOD).
-- The scene's train is Vy-styled and shows "VY". Kept by the owner's choice: Pendeltog is a free, non-commercial app shared among commuters, not affiliated with Vy.
-
+- **Departures:** [Entur](https://entur.no) (NLOD). **Weather and sunrise:** [MET Norway](https://www.met.no) (CC BY 4.0 / NLOD).
+- The scene's train is Vy-styled and shows "VY". Pendeltog is a free, non-commercial app shared among commuters, and is not affiliated with Vy.
