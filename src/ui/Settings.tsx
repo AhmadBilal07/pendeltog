@@ -230,7 +230,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
         </section>
 
         <footer className="pt-hint">
-          Open settings by holding anywhere on the clock for 2 seconds, or press S. Departures from Entur, weather from MET Norway.
+          Departures from Entur, weather from MET Norway.
         </footer>
       </div>
     </div>
