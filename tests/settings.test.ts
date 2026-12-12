@@ -4,8 +4,13 @@ import { MINUTE } from '../src/core/time.ts';
 
 /** Ported from SettingsTest.kt. */
 describe('settings', () => {
+  it('night dimming is off by default', () => {
+    expect(DEFAULT_SETTINGS.dimEnabled).toBe(false);
+    expect(isDimmed(appSettings(), 23 * 60 + 30)).toBe(false);
+  });
+
   it('the dim window wraps midnight', () => {
-    const s = appSettings();
+    const s = appSettings({ dimEnabled: true });
     expect(isDimmed(s, 23 * 60 + 30)).toBe(true);
     expect(isDimmed(s, 2 * 60)).toBe(true);
     expect(isDimmed(s, 12 * 60)).toBe(false);
@@ -65,9 +70,9 @@ describe('defaults', () => {
 });
 
 describe('dim defaults', () => {
-  it('dims from 11 PM until 5 AM', async () => {
+  it('once switched on, dims from 11 PM until 5 AM', async () => {
     const { isDimmed, appSettings } = await import('../src/core/settings.ts');
-    const s = appSettings();
+    const s = appSettings({ dimEnabled: true });
     expect(isDimmed(s, 4 * 60 + 59)).toBe(true);
     expect(isDimmed(s, 5 * 60)).toBe(false);
   });

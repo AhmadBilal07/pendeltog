@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   trackWalkMinutes: {}, // none built in: every station's tracks differ
   badWeatherExtraMinutes: 4,
   keepScreenOn: true,
-  dimEnabled: true,
+  dimEnabled: false, // off until chosen in Settings
   dimStartMinute: 23 * 60,
   dimEndMinute: 5 * 60,
   motion: 'FULL',

@@ -24,7 +24,7 @@ describe('saved settings', () => {
     expect('bufferMinutes' in s).toBe(false); // a setting that no longer exists is dropped
     expect(s.motion).toBe('FULL');
     expect(s.dataMode).toBe('DEMO');
-    expect(s.dimEnabled).toBe(true);
+    expect(s.dimEnabled).toBe(false); // a wrong type falls back to the default (off)
     expect('nearHomeTrack' in s).toBe(false); // the closest-track setting no longer exists
     expect(s).not.toHaveProperty('extra');
   });

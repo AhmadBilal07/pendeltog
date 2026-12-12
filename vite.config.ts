@@ -101,7 +101,9 @@ export default defineConfig({
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         orientation: 'any', // landscape and portrait both have a layout
-        background_color: '#000000',
+        // Android shows its launch screen (the icon on this colour) until the page draws: the loader's colour, so
+        // the loading screen follows on without a jump from black.
+        background_color: '#0E2A33',
         theme_color: '#0E2A33',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
