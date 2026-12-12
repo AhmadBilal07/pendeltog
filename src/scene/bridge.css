@@ -149,5 +149,7 @@ body.display .stage[data-reduced=true] .train-layer{animation-play-state:paused}
 /* Open Sans for all text (its @font-face is in src/ui/app.css); form controls take it too. */
 body{font-family:'Open Sans Variable','Open Sans',system-ui,sans-serif}
 button,input,select,textarea{font-family:inherit}
-/* The next train's time in its box: medium (Open Sans at 650 read too heavy there). */
-body.display #nextCard .minutes{font-weight:500}
+/* The next train's time, track and leave text: medium (Open Sans at 620-650 read too heavy there). The board's
+   next train matches. */
+body.display #nextCard .minutes,body.display #nextCard .track-main,body.display #nextCard .leave-main{font-weight:500}
+body.display .feature-track,body.display .feature-leave{font-weight:500}
