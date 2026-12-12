@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cycleWeather, DEMO_CYCLE, demoWeather, parseDemoScenario, parseDemoWeather, TOUR_STEP, tourStep, WEATHER_CYCLE } from '../src/core/demo.ts';
+import { cycleWeather, DEMO_CYCLE, demoDepartures, demoWeather, parseDemoScenario, parseDemoWeather, TOUR_STEP, tourStep, WEATHER_CYCLE } from '../src/core/demo.ts';
 import { weatherKind } from '../src/core/weather.ts';
 
 describe('?demo=<scenario>', () => {
@@ -43,7 +43,19 @@ describe('?demo=cycle', () => {
     expect(c.scenario).not.toBe(a.scenario);
     expect(c.weather).not.toBe(a.weather);
     const steps = Array.from({ length: 40 }, (_, i) => tourStep(i * TOUR_STEP));
-    expect(new Set(steps.map((s) => s.scenario)).size).toBe(8);
+    expect(new Set(steps.map((s) => s.scenario)).size).toBe(9);
     expect(new Set(steps.map((s) => s.weather)).size).toBe(10);
+  });
+});
+
+describe('?demo=overtaken', () => {
+  it('a late train that now leaves after the next one: the on-time train comes first', async () => {
+    const { plan } = await import('../src/core/planner.ts');
+    const { DEFAULT_SETTINGS, plannerFor } = await import('../src/core/settings.ts');
+    expect(parseDemoScenario('overtaken')).toBe('OVERTAKEN');
+    const now = Date.UTC(2026, 11, 8, 8, 12);
+    const p = plan(demoDepartures(now, 'OVERTAKEN'), now, plannerFor(DEFAULT_SETTINGS, null));
+    expect(p.primary!.line).toBe('RE10'); // on time at +25
+    expect(p.following[0]!.line).toBe('R11'); // scheduled +14, now +34
   });
 });

@@ -8,7 +8,7 @@ import type { WeatherFeed } from './weather.ts';
  * they do not move with the lighting clock. Always labelled "Demo data". Line codes are illustrative
  * and make no claim about the real timetable.
  */
-export type DemoScenario = 'DELAYED' | 'ON_TIME' | 'CANCELLED_FIRST' | 'TOO_TIGHT' | 'BUS' | 'UNCERTAIN' | 'TRACK_CHANGED' | 'NONE';
+export type DemoScenario = 'DELAYED' | 'ON_TIME' | 'CANCELLED_FIRST' | 'TOO_TIGHT' | 'BUS' | 'UNCERTAIN' | 'TRACK_CHANGED' | 'OVERTAKEN' | 'NONE';
 
 interface DemoOptions {
   schedTrack?: string | null;
@@ -42,14 +42,14 @@ function dep(
  * The brief's reference fixture when anchor = 9:12 AM: R11 scheduled 9:22, expected 9:26,
  * so 14 min to departure and "Leave in 5 min" with a 9-minute walk.
  */
-/** ?demo=<name>: delayed, on-time, cancelled, too-tight, bus, uncertain, track-changed, none. Unknown names: null. */
+/** ?demo=<name>: delayed, on-time, cancelled, too-tight, bus, uncertain, track-changed, overtaken, none. Unknown names: null. */
 /**
  * ?demo=cycle: a tour for leaving on screen. Every TOUR_STEP the next situation and the next weather, so in time
  * every combination comes round.
  */
 export const DEMO_CYCLE = 'CYCLE';
 export const TOUR_STEP = 5 * 60_000;
-const TOUR_SCENARIOS: DemoScenario[] = ['DELAYED', 'CANCELLED_FIRST', 'TOO_TIGHT', 'BUS', 'UNCERTAIN', 'TRACK_CHANGED', 'ON_TIME', 'NONE'];
+const TOUR_SCENARIOS: DemoScenario[] = ['DELAYED', 'CANCELLED_FIRST', 'TOO_TIGHT', 'BUS', 'UNCERTAIN', 'TRACK_CHANGED', 'OVERTAKEN', 'ON_TIME', 'NONE'];
 const TOUR_WEATHER: WeatherKind[] = ['CLEAR', 'LIGHT_SNOW', 'PARTLY', 'RAIN', 'FOG', 'HEAVY_SNOW', 'CLOUDY', 'THUNDER', 'SLEET', 'SHOWERS'];
 export function tourStep(now: Instant): { step: number; scenario: DemoScenario; weather: WeatherKind } {
   const step = Math.floor(now / TOUR_STEP);
@@ -61,7 +61,7 @@ export function parseDemoScenario(value: string | null): DemoScenario | typeof D
   if (value.trim().toLowerCase() === 'cycle') return DEMO_CYCLE;
   const key = value.trim().toUpperCase().replace(/-/g, '_');
   const name = key === 'CANCELLED' ? 'CANCELLED_FIRST' : key;
-  const all: DemoScenario[] = ['DELAYED', 'ON_TIME', 'CANCELLED_FIRST', 'TOO_TIGHT', 'BUS', 'UNCERTAIN', 'TRACK_CHANGED', 'NONE'];
+  const all: DemoScenario[] = ['DELAYED', 'ON_TIME', 'CANCELLED_FIRST', 'TOO_TIGHT', 'BUS', 'UNCERTAIN', 'TRACK_CHANGED', 'OVERTAKEN', 'NONE'];
   return all.includes(name as DemoScenario) ? (name as DemoScenario) : null;
 }
 
@@ -77,6 +77,8 @@ export function demoDepartures(anchor: Instant, scenario: DemoScenario = 'DELAYE
     BUS: () => dep('demo-1', 'Bus', 'Oslo S', anchor, 14, 14, null, { bus: true }),
     UNCERTAIN: () => dep('demo-1', 'R11', 'Eidsvoll', anchor, 14, 17, '3', { inaccurate: true }),
     TRACK_CHANGED: () => dep('demo-1', 'R11', 'Eidsvoll', anchor, 14, 14, '4', { schedTrack: '3' }),
+    // 20 minutes late: it now leaves at +34, after the on-time RE10 at +25.
+    OVERTAKEN: () => dep('demo-1', 'R11', 'Eidsvoll', anchor, 14, 34, '3'),
   }[scenario]();
   return [
     first,
