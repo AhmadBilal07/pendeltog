@@ -21,7 +21,7 @@ describe('saved settings', () => {
   it('keeps good values and drops wrong types, unknown choices and unknown keys', () => {
     const s = decodeSettings({ walkMinutes: 12, bufferMinutes: '3', motion: 'WILD', dataMode: 'DEMO', dimEnabled: 'yes', extra: 1, nearHomeTrack: null });
     expect(s.walkMinutes).toBe(12);
-    expect(s.bufferMinutes).toBe(DEFAULT_SETTINGS.bufferMinutes);
+    expect('bufferMinutes' in s).toBe(false); // a setting that no longer exists is dropped
     expect(s.motion).toBe('FULL');
     expect(s.dataMode).toBe('DEMO');
     expect(s.dimEnabled).toBe(true);

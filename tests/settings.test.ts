@@ -32,11 +32,10 @@ describe('settings', () => {
 
   it('sanitized clamps every numeric setting', () => {
     const wild = sanitized(appSettings({
-      walkMinutes: 0, bufferMinutes: 99, badWeatherWalkMinutes: 500, dimStartMinute: -5, dimEndMinute: 5000,
+      walkMinutes: 0, badWeatherWalkMinutes: 500, dimStartMinute: -5, dimEndMinute: 5000,
       maxFps: 1000, particleDensity: 7, refreshSeconds: 1, staleAfterMinutes: 0,
     }));
     expect(wild.walkMinutes).toBe(SettingsLimits.WALK_MINUTES.min);
-    expect(wild.bufferMinutes).toBe(SettingsLimits.BUFFER_MINUTES.max);
     expect(wild.badWeatherWalkMinutes).toBe(SettingsLimits.WALK_MINUTES.max);
     expect(wild.dimStartMinute).toBe(0);
     expect(wild.dimEndMinute).toBe(SettingsLimits.MINUTE_OF_DAY.max);

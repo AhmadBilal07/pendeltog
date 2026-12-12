@@ -217,10 +217,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
 
         <section aria-labelledby="sec-walk">
           <h2 id="sec-walk">Walking to the station</h2>
-          <div className="pt-pair">
-            <NumberField label="Usual walk to the platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
-            <NumberField label="Extra margin" value={s.bufferMinutes} range={SettingsLimits.BUFFER_MINUTES} unit="min" onChange={(v) => update({ bufferMinutes: v })} />
-          </div>
+          <NumberField label="Usual walk to the platform" value={s.walkMinutes} range={SettingsLimits.WALK_MINUTES} unit="min" onChange={(v) => update({ walkMinutes: v })} />
           <TrackWalks s={s} knownTracks={knownTracks} update={update} />
           <Toggle label="Longer walk in heavy snow or sleet" checked={s.badWeatherWalkEnabled} onChange={(v) => update({ badWeatherWalkEnabled: v })} />
           {s.badWeatherWalkEnabled && (

@@ -10,7 +10,6 @@ interface Range { min: number; max: number }
 /** Valid range of every numeric setting; shared by the settings screen, storage and the display builder. */
 export const SettingsLimits = {
   WALK_MINUTES: { min: 1, max: 60 },
-  BUFFER_MINUTES: { min: 0, max: 30 },
   STALE_MINUTES: { min: 1, max: 30 },
   REFRESH_SECONDS: { min: 30, max: 120 },
   FPS: { min: 10, max: 60 },
@@ -28,7 +27,6 @@ export interface AppSettings {
   trackWalkMinutes: Readonly<Record<string, number>>;
   /** The track close to home: its own walk time, and it may be caught on foot below the running floor. */
   nearHomeTrack: string | null;
-  bufferMinutes: number;
   /** Optional: use a longer walk in heavy snow / sleet (the prototype used 12 min). Off by default. */
   badWeatherWalkEnabled: boolean;
   badWeatherWalkMinutes: number;
@@ -51,7 +49,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   walkMinutes: 9,
   trackWalkMinutes: { '6': 7 },
   nearHomeTrack: '6',
-  bufferMinutes: 0,
   badWeatherWalkEnabled: false,
   badWeatherWalkMinutes: 12,
   keepScreenOn: true,
@@ -84,7 +81,7 @@ export function plannerFor(s: AppSettings, weather: WeatherKind | null): Planner
   return {
     walk,
     trackWalk,
-    buffer: s.bufferMinutes * MINUTE,
+    buffer: 0, // no extra margin: the walk is the whole lead time (a margin saved by older versions is ignored)
     includeReplacementBus: s.includeReplacementBus,
     nearHomeTrack: s.nearHomeTrack,
   };
@@ -108,7 +105,6 @@ export function sanitized(s: AppSettings): AppSettings {
     ...s,
     walkMinutes: clamp(s.walkMinutes, SettingsLimits.WALK_MINUTES),
     trackWalkMinutes,
-    bufferMinutes: clamp(s.bufferMinutes, SettingsLimits.BUFFER_MINUTES),
     badWeatherWalkMinutes: clamp(s.badWeatherWalkMinutes, SettingsLimits.WALK_MINUTES),
     dimStartMinute: clamp(s.dimStartMinute, SettingsLimits.MINUTE_OF_DAY),
     dimEndMinute: clamp(s.dimEndMinute, SettingsLimits.MINUTE_OF_DAY),
