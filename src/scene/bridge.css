@@ -257,3 +257,5 @@ body.display .board{backdrop-filter:none;-webkit-backdrop-filter:none;background
   body.display .weatherbox{top:calc(5% + var(--safe-t))}
   body.display .board{top:calc(4% + var(--safe-t));bottom:calc(4% + var(--safe-b))}
 }
+/* The next train's line in a badge, as on the detailed schedule (the prototype's .linebadge), sized to the card's text. */
+body.display #traininfo .linebadge{display:inline-block;line-height:1.25;padding:.06em .42em;border-radius:.3em;font-weight:600}

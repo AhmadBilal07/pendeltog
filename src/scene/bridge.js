@@ -616,7 +616,9 @@
     // The card shows the departure time (the prototype's #minutes element and its small unit span).
     if (c.time === '—') min.replaceChildren(document.createTextNode('—'));
     else min.replaceChildren(document.createTextNode(c.time + ' '), el('span', 'minunit', c.period));
-    var info = $('traininfo'); info.replaceChildren(document.createTextNode(c.info));
+    // With a train, its line (R11, RE10, Bus) in a badge as on the detailed schedule; a message stays plain text.
+    var info = $('traininfo');
+    info.replaceChildren(c.time !== '—' && c.info ? el('span', 'linebadge', c.info) : document.createTextNode(c.info));
     if (c.delay) { info.append(' ', el('span', 'delay-separator', '·'), ' ', el('span', 'delay-inline', c.delay)); }
     var meta = $('metadata'); meta.replaceChildren();
     (c.tags || []).forEach(function (t) { meta.append(el('span', 'tag ' + (t.kind || ''), t.text)); });
