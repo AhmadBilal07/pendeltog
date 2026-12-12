@@ -62,6 +62,14 @@ function cut(s, startMarker, endMarker) {
 }
 
 export function build(src, css, js, loader = '') {
+  // 0. The prototype's terrain texture (a 1610x560 PNG over the hills) is damaged: every data chunk fails its
+  // checksum and the image data is 190 bytes short. Chrome decodes it as empty, so it was never seen there, but
+  // Safari decodes part of it and drew a band of streaky noise across the sky on iPhone. Left out: Chrome looks
+  // the same, and the page is about 490 KB smaller. An empty group keeps its id, as the prototype's script sets
+  // its opacity.
+  const texture = /<image id="terrainTexture"[^>]*\/>/;
+  if (!texture.test(src)) fail('expected the terrain texture <image> in the prototype');
+  src = src.replace(texture, '<g id="terrainTexture"/>');
   // 1. Header (title, SIMULATED DATA label, Next train / Full screen buttons).
   let [before, header, rest] = cut(src, '<header class="top">', '</header>');
   // 2. The stage stays as is; controls, footer and brief follow it.
