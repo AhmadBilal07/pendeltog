@@ -5,6 +5,8 @@
  *   ?at=2026-06-21T23:30       that date and time, Oslo time
  *   &speed=60                  the clock runs 60 times faster (sunsets in minutes); default 1.
  *                              On its own (?speed=60) it starts from now.
+ *   &skip=37                   at every midnight jump ahead to the same time 37 days later, so a run of days
+ *                              shows the seasons and the moon's phases (the days themselves still run smoothly)
  *
  * Every Date in the page (app, scene, data requests) follows the test clock. A small label says so.
  */
@@ -33,7 +35,13 @@
     target += wall - RealDate.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
   }
   var speed = Math.max(0.01, Number(q.get('speed')) || 1);
-  var now = function () { return Math.round(target + (RealDate.now() - realNow) * speed); };
+  var DAY = 86400000, skip = Math.max(1, Math.round(Number(q.get('skip')) || 1));
+  var startOfDay = (h * 60 + mi) * 60000; // how far into its (Oslo) day the run starts
+  var now = function () {
+    var run = (RealDate.now() - realNow) * speed;
+    var midnights = Math.floor((startOfDay + run) / DAY);
+    return Math.round(target + run + midnights * (skip - 1) * DAY);
+  };
   function TestDate() {
     var args = Array.prototype.slice.call(arguments);
     if (!(this instanceof TestDate)) return new RealDate(now()).toString();
@@ -45,7 +53,7 @@
   TestDate.parse = RealDate.parse;
   window.Date = TestDate;
   window.__pendeltogTestSpeed = speed; // the scene repaints the light more often to keep up (bridge.js)
-  var label = 'Test time ' + at + (speed !== 1 ? ' ×' + speed : '');
+  var label = 'Test time ' + at + (speed !== 1 ? ' ×' + speed : '') + (skip > 1 ? ' · +' + skip + ' days a night' : '');
   console.info('[test clock] ' + label);
   addEventListener('DOMContentLoaded', function () {
     var tag = document.createElement('div');
