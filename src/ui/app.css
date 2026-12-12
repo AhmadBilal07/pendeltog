@@ -222,10 +222,3 @@
   .pt-panel-head { top: -10px; }
   .pt-panel h2 { margin-top: 14px; }
 }
-
-/* Installed on iPhone the page's height leaves out the status bar, though it starts behind it: the layer and its
-   overlay reach down by that much, as the scene does (bridge.css). */
-@media (display-mode: standalone), (display-mode: fullscreen) {
-  #app-root, .pt-overlay { bottom: calc(-1 * env(safe-area-inset-top, 0px)); }
-  .pt-overlay { padding-bottom: calc(env(safe-area-inset-bottom) + env(safe-area-inset-top)); }
-}

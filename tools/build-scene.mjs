@@ -37,7 +37,10 @@ const HEAD = [
   '<meta name="theme-color" content="#0E2A33">',
   '<meta name="mobile-web-app-capable" content="yes">',
   '<meta name="apple-mobile-web-app-capable" content="yes">',
-  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+  // "black", not "black-translucent": drawn behind the status bar, the installed app on iPhone was given a drawing
+  // area the status bar's height too short, and the bottom of the screen stayed black. Below the status bar it
+  // gets the full height. (Held sideways the status bar is hidden, and the scene still fills the width.)
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
   '<meta name="apple-mobile-web-app-title" content="Pendeltog">',
   '<link rel="icon" type="image/png" href="/favicon-64.png">',
   '<link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">',
