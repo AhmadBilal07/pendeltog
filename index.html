@@ -286,7 +286,8 @@ body.display #following .f-line{border:1px solid #ffffff38;padding:.06em .42em;b
 #loader .ld-box{position:relative;width:min(72vmin,380px);aspect-ratio:1;overflow:hidden}
 #loader .ld-box svg{position:absolute;inset:0;width:100%;height:100%}
 #loader text{font:700 12.4px 'Open Sans Variable','Open Sans',Arial,sans-serif}
-#loader .ld-train{will-change:transform;animation:ld-run 2.4s linear infinite}
+#loader /* The train (x 0 to 172) starts left of the drawing (x 48): drawn past its frame, so only the box crops it. */
+.ld-train{overflow:visible;will-change:transform;animation:ld-run 2.4s linear infinite}
 #loader .ld-bars{will-change:opacity;animation:ld-pulse .9s ease-in-out infinite alternate}
 /* In viewBox units (192 wide): from -180 to 288, as on Android. */
 @keyframes ld-run{from{transform:translateX(-93.75%)}to{transform:translateX(150%)}}
