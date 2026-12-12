@@ -39,7 +39,10 @@ export function buildDisplayState(i: DisplayInputs): DisplayState {
     clock: { time, period },
     weather: weatherView(forecast, kind),
     card: buildCard(plan, feed, i.departureError, offline, i.destinationName),
-    following: (plan?.following ?? []).map((d) => ({ left: `${Oslo.time12(d.scheduled)} · ${lineName(d)}`, right: trackShort(d) })),
+    following: (plan?.following ?? []).map((d) => {
+      const [t, p] = Oslo.clockParts(d.scheduled);
+      return { time: t, period: p, line: lineName(d), right: trackShort(d) };
+    }),
     followingEmpty: offline ? 'No internet' : feed === null ? 'Waiting for departures' : 'No later departures',
     board: buildBoard(i, plan, feed, stale, planner),
     env: buildEnv(s, minute, now, plan, i.systemReducedMotion, i.travelDirection, offline),

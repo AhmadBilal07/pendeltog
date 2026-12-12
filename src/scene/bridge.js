@@ -533,7 +533,13 @@
 
     var f = $('following'); f.replaceChildren();
     if (!S.following.length) f.append(el('div', 'following-line', S.followingEmpty));
-    S.following.forEach(function (r) { var line = el('div', 'following-line'); line.append(el('strong', null, r.left), el('span', null, r.right)); f.append(line); });
+    // Time as on the card (bold, small AM/PM), then the line as a quiet label, the track on the right.
+    S.following.forEach(function (r) {
+      var row = el('div', 'following-line'), when = el('span', 'f-when');
+      when.append(el('strong', 'f-time', r.time), el('span', 'f-period', r.period), el('span', 'f-line', r.line));
+      row.append(when, el('span', 'f-track', r.right));
+      f.append(row);
+    });
 
     // The prototype's title is fixed text ("Drammen → Oslo S"); it follows the chosen route instead.
     var title = document.querySelector('#board .board-title'); if (title && title.textContent !== b.title) title.textContent = b.title;

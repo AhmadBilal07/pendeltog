@@ -36,7 +36,8 @@ export interface CardView {
   tags: Tag[];
 }
 
-export interface FollowingLine { left: string; right: string }
+/** A row of the "After that" box: departure time ("12:25", "PM"), line ("RE10") and track ("Track 3"). */
+export interface FollowingLine { time: string; period: string; line: string; right: string }
 
 export interface BoardRow {
   time: string;
