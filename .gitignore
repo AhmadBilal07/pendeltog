@@ -12,7 +12,8 @@ coverage/
 *.iml
 .DS_Store
 
-# Left over from the Android build on the main branch
+# Android build output, if the main branch is built in this folder
+app/build/
 .gradle/
 .kotlin/
 build/

@@ -63,4 +63,3 @@ The scene, the departure card and the departure board are the prototype's own ma
 - Departures: Entur (NLOD). Weather and sunrise: MET Norway (CC BY 4.0 / NLOD).
 - The scene's train is Vy-styled and shows "VY". Kept by the owner's choice: Pendeltog is a free, non-commercial app shared among commuters, not affiliated with Vy.
 
-`docs/DEVIATIONS.md` and `docs/screenshots/` describe the Android app on `main`; they will be updated as the web version catches up.
