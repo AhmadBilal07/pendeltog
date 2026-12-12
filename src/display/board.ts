@@ -56,7 +56,8 @@ function featureLabel(plan: Plan | null): string {
 
 function footer(i: DisplayInputs, feed: DepartureFeed | null): string {
   if (feed?.demo || i.settings.dataMode === 'DEMO') return 'Demo data · not live';
-  if (feed) return `Entur · MET Norway forecast · updated ${Oslo.time12(feed.fetchedAt)}`;
+  // Short, to fit beside "Closes in" on a phone; the Entur and MET Norway credit is in Settings.
+  if (feed) return `Updated ${Oslo.time12(feed.fetchedAt)}`;
   return 'Entur · MET Norway';
 }
 
