@@ -231,3 +231,9 @@ body.display .feature-track,body.display .feature-leave{font-weight:500}
  * no blur it looks the same. will-change keeps its slide-in on its own layer.
  */
 body.display .board{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,16,28,.96);will-change:transform}
+/*
+ * The clouds are pictures (640x256) drawn about twice their size, and always drifting. Safari draws a picture that
+ * is resized while it moves at low quality to save time (WebKit's ImageQualityController), which left the clouds
+ * pixelated on iPhone. optimizeQuality turns that off in WebKit; other browsers ignore it.
+ */
+#cloudA,#cloudB{image-rendering:optimizeQuality}
