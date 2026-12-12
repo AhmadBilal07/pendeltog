@@ -102,7 +102,7 @@ function TrackWalks({ s, knownTracks, update }: { s: AppSettings; knownTracks: s
       <summary>
         <span>Walk per track</span>
       </summary>
-      <p className="pt-hint">If a track takes longer or shorter to reach, add your walk from home to that track's platform.</p>
+      <p className="pt-hint">Home → Track</p>
       {entries.length > 0 && (
         <ul className="pt-track-list">
           {entries.map(([tr, mins]) => (
