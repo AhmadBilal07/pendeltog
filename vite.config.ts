@@ -106,6 +106,10 @@ export default defineConfig({
         background_color: '#0E2A33',
         theme_color: '#0E2A33',
         icons: [
+          // Vector icons first: a browser that supports them draws the train at exactly the size it needs, so it is
+          // never an enlarged picture; others skip them and use the big PNGs below.
+          { src: '/icons/maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
+          { src: '/icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           // Only big icons: Android takes the closest size and enlarges it for its launch screen (about 720 px wide on
