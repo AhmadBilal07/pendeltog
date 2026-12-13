@@ -247,6 +247,7 @@ export function Settings({ settings: s, route, knownTracks, wakeStatus, search, 
         <section aria-labelledby="sec-display" className="pt-grid">
           <h2 id="sec-display">Display</h2>
           <Toggle label="Keep the screen on" hint={wakeHint(wakeStatus)} checked={s.keepScreenOn} onChange={(v) => update({ keepScreenOn: v })} />
+          <Toggle label="24-hour clock" checked={s.clock24} onChange={(v) => update({ clock24: v })} />
           <Toggle label="Dim at night" checked={s.dimEnabled} onChange={(v) => update({ dimEnabled: v })} />
           {s.dimEnabled && (
             <div className="pt-pair pt-span">

@@ -30,6 +30,8 @@ export interface AppSettings {
   /** Minutes added to every walk (usual and per track) in heavy snow or sleet. */
   badWeatherExtraMinutes: number;
   keepScreenOn: boolean;
+  /** Times as "21:05" instead of "9:05 PM". */
+  clock24: boolean;
   /** Dims between dimStartMinute and dimEndMinute; equal values mean never. */
   dimEnabled: boolean;
   dimStartMinute: number;
@@ -49,6 +51,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   trackWalkMinutes: {}, // none built in: every station's tracks differ
   badWeatherExtraMinutes: 4,
   keepScreenOn: true,
+  clock24: false,
   dimEnabled: false, // off until chosen in Settings
   dimStartMinute: 23 * 60,
   dimEndMinute: 5 * 60,

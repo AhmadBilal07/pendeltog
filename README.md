@@ -20,6 +20,7 @@ Behind it runs an animated valley scene with a Vy train that follows the real su
 | 🌦️ | **Weather** | Temperature, conditions, feels-like and wind from MET Norway |
 | 🌄 | **Living scene** | Day and night follow the real sun; snow, rain, fog and thunder follow the weather |
 | 🌙 | **Night dimming** | Dims to just the clock and weather at night, on your own schedule |
+| 🕐 | **12- or 24-hour clock** | Show times as "9:05 PM" or "21:05"; switch it in Settings |
 | 🔆 | **Stays awake** | Keeps the screen on, and shifts slightly over time to protect it from burn-in |
 | 📍 | **Any route in Norway** | Search for your stations, or use your location to find the nearest one |
 | 📴 | **Works offline** | Shows the last departures it fetched, clearly marked, when the internet drops |

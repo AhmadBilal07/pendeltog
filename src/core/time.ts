@@ -90,16 +90,19 @@ export const Oslo = {
     return local - Math.max(...valid); // larger offset = earlier instant
   },
 
-  /** "9:22 AM", "12:05 AM", "12:30 PM". Fixed English, independent of device locale. */
+  /** Show times on the 24-hour clock ("09:22", "21:05") instead of "9:22 AM"; follows the 24-hour clock setting. */
+  hour24: false,
+
+  /** "9:22 AM", "12:05 AM", "12:30 PM", or "09:22", "00:05", "12:30" on the 24-hour clock. Independent of device locale. */
   time12(t: Instant): string {
     const [time, period] = Oslo.clockParts(t);
-    return `${time} ${period}`;
+    return period ? `${time} ${period}` : time;
   },
 
-  /** Clock parts for the big display clock: ["9:12", "AM"]. */
+  /** Clock parts for the big display clock: ["9:12", "AM"], or ["09:12", ""] on the 24-hour clock. */
   clockParts(t: Instant): [string, string] {
     const o = Oslo.at(t);
-    return [`${hour12(o.hour)}:${pad2(o.minute)}`, period(o.hour)];
+    return [`${hourLabel(o.hour)}:${pad2(o.minute)}`, period(o.hour)];
   },
 
   /** "Tuesday 8 December" (en-GB order, as rendered by the prototype). */
@@ -121,11 +124,12 @@ export const Oslo = {
     return o.hour * 60 + o.minute + (o.second + o.millisecond / 1000) / 60;
   },
 
-  /** "7:05 AM" for a local minute of the day, rounded to the minute (1440 wraps to 12:00 AM). */
+  /** "7:05 AM" (or "07:05") for a local minute of the day, rounded to the minute (1440 wraps to midnight). */
   minuteLabel(minuteOfDay: number): string {
     const t = floorMod(Math.round(minuteOfDay), 1440);
     const h = Math.floor(t / 60);
-    return `${hour12(h)}:${pad2(t % 60)} ${period(h)}`;
+    const p = period(h);
+    return `${hourLabel(h)}:${pad2(t % 60)}${p ? ` ${p}` : ''}`;
   },
 
   /** UTC offset of Oslo at noon on a date, as "+01:00" or "+02:00" (for the MET Sunrise API). */
@@ -138,11 +142,14 @@ export const Oslo = {
   },
 };
 
-function hour12(h: number) {
-  return h % 12 === 0 ? 12 : h % 12;
+function hourLabel(h: number) {
+  if (Oslo.hour24) return pad2(h);
+  return String(h % 12 === 0 ? 12 : h % 12);
 }
 
+/** "AM"/"PM", or empty on the 24-hour clock. */
 function period(h: number) {
+  if (Oslo.hour24) return '';
   return h < 12 ? 'AM' : 'PM';
 }
 

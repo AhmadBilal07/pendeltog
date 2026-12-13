@@ -14,6 +14,20 @@ describe('time, season and sun', () => {
     expect(Oslo.clockParts(oslo(2026, 12, 8, 9, 12))).toEqual(['9:12', 'AM']);
   });
 
+  it('24-hour clock', () => {
+    Oslo.hour24 = true;
+    try {
+      expect(Oslo.time12(oslo(2026, 12, 8, 0, 0))).toBe('00:00');
+      expect(Oslo.time12(oslo(2026, 12, 8, 9, 5))).toBe('09:05');
+      expect(Oslo.time12(oslo(2026, 12, 8, 21, 59))).toBe('21:59');
+      expect(Oslo.clockParts(oslo(2026, 12, 8, 21, 12))).toEqual(['21:12', '']);
+      expect(Oslo.minuteLabel(7 * 60 + 5.2)).toBe('07:05');
+      expect(Oslo.minuteLabel(1440)).toBe('00:00');
+    } finally {
+      Oslo.hour24 = false;
+    }
+  });
+
   it('date line', () => {
     expect(Oslo.dateLine(oslo(2026, 12, 8, 9, 12))).toBe('Tuesday 8 December');
     expect(Oslo.dateLine(oslo(2028, 2, 29, 8, 0))).toBe('Tuesday 29 February'); // leap day

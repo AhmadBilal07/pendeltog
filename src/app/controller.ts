@@ -69,6 +69,7 @@ export class DisplayController {
 
   constructor(private readonly deps: ControllerDeps, private settings: AppSettings = DEFAULT_SETTINGS, private route: Route = DEFAULT_ROUTE) {
     this.clock = deps.clock ?? systemClock;
+    Oslo.hour24 = settings.clock24;
     const fetchFn: Fetch = deps.fetch ?? ((input, init) => fetch(input, init));
     this.store = new SnapshotStore(deps.storage ?? safeLocalStorage());
     this.entur = new EnturClient(fetchFn, config.enturUrl, config.enturClientName);
@@ -134,6 +135,7 @@ export class DisplayController {
   setSettings(settings: AppSettings): void {
     const modeChanged = settings.dataMode !== this.settings.dataMode;
     this.settings = settings;
+    Oslo.hour24 = settings.clock24;
     this.render();
     if (modeChanged && this.running) {
       this.wakeDepartures?.abort(); // switch between demo and live at once, not after the current wait
